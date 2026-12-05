@@ -57,7 +57,14 @@ export interface SceneSpec {
   trail: number;
   /** Dust particles in a belt just outside the outermost orbit (0 for none). */
   belt: number;
-  centre: { kind: "sun" | "planet"; size: number; colour: string; ring: boolean; href?: string; label?: string };
+  centre: {
+    kind: "sun" | "planet";
+    size: number;
+    colour: string;
+    ring: boolean;
+    href?: string;
+    label?: string;
+  };
   bodies: BodySpec[];
   placeholder?: number;
 }
@@ -166,7 +173,11 @@ export function createOrrery(canvas: HTMLCanvasElement, scene: SceneSpec, opts: 
     return [m[0] * k, m[1] * k, m[2] * k];
   };
   const str = (c: RGB) => `rgb(${c[0].toFixed(0)} ${c[1].toFixed(0)} ${c[2].toFixed(0)})`;
-  const mix = (a: RGB, b: RGB, t: number): RGB => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
+  const mix = (a: RGB, b: RGB, t: number): RGB => [
+    lerp(a[0], b[0], t),
+    lerp(a[1], b[1], t),
+    lerp(a[2], b[2], t),
+  ];
   const ink = { text: "", muted: "", faint: "", border: "", strong: "", bg: "", centre: "", centreDark: "" };
   let lit: string[] = [];
   let dark: string[] = [];
@@ -213,7 +224,16 @@ export function createOrrery(canvas: HTMLCanvasElement, scene: SceneSpec, opts: 
   const belt = new Float32Array(scene.belt * 5);
   for (let k = 0; k < scene.belt; k++) {
     const mid = rand() + rand() - 1; // denser towards the middle of the belt
-    belt.set([E * (1.065 + mid * 0.03), rand() * TAU, (rand() - 0.5) * E * 0.012, 0.8 + rand() * 0.7, 0.25 + rand() * 0.5], k * 5);
+    belt.set(
+      [
+        E * (1.065 + mid * 0.03),
+        rand() * TAU,
+        (rand() - 0.5) * E * 0.012,
+        0.8 + rand() * 0.7,
+        0.25 + rand() * 0.5,
+      ],
+      k * 5,
+    );
   }
   const beltPeriod = (scene.bodies.at(-1)?.period ?? 120) * 1.1;
 
@@ -230,7 +250,8 @@ export function createOrrery(canvas: HTMLCanvasElement, scene: SceneSpec, opts: 
   let activeIndex = -1;
   let focus = false;
   let hovered: Hit | null = null;
-  let fly: { index: number; t0: number; from: Vec; zoom: number; done: () => void; fired: boolean } | null = null;
+  let fly: { index: number; t0: number; from: Vec; zoom: number; done: () => void; fired: boolean } | null =
+    null;
 
   const user = { yaw: scene.yaw, pitch: scene.pitch };
   const par = { x: 0, y: 0 };
@@ -269,7 +290,10 @@ export function createOrrery(canvas: HTMLCanvasElement, scene: SceneSpec, opts: 
     cy = stage.y + stage.h / 2;
     // Fit the degree ring inside the stage at the resting tilt, whatever the current tilt is.
     const squash = Math.max(Math.sin(scene.pitch), 0.5);
-    const unit = Math.min(stage.w / (2 * bezelR * (home ? 1.04 : 1.14)), stage.h / (2 * bezelR * squash * 1.12));
+    const unit = Math.min(
+      stage.w / (2 * bezelR * (home ? 1.04 : 1.14)),
+      stage.h / (2 * bezelR * squash * 1.12),
+    );
     F = D * unit * cam.zoom;
     const psi = cam.yaw - Math.PI / 2;
     const c = Math.cos(psi);
@@ -374,7 +398,16 @@ export function createOrrery(canvas: HTMLCanvasElement, scene: SceneSpec, opts: 
     ctx.fillStyle = day;
     ctx.beginPath();
     ctx.arc(0, 0, r, -Math.PI / 2, Math.PI / 2);
-    ctx.ellipse(0, 0, Math.max(r * Math.abs(cosA), 0.01), r, 0, Math.PI / 2, cosA > 0 ? Math.PI * 1.5 : -Math.PI / 2, cosA < 0);
+    ctx.ellipse(
+      0,
+      0,
+      Math.max(r * Math.abs(cosA), 0.01),
+      r,
+      0,
+      Math.PI / 2,
+      cosA > 0 ? Math.PI * 1.5 : -Math.PI / 2,
+      cosA < 0,
+    );
     ctx.fill();
     ctx.restore();
   }
@@ -555,7 +588,8 @@ export function createOrrery(canvas: HTMLCanvasElement, scene: SceneSpec, opts: 
     for (let k = 0; k < belt.length; k += 5) {
       const a = belt[k + 1] + beltTurn;
       project(belt[k] * Math.cos(a), belt[k] * Math.sin(a), belt[k + 2]);
-      ctx.globalAlpha = settle * belt[k + 4] * clamp((D * 1.3 - pz) / (D * 0.6), 0.2, 1) * (lightTheme ? 0.7 : 1);
+      ctx.globalAlpha =
+        settle * belt[k + 4] * clamp((D * 1.3 - pz) / (D * 0.6), 0.2, 1) * (lightTheme ? 0.7 : 1);
       const size = belt[k + 3];
       ctx.fillRect(px - size / 2, py - size / 2, size, size);
     }
@@ -652,7 +686,15 @@ export function createOrrery(canvas: HTMLCanvasElement, scene: SceneSpec, opts: 
       const r = Math.max(scene.centre.size * ps, 2.5);
       screen.set("centre", { x, y, r });
       if (scene.centre.href)
-        hits.push({ id: "centre", kind: "centre", href: scene.centre.href, label: scene.centre.label ?? "", x, y, r });
+        hits.push({
+          id: "centre",
+          kind: "centre",
+          href: scene.centre.href,
+          label: scene.centre.label ?? "",
+          x,
+          y,
+          r,
+        });
       sprites.push({
         z,
         paint: () => {
@@ -722,15 +764,30 @@ export function createOrrery(canvas: HTMLCanvasElement, scene: SceneSpec, opts: 
         const my = py;
         const mr = Math.max(m.size * ps, 1.4) * Math.min(pop, 1);
         const on = hovered?.id === m.id;
-        hits.push({ id: m.id, kind: "moon", parent: b.id, href: m.href, label: m.title, x: mx, y: my, r: mr });
+        hits.push({
+          id: m.id,
+          kind: "moon",
+          parent: b.id,
+          href: m.href,
+          label: m.title,
+          x: mx,
+          y: my,
+          r: mr,
+        });
         sprites.push({
           z: pz,
           paint: () => {
             ctx.globalAlpha = dim * (isActive || on ? 1 : 0.75);
-            ctx.fillStyle = isActive || on ? ink.text : ink.muted;
-            ctx.beginPath();
-            ctx.arc(mx, my, on ? mr + 1 : mr, 0, TAU);
-            ctx.fill();
+            const tone = isActive || on ? ink.text : ink.muted;
+            if (mr > 3) {
+              // Close up (during a fly-in) a moon is a small world with its own day and night.
+              sphere(mx, my, mr, mp, lightAt(mp), tone, ink.strong);
+            } else {
+              ctx.fillStyle = tone;
+              ctx.beginPath();
+              ctx.arc(mx, my, on ? mr + 1 : mr, 0, TAU);
+              ctx.fill();
+            }
             if (on) {
               ctx.strokeStyle = ink.text;
               ctx.lineWidth = 1;
@@ -748,11 +805,15 @@ export function createOrrery(canvas: HTMLCanvasElement, scene: SceneSpec, opts: 
 
     // Labels, always on top and always upright.
     ctx.font = `500 ${home ? 10 : 10.5}px ${mono}`;
+    // Seen edge-on the bodies crowd together, so the lettering steps back.
+    const upright =
+      clamp((Math.sin(cam.pitch) - 0.2) / 0.25, 0, 1) * (fly ? clamp(1.6 - cam.zoom / fly.zoom, 0, 1) : 1);
     scene.bodies.forEach((b, i) => {
       const at = screen.get(b.id);
       if (!at || pops[i] < 0.6) return;
       const isActive = i === activeIndex || hovered?.id === b.id;
-      const alpha = Math.min(pops[i], 1) * (isActive ? 1 : anyActive ? 0.3 : 0.8);
+      const alpha = upright * Math.min(pops[i], 1) * (isActive ? 1 : anyActive ? 0.3 : 0.8);
+      if (alpha <= 0.01) return;
       const gap = at.r + (b.ring ? b.size * ps * 1.1 : 0) + (isActive ? 16 : 10);
       let name = home ? b.name.toUpperCase() : clip(b.name, 26);
       const numberW = ctx.measureText(`${b.number} `).width + 2;
@@ -882,7 +943,7 @@ export function createOrrery(canvas: HTMLCanvasElement, scene: SceneSpec, opts: 
       }
       if (moved) {
         user.yaw -= e.movementX * 0.006;
-        if (e.pointerType === "mouse") user.pitch = clamp(user.pitch + e.movementY * 0.005, 0.2, 1.5);
+        if (e.pointerType === "mouse") user.pitch = clamp(user.pitch + e.movementY * 0.005, 0.3, 1.5);
         invalidate();
         return;
       }
@@ -955,7 +1016,14 @@ export function createOrrery(canvas: HTMLCanvasElement, scene: SceneSpec, opts: 
     flyTo(id, done) {
       const index = indexOf(id);
       if (index < 0 || still()) return done();
-      fly = { index, t0: performance.now(), from: [cam.tx, cam.ty, cam.tz], zoom: cam.zoom, done, fired: false };
+      fly = {
+        index,
+        t0: performance.now(),
+        from: [cam.tx, cam.ty, cam.tz],
+        zoom: cam.zoom,
+        done,
+        fired: false,
+      };
       setHover(null);
       invalidate();
     },

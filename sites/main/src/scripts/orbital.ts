@@ -81,6 +81,8 @@ export function initOrbital(root: HTMLElement) {
     },
   });
   root.dataset.engine = "on";
+  // For the end-to-end tests: lets a test ask where a body is on screen.
+  (root as HTMLElement & { orrery?: typeof orrery }).orrery = orrery;
 
   // ---- Linked highlighting ------------------------------------------------------
   function show(id: string | null, lean: boolean) {

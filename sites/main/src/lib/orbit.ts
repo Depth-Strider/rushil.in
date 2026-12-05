@@ -144,7 +144,14 @@ export function homeScene(disciplines: HomeDiscipline[]): SceneSpec {
     extent: outer,
     pitch: rad(orbital.view.pitchDegrees),
     yaw: rad(orbital.view.yawDegrees),
-    centre: { kind: "sun", size: 5, colour: "var(--brand-dot)", ring: false, href: "/about/", label: "About me" },
+    centre: {
+      kind: "sun",
+      size: 5,
+      colour: "var(--brand-dot)",
+      ring: false,
+      href: "/about/",
+      label: "About me",
+    },
     bodies,
   };
 }

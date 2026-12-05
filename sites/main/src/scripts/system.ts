@@ -45,6 +45,9 @@ export function initSystem(root: HTMLElement) {
     },
   });
 
+  root.dataset.engine = "on";
+  (root as HTMLElement & { orrery?: typeof orrery }).orrery = orrery;
+
   for (const [id, list] of links) {
     for (const a of list) {
       const on = () => orrery.setActive((fromList = id));

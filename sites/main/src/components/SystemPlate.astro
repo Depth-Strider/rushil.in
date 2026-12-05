@@ -35,7 +35,13 @@ const C = S / 2;
 const k = (C * 0.82) / (scene.extent * 1.2);
 ---
 
-<div class="system-plate" aria-hidden="true" style={`--marker:${colour}`} data-system data-id={disciplines[index].id}>
+<div
+  class="system-plate"
+  aria-hidden="true"
+  style={`--marker:${colour}`}
+  data-system
+  data-id={disciplines[index].id}
+>
   <div class="frame">
     <canvas data-orrery></canvas>
     <script type="application/json" data-scene set:html={sceneJson} />
@@ -43,7 +49,9 @@ const k = (C * 0.82) / (scene.extent * 1.2);
       {scene.bodies.map((b) => (
         <circle class="orbit" cx={C} cy={C} r={b.r * k} vector-effect="non-scaling-stroke" />
       ))}
-      {shown === 0 && <circle class="orbit dashed" cx={C} cy={C} r={C * 0.5} vector-effect="non-scaling-stroke" />}
+      {shown === 0 && (
+        <circle class="orbit dashed" cx={C} cy={C} r={C * 0.5} vector-effect="non-scaling-stroke" />
+      )}
       <circle class="planet" cx={C} cy={C} r={scene.centre.size * k} />
       {scene.bodies.map((b) => (
         <circle
