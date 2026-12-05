@@ -36,6 +36,13 @@ const log = copy.intro.status.map((line) => fill(line, { systems: pad(systems), 
       if (sessionStorage.getItem("intro-seen")) return;
       sessionStorage.setItem("intro-seen", "1");
       root.dataset.intro = "playing";
+      // Failsafe that needs no other script: if the intro has not finished after
+      // 10 s (a script failed to load, an old browser, a slow network), drop it.
+      setTimeout(function () {
+        if (root.dataset.intro === "playing" || root.dataset.intro === "leaving") {
+          root.dataset.intro = "done";
+        }
+      }, 10000);
     } catch (e) {}
   })();
 </script>
