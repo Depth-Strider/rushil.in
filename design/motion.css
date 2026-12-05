@@ -108,6 +108,7 @@
   }
 
   /* ---- Scroll-lit statements (data-highlight) --------------------------- */
+
   /* Unlit words use the muted text colour, so they still pass contrast. */
   [data-highlight].is-lit-ready .hw {
     color: var(--text-muted);
