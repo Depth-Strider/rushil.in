@@ -19,7 +19,7 @@ const menuId = "site-menu";
 const isHome = Astro.url.pathname === "/";
 ---
 
-<header class="site-header">
+<header class="site-header" id="top" data-autohide>
   <div class="wrap bar">
     <a class="home" href={homeHref} aria-current={isHome ? "page" : undefined}>
       <Wordmark
@@ -28,10 +28,26 @@ const isHome = Astro.url.pathname === "/";
         label={`${siteName}, home`}
       />
     </a>
+    <nav class="quick" aria-label="Quick links">
+      <ol role="list">
+        {items.map((item, i) =>
+          item.href ? (
+            <li>
+              <a href={item.href} aria-current={item.current ? "page" : undefined}>
+                <span class="q-index">{String(i + 1).padStart(2, "0")}</span>
+                {item.label}
+                {item.external && <span aria-hidden="true">↗</span>}
+              </a>
+            </li>
+          ) : null,
+        )}
+      </ol>
+    </nav>
     <div class="actions">
       <ThemeToggle />
       <button
         class="menu-button"
+        data-magnetic
         type="button"
         aria-haspopup="dialog"
         aria-expanded="false"
@@ -55,9 +71,28 @@ const isHome = Astro.url.pathname === "/";
 </header>
 
 <style>
+  /* Sticky: slides away while you read down, returns as soon as you scroll up. */
   .site-header {
-    position: relative;
+    position: sticky;
+    inset-block-start: 0;
     z-index: var(--z-header);
+    background: var(--bg);
+    border-block-end: 1px solid transparent;
+    transition:
+      translate var(--dur-slow) var(--ease-in-out),
+      border-color var(--dur-base) var(--ease-out);
+  }
+
+  .site-header.is-scrolled {
+    border-block-end-color: var(--border);
+  }
+
+  .site-header.is-hidden {
+    translate: 0 -100%;
+  }
+
+  .site-header:focus-within {
+    translate: 0 0;
   }
 
   .bar {
@@ -73,6 +108,65 @@ const isHome = Astro.url.pathname === "/";
     display: inline-flex;
     margin-inline-start: -0.35rem; /* optical: the wordmark's own clear space */
     text-decoration: none;
+  }
+
+  .quick {
+    display: none;
+    margin-inline: auto var(--space-l);
+  }
+
+  @media (width >= 64rem) {
+    .quick {
+      display: block;
+    }
+  }
+
+  .quick ol {
+    display: flex;
+    gap: var(--space-l);
+  }
+
+  .quick a {
+    position: relative;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.3em;
+    min-block-size: var(--target-min);
+    align-items: center;
+    font-size: var(--step--1);
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: color var(--dur-fast) var(--ease-out);
+  }
+
+  .quick a::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0.6rem;
+    block-size: 1px;
+    background: currentcolor;
+    scale: 0 1;
+    transform-origin: right;
+    transition: scale var(--dur-base) var(--ease-out);
+  }
+
+  .quick a:hover,
+  .quick a[aria-current="page"] {
+    color: var(--text);
+  }
+
+  .quick a:hover::after,
+  .quick a[aria-current="page"]::after {
+    scale: 1 1;
+    transform-origin: left;
+  }
+
+  .q-index {
+    font-family: var(--font-mono);
+    font-size: 0.75em;
+    color: var(--text-faint);
+    translate: 0 -0.35em;
   }
 
   .actions {

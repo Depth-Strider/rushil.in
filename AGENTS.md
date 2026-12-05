@@ -71,3 +71,9 @@ in `src/pages/`, add it to `routedCollections` in `src/lib/entries.ts`.
 - Respect `prefers-reduced-motion`. Nothing autoplays or loops forever except the slow orbits.
 - Avoid the generic look: no gradients, glows, glassmorphism, card grids with shadows, emoji as decoration.
 - Run `npm run lint` and `npm run test:e2e` before opening a pull request.
+
+## Motion
+
+- Shared motion lives in `design/scripts/motion.ts` and `design/motion.css` (smooth scroll, text reveals, cursor, grain, auto-hiding header). Add `data-split` to a heading to reveal it word by word, and `data-reveal` to any block to fade it up.
+- Every looping animation (orbits, marquee, grain, rings) must stop when `html.motion-off` is set (the footer's "Pause motion" button) and under `prefers-reduced-motion`. Add new looping classes to the `motion-off` rule in `design/motion.css`.
+- The intro (`sites/main/src/components/Intro.astro`) plays once per browser session and never under reduced motion. Orbit maths lives in `sites/main/src/lib/orbit.ts`.

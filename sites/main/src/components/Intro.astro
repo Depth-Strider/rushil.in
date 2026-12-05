@@ -1,0 +1,254 @@
+---
+/*
+  Loading intro, home page only, first visit of a session.
+  A planet traces one orbit while the counter runs to 100; then the curtain lifts
+  and the hero rises. Skippable (button or Esc), never shown under reduced motion
+  or without JavaScript, and never shown on a page reached by a deep link.
+*/
+import { home } from "../config";
+const { hero } = home;
+---
+
+<script is:inline>
+  // Decide before paint, so the page never flashes before the intro covers it.
+  (function () {
+    var root = document.documentElement;
+    try {
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      if (sessionStorage.getItem("intro-seen")) return;
+      sessionStorage.setItem("intro-seen", "1");
+      root.dataset.intro = "playing";
+    } catch (e) {}
+  })();
+</script>
+
+<div class="intro" data-intro-screen>
+  <div class="intro-top" aria-hidden="true">
+    <span class="label">{hero.kicker}</span>
+    <span class="label intro-status">Plotting the orbits</span>
+  </div>
+
+  <div class="intro-centre" aria-hidden="true">
+    <svg class="intro-orbit" viewBox="0 0 200 200" focusable="false">
+      <circle class="intro-track" cx="100" cy="100" r="96" vector-effect="non-scaling-stroke"></circle>
+      <circle
+        class="intro-trace"
+        cx="100"
+        cy="100"
+        r="96"
+        pathLength="100"
+        vector-effect="non-scaling-stroke"
+        data-intro-trace
+      ></circle>
+      <circle class="intro-planet" cx="100" cy="4" r="2.6" data-intro-planet></circle>
+    </svg>
+    <p class="intro-name stop">
+      {hero.name.split("").map((ch, i) => (
+        <span class="ch" style={`--c:${i}`}>
+          {ch}
+        </span>
+      ))}
+    </p>
+  </div>
+
+  <div class="intro-bottom">
+    <span class="intro-count" aria-hidden="true" data-intro-count>
+      000
+    </span>
+    <button class="intro-skip" type="button" data-intro-skip>
+      Skip intro
+    </button>
+  </div>
+</div>
+
+<style>
+  .intro {
+    display: none;
+  }
+
+  :global(html[data-intro="playing"]) .intro,
+  :global(html[data-intro="leaving"]) .intro {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-intro);
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    padding: var(--space-m) var(--page-margin);
+    background: var(--bg);
+    color: var(--text);
+  }
+
+  :global(html[data-intro="playing"]) {
+    overflow: hidden;
+  }
+
+  :global(html[data-intro="leaving"]) .intro {
+    animation: lift 900ms var(--ease-in-out) forwards;
+  }
+
+  @keyframes lift {
+    to {
+      clip-path: inset(0 0 100% 0);
+    }
+  }
+
+  .intro-top,
+  .intro-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    gap: var(--space-s);
+  }
+
+  .intro-status::after {
+    content: "…";
+  }
+
+  .intro-centre {
+    position: relative;
+    display: grid;
+    place-items: center;
+  }
+
+  .intro-orbit {
+    position: absolute;
+    inline-size: min(62vmin, 34rem);
+    block-size: min(62vmin, 34rem);
+    overflow: visible;
+  }
+
+  .intro-track {
+    fill: none;
+    stroke: var(--border);
+    stroke-width: 1;
+  }
+
+  .intro-trace {
+    fill: none;
+    stroke: var(--text-muted);
+    stroke-width: 1;
+    stroke-dasharray: 0 100;
+    transform: rotate(-90deg);
+    transform-origin: 100px 100px;
+  }
+
+  .intro-sun {
+    fill: var(--text-muted);
+  }
+
+  .intro-planet {
+    fill: var(--brand-dot);
+    transform-origin: 100px 100px;
+  }
+
+  .intro-name {
+    position: relative;
+    font-family: var(--font-display);
+    font-size: var(--step-display);
+    line-height: 1;
+    letter-spacing: var(--tracking-display);
+    overflow: clip;
+    overflow-clip-margin: 0.1em;
+    padding-block-end: 0.06em;
+  }
+
+  .ch {
+    display: inline-block;
+    translate: 0 110%;
+    animation: rise var(--dur-reveal) var(--ease-out) forwards;
+    animation-delay: calc(250ms + var(--c) * 60ms);
+  }
+
+  .intro-name::after {
+    display: inline-block;
+    opacity: 0;
+    animation: dot-in var(--dur-base) var(--ease-out) forwards;
+    animation-delay: 900ms;
+  }
+
+  @keyframes rise {
+    to {
+      translate: 0 0;
+    }
+  }
+
+  @keyframes dot-in {
+    to {
+      opacity: 1;
+    }
+  }
+
+  .intro-count {
+    font-family: var(--font-mono);
+    font-size: var(--step-4);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+
+  .intro-skip {
+    min-block-size: var(--target-min);
+    padding-inline: var(--space-s);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-pill);
+    font-size: var(--step--1);
+    color: var(--text-muted);
+    transition:
+      color var(--dur-fast) var(--ease-out),
+      border-color var(--dur-fast) var(--ease-out);
+  }
+
+  .intro-skip:hover {
+    color: var(--text);
+    border-color: var(--text);
+  }
+</style>
+
+<script>
+  const root = document.documentElement;
+  const screen = document.querySelector<HTMLElement>("[data-intro-screen]");
+
+  if (screen && root.dataset.intro === "playing") {
+    const count = screen.querySelector<HTMLElement>("[data-intro-count]")!;
+    const trace = screen.querySelector<SVGCircleElement>("[data-intro-trace]")!;
+    const planet = screen.querySelector<SVGCircleElement>("[data-intro-planet]")!;
+    const skip = screen.querySelector<HTMLButtonElement>("[data-intro-skip]")!;
+    const DURATION = 1900;
+    const begin = performance.now();
+    let fontsReady = false;
+    let finished = false;
+    document.fonts?.ready.then(() => (fontsReady = true));
+
+    const ease = (t: number) => 1 - Math.pow(1 - t, 3);
+
+    function finish() {
+      if (finished) return;
+      finished = true;
+      root.dataset.intro = "leaving";
+      window.dispatchEvent(new Event("intro:done"));
+      window.setTimeout(() => {
+        root.dataset.intro = "done";
+        screen!.remove();
+      }, 950);
+    }
+
+    function frame(now: number) {
+      if (finished) return;
+      // Progress follows time, but waits at 90% until the fonts have arrived.
+      let t = Math.min(1, (now - begin) / DURATION);
+      if (!fontsReady) t = Math.min(t, 0.9);
+      const p = ease(t) * 100;
+      count.textContent = String(Math.round(p)).padStart(3, "0");
+      trace.style.strokeDasharray = `${p.toFixed(2)} 100`;
+      planet.style.transform = `rotate(${(p * 3.6).toFixed(2)}deg)`;
+      if (t >= 1) window.setTimeout(finish, 250);
+      else requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+
+    skip.addEventListener("click", finish);
+    window.addEventListener("keydown", (e) => e.key === "Escape" && finish(), { once: true });
+    // Never trap anyone behind the intro.
+    window.setTimeout(finish, 6000);
+  }
+</script>

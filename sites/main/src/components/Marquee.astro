@@ -1,0 +1,76 @@
+---
+/*
+  A slow ribbon of words separated by the brand full stop. Pauses on hover,
+  stands still under reduced motion. The duplicate copy is hidden from screen readers.
+*/
+interface Props {
+  items: string[];
+  label: string;
+}
+const { items, label } = Astro.props;
+---
+
+<div class="marquee" role="region" aria-label={label}>
+  <ul class="track" role="list">
+    {items.map((item) => (
+      <li>{item}</li>
+    ))}
+  </ul>
+  <ul class="track" role="list" aria-hidden="true">
+    {items.map((item) => (
+      <li>{item}</li>
+    ))}
+  </ul>
+</div>
+
+<style>
+  .marquee {
+    display: flex;
+    overflow: hidden;
+    border-block: var(--rule);
+    padding-block: var(--space-s);
+    user-select: none;
+  }
+
+  .track {
+    display: flex;
+    flex-shrink: 0;
+    animation: run 60s linear infinite;
+  }
+
+  .marquee:hover .track {
+    animation-play-state: paused;
+  }
+
+  li {
+    font-family: var(--font-display);
+    font-size: var(--step-5);
+    line-height: 1.1;
+    letter-spacing: var(--tracking-display);
+    white-space: nowrap;
+    padding-inline-end: var(--space-l);
+  }
+
+  li:nth-child(even) {
+    font-style: italic;
+    color: var(--text-muted);
+  }
+
+  li::after {
+    content: ".";
+    color: var(--brand-dot);
+    font-style: normal;
+  }
+
+  @keyframes run {
+    to {
+      translate: -100% 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .track {
+      animation: none;
+    }
+  }
+</style>

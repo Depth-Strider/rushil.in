@@ -9,11 +9,13 @@ import "@fontsource-variable/inter";
 import "@fontsource/jetbrains-mono/400.css";
 import "@design/tokens.css";
 import "@design/base.css";
+import "@design/motion.css";
 
 import ThemeScript from "@design/components/ThemeScript.astro";
 import SkipLink from "@design/components/SkipLink.astro";
 import ThemeToggle from "@design/components/ThemeToggle.astro";
 import Wordmark from "@design/components/Wordmark.astro";
+import Motion from "@design/components/Motion.astro";
 import site from "../../../main/src/config/site.json";
 import cv from "../config/cv.json";
 
@@ -55,11 +57,8 @@ const home = site.url.replace("https://", "");
     <main id="main" tabindex="-1" class="wrap">
       <div class="intro">
         <p class="label">Curriculum vitae</p>
-        <h1>
+        <h1 class="stop" data-split>
           {cv.name}
-          <span class="dot" aria-hidden="true">
-            .
-          </span>
         </h1>
         <p class="headline">{cv.headline}</p>
         {cv.location && <p class="faint">{cv.location}</p>}
@@ -143,6 +142,7 @@ const home = site.url.replace("https://", "");
         </span>
       </a>
     </footer>
+    <Motion />
   </body>
 </html>
 

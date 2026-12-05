@@ -16,6 +16,7 @@ export async function getMenu(pathname: string) {
         if (hubs.length === 0) return null;
         return {
           label: item.label,
+          href: item.href,
           children: hubs.map((d) => ({
             label: d.name,
             href: d.href,

@@ -275,4 +275,10 @@
   .dot {
     color: var(--brand-dot);
   }
+
+  /* Adds the full stop after an element's text, with no gap a formatter could introduce. */
+  .stop::after {
+    content: ".";
+    color: var(--brand-dot);
+  }
 }

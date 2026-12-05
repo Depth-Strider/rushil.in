@@ -25,10 +25,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
   <div class="menu-bar wrap">
     <slot name="bar" />
     <button class="menu-close" type="button" data-menu-close>
-      Close
-      <span class="dot" aria-hidden="true">
-        .
-      </span>
+      <span class="stop">Close</span>
     </button>
   </div>
 
@@ -311,6 +308,9 @@ const pad = (n: number) => String(n).padStart(2, "0");
       button.addEventListener("click", () => {
         opener = button;
         dialog.showModal();
+        // The modal sits in the top layer, so the custom cursor must move inside it.
+        const cursor = document.querySelector("[data-cursor-dot]");
+        if (cursor) dialog.append(cursor);
         button.setAttribute("aria-expanded", "true");
         document.documentElement.style.overflow = "hidden";
       });
@@ -320,6 +320,8 @@ const pad = (n: number) => String(n).padStart(2, "0");
 
     dialog.addEventListener("close", () => {
       document.documentElement.style.overflow = "";
+      const cursor = dialog.querySelector("[data-cursor-dot]");
+      if (cursor) document.body.append(cursor);
       opener?.setAttribute("aria-expanded", "false");
       opener?.focus();
     });

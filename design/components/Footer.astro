@@ -79,12 +79,23 @@ const year = new Date().getFullYear();
       </div>
     </div>
 
+    <div class="sign-off" aria-hidden="true">
+      <span class="giant stop">{name}</span>
+    </div>
+
     <div class="base">
       <p>
-        © {year} {name}
-        <span class="dot">.</span>
+        <span class="stop">
+          © {year} {name}
+        </span>
       </p>
       <p class="faint">{note}</p>
+      <button class="top-link" type="button" data-motion-toggle aria-pressed="false">
+        Pause motion
+      </button>
+      <a class="top-link" href="#top" data-magnetic>
+        Back to the top <span aria-hidden="true">↑</span>
+      </a>
     </div>
   </div>
 </footer>
@@ -170,18 +181,67 @@ const year = new Date().getFullYear();
     text-decoration: underline;
   }
 
+  .sign-off {
+    margin-block-start: var(--space-2xl);
+    overflow: hidden;
+    line-height: 0.8;
+  }
+
+  .giant {
+    display: block;
+    font-family: var(--font-display);
+    font-size: clamp(6rem, 24vw, 24rem);
+    letter-spacing: -0.04em;
+    line-height: 0.8;
+    color: var(--text);
+    margin-inline-start: -0.06em;
+    translate: 0 0.08em;
+  }
+
+  .top-link {
+    min-block-size: var(--target-min);
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: inherit;
+  }
+
+  .top-link:hover {
+    color: var(--text);
+  }
+
   .base {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     gap: var(--space-2xs) var(--space-l);
-    margin-block-start: var(--space-2xl);
     padding-block-start: var(--space-s);
     border-block-start: var(--rule);
+    align-items: baseline;
   }
 </style>
 
 <script>
+  // Pause all ambient motion (orbits, ribbon, grain): WCAG 2.2.2. Remembered across visits.
+  const root = document.documentElement;
+  document.querySelectorAll<HTMLButtonElement>("[data-motion-toggle]").forEach((b) => {
+    const sync = () => {
+      const off = root.classList.contains("motion-off");
+      b.setAttribute("aria-pressed", String(off));
+      b.textContent = off ? "Resume motion" : "Pause motion";
+    };
+    sync();
+    b.addEventListener("click", () => {
+      const off = root.classList.toggle("motion-off");
+      try {
+        localStorage.setItem("motion", off ? "off" : "on");
+      } catch {
+        /* not remembered, still applied */
+      }
+      sync();
+      window.dispatchEvent(new Event("motionchange"));
+    });
+  });
+
   document.querySelectorAll<HTMLButtonElement>("[data-copy]").forEach((button) => {
     const label = button.querySelector("[data-copy-label]")!;
     const status = button.parentElement?.querySelector("[data-copy-status]");

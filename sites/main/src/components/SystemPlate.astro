@@ -1,0 +1,149 @@
+---
+/*
+  A discipline's own system, shown at the top of its hub: the planet at the centre,
+  one moon per entry, numbered like the list below. Moons link to their entries.
+  Decorative for screen readers: the list carries the same links.
+*/
+interface Props {
+  colour: string;
+  number: string;
+  name: string;
+  moons: { title: string; href: string }[];
+}
+const { colour, number, name, moons } = Astro.props;
+const S = 400;
+const C = S / 2;
+const shown = moons.slice(0, 9);
+const orbits = shown.map((m, k) => {
+  const r = 70 + k * 15;
+  const a = k * 2.399963 + 0.6;
+  return {
+    ...m,
+    k,
+    r,
+    a,
+    period: 40 * Math.pow(r / 70, 1.5),
+    x: C + r * Math.cos(a),
+    y: C - r * Math.sin(a),
+  };
+});
+const pad = (n: number) => String(n).padStart(2, "0");
+---
+
+<div class="system-plate" aria-hidden="true" style={`--marker:${colour}`}>
+  <svg viewBox={`0 0 ${S} ${S}`} focusable="false">
+    <line class="axis" x1={C} y1="0" x2={C} y2={S} vector-effect="non-scaling-stroke" />
+    <line class="axis" x1="0" y1={C} x2={S} y2={C} vector-effect="non-scaling-stroke" />
+    {orbits.map((o) => (
+      <circle class="orbit" cx={C} cy={C} r={o.r} vector-effect="non-scaling-stroke" />
+    ))}
+    {orbits.length === 0 && (
+      <circle class="orbit dashed" cx={C} cy={C} r="90" vector-effect="non-scaling-stroke" />
+    )}
+    <circle class="planet" cx={C} cy={C} r="16" />
+    <circle class="halo" cx={C} cy={C} r="26" vector-effect="non-scaling-stroke" />
+    {orbits.map((o) => (
+      <g
+        class="moon-spin"
+        style={`--period:${o.period.toFixed(1)}s; --start:${((-o.a * 180) / Math.PI).toFixed(1)}deg`}
+      >
+        <a href={o.href} tabindex="-1" data-cursor={o.title}>
+          <circle class="moon-hit" cx={C + o.r} cy={C} r="14" />
+          <circle class="moon" cx={C + o.r} cy={C} r="3.5" />
+        </a>
+      </g>
+    ))}
+  </svg>
+  <p class="plate-caption">
+    <span>{number}</span>
+    <span>{name}</span>
+    <span>{shown.length > 0 ? `${pad(shown.length)} moons` : "No moons yet"}</span>
+  </p>
+</div>
+
+<style>
+  .system-plate {
+    display: grid;
+    gap: var(--space-2xs);
+    inline-size: min(100%, 26rem);
+  }
+
+  svg {
+    inline-size: 100%;
+    block-size: auto;
+    overflow: visible;
+  }
+
+  .axis {
+    stroke: var(--border);
+    stroke-width: 1;
+    stroke-dasharray: 2 5;
+  }
+
+  .orbit {
+    fill: none;
+    stroke: var(--border-strong);
+    stroke-width: 1;
+  }
+
+  .orbit.dashed {
+    stroke-dasharray: 3 5;
+  }
+
+  .planet {
+    fill: var(--marker);
+  }
+
+  .halo {
+    fill: none;
+    stroke: var(--marker);
+    stroke-width: 1;
+    opacity: 0.6;
+  }
+
+  .moon-spin {
+    transform-origin: 200px 200px;
+    rotate: var(--start);
+    animation: spin var(--period) linear infinite;
+  }
+
+  @keyframes spin {
+    to {
+      rotate: calc(var(--start) - 360deg);
+    }
+  }
+
+  .moon-hit {
+    fill: transparent;
+  }
+
+  .moon {
+    fill: var(--text);
+  }
+
+  a:hover .moon {
+    fill: var(--marker);
+  }
+
+  .plate-caption {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-faint);
+    border-block-start: var(--rule);
+    padding-block-start: var(--space-2xs);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .moon-spin {
+      animation: none;
+    }
+  }
+
+  :global(html.motion-off) .moon-spin {
+    animation-play-state: paused;
+  }
+</style>
