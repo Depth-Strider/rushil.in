@@ -1,0 +1,285 @@
+---
+/*
+  Latest notes as a large editorial index. On a fine pointer, hovering a row
+  floats that note's generative cover beside the cursor.
+*/
+import Cover from "./Cover.astro";
+import { entryUrl, formatDate, disciplineById, type Entry } from "../../lib/entries";
+import { pad } from "../../config";
+
+interface Props {
+  number: string;
+  title: string;
+  entries: Entry[];
+  more: { label: string; href: string };
+}
+const { number, title, entries, more } = Astro.props;
+---
+
+<section class="notes wrap" aria-labelledby="notes-title" data-hud={title} data-notes>
+  <header class="notes-head">
+    <p class="label">
+      <span class="n">{number}</span> From the notebook
+    </p>
+    <h2 id="notes-title" class="notes-title" data-split>
+      {title}
+    </h2>
+    <a class="all" href={more.href}>
+      {more.label} <span aria-hidden="true">→</span>
+    </a>
+  </header>
+
+  <ol class="rows" role="list">
+    {entries.map((e, i) => {
+      const d = disciplineById(e.data.disciplines[0]);
+      return (
+        <li class="row" data-reveal style={`--reveal-delay:${i * 80}ms; --c:${d?.colour ?? "var(--text)"}`}>
+          <a class="row-link" href={entryUrl(e)} data-preview={i} data-cursor="Read →">
+            <span class="row-n mono">{pad(i + 1)}</span>
+            <span class="row-title">{e.data.title}</span>
+            <span class="row-d">{d?.name}</span>
+            <time class="row-y mono" datetime={e.data.date.toISOString()}>
+              {formatDate(e.data.date, "year")}
+            </time>
+          </a>
+        </li>
+      );
+    })}
+  </ol>
+
+  <div class="preview" aria-hidden="true" data-preview-box>
+    {entries.map((e, i) => {
+      const d = disciplineById(e.data.disciplines[0]);
+      return (
+        <div class="preview-item" data-preview-item={i}>
+          <Cover seed={e.id} colour={d?.colour ?? "var(--text)"} number={pad(i + 1)} />
+        </div>
+      );
+    })}
+  </div>
+</section>
+
+<style>
+  .notes {
+    padding-block: var(--space-3xl) 0;
+  }
+
+  .notes-head {
+    display: grid;
+    gap: var(--space-s);
+    margin-block-end: var(--space-xl);
+  }
+
+  @media (width >= 64rem) {
+    .notes-head {
+      grid-template-columns: 3fr 7fr 2fr;
+      align-items: end;
+    }
+  }
+
+  .n,
+  .mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .n {
+    color: var(--text-muted);
+  }
+
+  .notes-title {
+    font-family: var(--font-display);
+    font-size: clamp(3.5rem, 8vw, 8rem);
+    line-height: 0.92;
+    letter-spacing: var(--tracking-display);
+    font-weight: 400;
+  }
+
+  .all {
+    justify-self: start;
+    min-block-size: var(--target-min);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    color: var(--text-muted);
+    text-decoration: none;
+  }
+
+  @media (width >= 64rem) {
+    .all {
+      justify-self: end;
+    }
+  }
+
+  .all:hover,
+  .all:focus-visible {
+    color: var(--text);
+  }
+
+  .rows {
+    border-block-start: var(--rule);
+  }
+
+  .row {
+    border-block-end: var(--rule);
+  }
+
+  .row-link {
+    position: relative;
+    display: grid;
+    grid-template-columns: 2.5rem 1fr auto;
+    align-items: baseline;
+    gap: var(--space-s);
+    padding-block: var(--space-m);
+    color: inherit;
+    text-decoration: none;
+    isolation: isolate;
+  }
+
+  .row-link::before {
+    content: "";
+    position: absolute;
+    inset: 0 calc(var(--page-margin) * -1);
+    z-index: -1;
+    background: var(--surface);
+    scale: 1 0;
+    transform-origin: bottom;
+    transition: scale var(--dur-slow) var(--ease-out);
+  }
+
+  .row-link:hover::before,
+  .row-link:focus-visible::before {
+    scale: 1 1;
+  }
+
+  .row-n,
+  .row-y {
+    font-size: var(--step--1);
+    color: var(--text-muted);
+  }
+
+  .row-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 1rem + 2.6vw, 3.75rem);
+    line-height: 1.05;
+    transition: translate var(--dur-slow) var(--ease-out);
+  }
+
+  .row-link:hover .row-title,
+  .row-link:focus-visible .row-title {
+    translate: 0.4em 0;
+  }
+
+  .row-d {
+    display: none;
+    align-items: center;
+    gap: 0.5em;
+    font-size: var(--step--1);
+    color: var(--text-muted);
+  }
+
+  .row-d::before {
+    content: "";
+    inline-size: 0.5em;
+    block-size: 0.5em;
+    border-radius: 50%;
+    background: var(--c);
+  }
+
+  @media (width >= 48rem) {
+    .row-link {
+      grid-template-columns: 3rem 1fr 12rem 4rem;
+    }
+
+    .row-d {
+      display: inline-flex;
+    }
+  }
+
+  @media (width < 48rem) {
+    .row-y {
+      display: none;
+    }
+  }
+
+  /* Floating preview, positioned by the script (fine pointers only). */
+  .preview {
+    position: fixed;
+    inset: 0 auto auto 0;
+    z-index: var(--z-grain);
+    inline-size: 12rem;
+    aspect-ratio: 4 / 5;
+    pointer-events: none;
+    opacity: 0;
+    scale: 0.85;
+    transition:
+      opacity var(--dur-base) var(--ease-out),
+      scale var(--dur-slow) var(--ease-out);
+    overflow: hidden;
+    border: var(--rule);
+  }
+
+  .preview.is-on {
+    opacity: 1;
+    scale: 1;
+  }
+
+  .preview-item {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+  }
+
+  .preview-item.is-current {
+    opacity: 1;
+  }
+</style>
+
+<script>
+  const section = document.querySelector<HTMLElement>("[data-notes]");
+  const box = section?.querySelector<HTMLElement>("[data-preview-box]");
+  const fine = matchMedia("(pointer: fine) and (prefers-reduced-motion: no-preference)");
+
+  if (section && box && fine.matches) {
+    const items = [...box.querySelectorAll<HTMLElement>("[data-preview-item]")];
+    let x = 0;
+    let y = 0;
+    let bx = 0;
+    let by = 0;
+    let running = false;
+
+    const tick = () => {
+      bx += (x - bx) * 0.14;
+      by += (y - by) * 0.14;
+      const tilt = Math.max(-8, Math.min(8, (x - bx) * 0.05));
+      box.style.transform = `translate3d(${bx.toFixed(1)}px, ${by.toFixed(1)}px, 0) rotate(${tilt.toFixed(2)}deg)`;
+      if (running) requestAnimationFrame(tick);
+    };
+
+    section.querySelectorAll<HTMLElement>("[data-preview]").forEach((link) => {
+      link.addEventListener("pointerenter", (e) => {
+        const i = link.dataset.preview;
+        items.forEach((it) => it.classList.toggle("is-current", it.dataset.previewItem === i));
+        x = e.clientX + 48;
+        y = e.clientY - box.offsetHeight / 2;
+        if (!running) {
+          bx = x;
+          by = y;
+          running = true;
+          requestAnimationFrame(tick);
+        }
+        box.classList.add("is-on");
+      });
+      link.addEventListener("pointermove", (e) => {
+        x = e.clientX + 48;
+        y = e.clientY - box.offsetHeight / 2;
+      });
+      link.addEventListener("pointerleave", () => {
+        box.classList.remove("is-on");
+        window.setTimeout(() => {
+          if (!box.classList.contains("is-on")) running = false;
+        }, 400);
+      });
+    });
+  }
+</script>

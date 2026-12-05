@@ -16,6 +16,7 @@
     --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
 
     /* ---- Fluid type scale: 360 px -> 1440 px viewport ------------------ */
+    --step--2: 0.75rem; /* 12 */
     --step--1: clamp(0.875rem, 0.854rem + 0.093vw, 0.9375rem); /* 14 -> 15 */
     --step-0: clamp(1.0625rem, 1.042rem + 0.093vw, 1.125rem); /* 17 -> 18 */
     --step-1: clamp(1.25rem, 1.167rem + 0.37vw, 1.5rem); /* 20 -> 24 */

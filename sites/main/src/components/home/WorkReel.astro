@@ -1,0 +1,331 @@
+---
+/*
+  Selected work as a reel. On wide screens with a fine pointer the section
+  pins and the cards travel sideways as you scroll down; everywhere else it is
+  a native, swipeable row with scroll snapping. Each card carries a generative
+  cover drawn from its slug.
+*/
+import Cover from "./Cover.astro";
+import DisciplineMarker from "../DisciplineMarker.astro";
+import { entryUrl, formatDate, disciplineById, type Entry } from "../../lib/entries";
+import { pad } from "../../config";
+
+interface Props {
+  number: string;
+  title: string;
+  entries: Entry[];
+  more: { label: string; href: string };
+}
+const { number, title, entries, more } = Astro.props;
+---
+
+<section class="reel" aria-labelledby="reel-title" data-reel data-hud={title}>
+  <div class="reel-sticky">
+    <div class="reel-track" data-reel-track>
+      <header class="reel-head">
+        <p class="label">
+          <span class="n">{number}</span> Index of work
+        </p>
+        <h2 id="reel-title" class="reel-title" data-split>
+          {title}
+        </h2>
+        <p class="reel-meta mono">{pad(entries.length)} selected</p>
+      </header>
+
+      <ol class="reel-list" role="list">
+        {entries.map((e, i) => {
+          const d = disciplineById(e.data.disciplines[0]);
+          return (
+            <li class="card">
+              <a class="card-link" href={entryUrl(e)} data-cursor="View →">
+                <div class="card-cover">
+                  <Cover seed={e.id} colour={d?.colour ?? "var(--text)"} number={pad(i + 1)} />
+                </div>
+                <div class="card-body">
+                  <span class="card-n mono">{pad(i + 1)}</span>
+                  <h3 class="card-title">{e.data.title}</h3>
+                  <time class="card-year mono" datetime={e.data.date.toISOString()}>
+                    {formatDate(e.data.date, "year")}
+                  </time>
+                </div>
+              </a>
+              <p class="card-summary">{e.data.summary}</p>
+              <div class="card-meta">
+                {e.data.disciplines.map((id) => (
+                  <DisciplineMarker id={id} />
+                ))}
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+
+      <a class="reel-end" href={more.href} data-cursor="Open →" data-magnetic>
+        <span class="reel-end-label">{more.label}</span>
+        <span class="reel-end-arrow" aria-hidden="true">
+          →
+        </span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .reel {
+    margin-block-start: var(--space-3xl);
+  }
+
+  /* Default (phones, touch, reduced motion): heading, then a swipeable row. */
+  .reel-track {
+    display: grid;
+    gap: var(--space-l);
+  }
+
+  .reel-head {
+    display: grid;
+    gap: var(--space-s);
+    padding-inline: var(--page-margin);
+  }
+
+  .reel-list {
+    display: flex;
+    gap: var(--space-m);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--page-margin);
+    padding-inline: var(--page-margin);
+    padding-block-end: var(--space-s);
+  }
+
+  .n,
+  .mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .n {
+    color: var(--text-muted);
+  }
+
+  .reel-title {
+    font-family: var(--font-display);
+    font-size: clamp(3.5rem, 8vw, 8rem);
+    line-height: 0.92;
+    letter-spacing: var(--tracking-display);
+    font-weight: 400;
+  }
+
+  .reel-meta {
+    font-size: var(--step--1);
+    color: var(--text-muted);
+    letter-spacing: 0.04em;
+  }
+
+  .card {
+    display: grid;
+    align-content: start;
+    gap: var(--space-xs);
+    inline-size: min(78vw, 28rem);
+    scroll-snap-align: start;
+  }
+
+  .card-link {
+    display: grid;
+    gap: var(--space-s);
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .card-cover {
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border: var(--rule);
+  }
+
+  .card-cover :global(.cover) {
+    transition: scale 900ms var(--ease-out);
+  }
+
+  .card-link:hover .card-cover :global(.cover),
+  .card-link:focus-visible .card-cover :global(.cover) {
+    scale: 1.05;
+  }
+
+  .card-body {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: baseline;
+    gap: var(--space-s);
+  }
+
+  .card-n,
+  .card-year {
+    font-size: var(--step--1);
+    color: var(--text-muted);
+  }
+
+  .card-title {
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+    line-height: 1.05;
+    font-weight: 400;
+    background: linear-gradient(currentcolor, currentcolor) 0 100% / 0 1px no-repeat;
+    transition: background-size var(--dur-slow) var(--ease-out);
+  }
+
+  .card-link:hover .card-title,
+  .card-link:focus-visible .card-title {
+    background-size: 100% 1px;
+  }
+
+  .card-summary {
+    max-inline-size: 38ch;
+    font-size: var(--step--1);
+    color: var(--text-muted);
+  }
+
+  .card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s);
+  }
+
+  .reel-end {
+    justify-self: start;
+    margin-inline: var(--page-margin);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-s);
+    min-block-size: var(--target-min);
+    padding-inline: var(--space-m);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-pill);
+    color: inherit;
+    text-decoration: none;
+    scroll-snap-align: end;
+    transition:
+      background-color var(--dur-base) var(--ease-out),
+      color var(--dur-base) var(--ease-out);
+  }
+
+  .reel-end:hover,
+  .reel-end:focus-visible {
+    background: var(--text);
+    color: var(--bg);
+  }
+
+  .reel-end-label {
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+  }
+
+  /* Pinned, scroll-driven version. The script sets --reel-h and --reel-x. */
+  :global(html.reel-pin) .reel {
+    block-size: var(--reel-h, auto);
+  }
+
+  :global(html.reel-pin) .reel-sticky {
+    position: sticky;
+    inset-block-start: 0;
+    display: flex;
+    align-items: center;
+    block-size: 100svh;
+    overflow: hidden;
+  }
+
+  :global(html.reel-pin) .reel-track {
+    display: flex;
+    align-items: stretch;
+    gap: var(--space-xl);
+    inline-size: max-content;
+    padding-inline: var(--page-margin);
+    translate: var(--reel-x, 0) 0;
+    will-change: translate;
+  }
+
+  :global(html.reel-pin) .reel-head {
+    align-content: space-between;
+    inline-size: 26rem;
+    padding: var(--space-s) 0;
+  }
+
+  :global(html.reel-pin) .reel-list {
+    gap: var(--space-xl);
+    overflow: visible;
+    padding: 0;
+  }
+
+  :global(html.reel-pin) .reel-end {
+    display: grid;
+    place-content: center;
+    inline-size: 20rem;
+    aspect-ratio: 1;
+    align-self: center;
+    margin: 0;
+    border-radius: 50%;
+    text-align: center;
+  }
+
+  :global(html.reel-pin) .reel-end-label {
+    font-size: var(--step-3);
+  }
+
+  :global(html.reel-pin) .card {
+    inline-size: clamp(20rem, 30vw, 30rem);
+  }
+
+  :global(html.reel-pin) .card-cover {
+    aspect-ratio: auto;
+    block-size: min(56svh, 36rem);
+  }
+</style>
+
+<script>
+  const reel = document.querySelector<HTMLElement>("[data-reel]");
+  const track = reel?.querySelector<HTMLElement>("[data-reel-track]");
+  const wide = matchMedia(
+    "(min-width: 64rem) and (pointer: fine) and (prefers-reduced-motion: no-preference)",
+  );
+
+  if (reel && track) {
+    let distance = 0;
+    let top = 0;
+
+    const measure = () => {
+      const on = wide.matches;
+      document.documentElement.classList.toggle("reel-pin", on);
+      if (!on) {
+        reel.style.removeProperty("--reel-h");
+        track.style.removeProperty("--reel-x");
+        return;
+      }
+      distance = Math.max(0, track.scrollWidth - window.innerWidth);
+      reel.style.setProperty("--reel-h", `${window.innerHeight + distance}px`);
+      top = reel.getBoundingClientRect().top + window.scrollY;
+      update();
+    };
+
+    const update = () => {
+      if (!wide.matches) return;
+      const p = Math.min(1, Math.max(0, (window.scrollY - top) / Math.max(1, distance)));
+      track.style.setProperty("--reel-x", `${(-p * distance).toFixed(1)}px`);
+    };
+
+    // Keyboard users: bring a focused card into view by scrolling to its spot.
+    reel.addEventListener("focusin", (e) => {
+      if (!wide.matches) return;
+      const item = (e.target as Element).closest<HTMLElement>(".card, .reel-end");
+      if (!item) return;
+      const x = Math.min(distance, Math.max(0, item.offsetLeft - window.innerWidth * 0.1));
+      window.scrollTo({ top: top + x, behavior: "instant" as ScrollBehavior });
+    });
+
+    measure();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", measure);
+    wide.addEventListener("change", measure);
+    document.fonts?.ready.then(measure);
+    new ResizeObserver(measure).observe(document.body);
+  }
+</script>

@@ -76,4 +76,5 @@ in `src/pages/`, add it to `routedCollections` in `src/lib/entries.ts`.
 
 - Shared motion lives in `design/scripts/motion.ts` and `design/motion.css` (smooth scroll, text reveals, cursor, grain, auto-hiding header). Add `data-split` to a heading to reveal it word by word, and `data-reveal` to any block to fade it up.
 - Every looping animation (orbits, marquee, grain, rings) must stop when `html.motion-off` is set (the footer's "Pause motion" button) and under `prefers-reduced-motion`. Add new looping classes to the `motion-off` rule in `design/motion.css`.
-- The intro (`sites/main/src/components/Intro.astro`) plays once per browser session and never under reduced motion. Orbit maths lives in `sites/main/src/lib/orbit.ts`.
+- The intro (`sites/main/src/components/Intro.astro`) plays once per browser session and never under reduced motion. It flies its name onto `#hero-name`, so keep that id on the hero heading.
+- Home sections live in `sites/main/src/components/home/`: `Manifesto` (add `data-highlight` to light words as they scroll past), `WorkReel` (pinned sideways reel on wide screens, swipe row elsewhere), `NotesIndex` (floating previews), `Cover` (generated cover art from a slug, so entries need no images) and `ScrollHud`. Give a section `data-hud="Name"` to show its name in the scroll readout. Orbit maths lives in `sites/main/src/lib/orbit.ts`.

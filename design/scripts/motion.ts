@@ -182,7 +182,79 @@ function initAutohide() {
   onScroll();
 }
 
+/* ---- Scroll-lit statements: words brighten as the paragraph scrolls past ---- */
+function initHighlight() {
+  if (reduce) return;
+  const blocks = [...document.querySelectorAll<HTMLElement>("[data-highlight]")].map((el) => {
+    const words: HTMLElement[] = [];
+    const walk = (node: Node) => {
+      for (const child of [...node.childNodes]) {
+        if (child.nodeType === Node.TEXT_NODE) {
+          const frag = document.createDocumentFragment();
+          for (const part of (child.textContent ?? "").split(/(\s+)/)) {
+            if (!part) continue;
+            if (/^\s+$/.test(part)) {
+              frag.append(part);
+              continue;
+            }
+            const w = document.createElement("span");
+            w.className = "hw";
+            w.textContent = part;
+            words.push(w);
+            frag.append(w);
+          }
+          child.replaceWith(frag);
+        } else if (child.nodeType === Node.ELEMENT_NODE) walk(child);
+      }
+    };
+    walk(el);
+    el.classList.add("is-lit-ready");
+    return { el, words, lit: -1 };
+  });
+  if (!blocks.length) return;
+  const update = () => {
+    const vh = window.innerHeight;
+    for (const b of blocks) {
+      const r = b.el.getBoundingClientRect();
+      // 0 when the top reaches 85% of the screen, 1 when the bottom reaches 45%.
+      const p = Math.min(1, Math.max(0, (vh * 0.85 - r.top) / (r.height + vh * 0.4)));
+      const lit = Math.round(p * b.words.length);
+      if (lit === b.lit) continue;
+      b.words.forEach((w, i) => w.classList.toggle("is-lit", i < lit));
+      b.lit = lit;
+    }
+  };
+  window.addEventListener("scroll", update, { passive: true });
+  window.addEventListener("resize", update);
+  update();
+}
+
+/* ---- Scroll HUD: section name and progress, fixed in the corner ------------- */
+function initHud() {
+  const hud = document.querySelector<HTMLElement>("[data-scroll-hud]");
+  if (!hud) return;
+  const name = hud.querySelector<HTMLElement>("[data-hud-name]")!;
+  const pct = hud.querySelector<HTMLElement>("[data-hud-pct]")!;
+  const sections = [...document.querySelectorAll<HTMLElement>("[data-hud]")];
+  const update = () => {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const p = max > 0 ? window.scrollY / max : 0;
+    hud.style.setProperty("--p", p.toFixed(4));
+    pct.textContent = String(Math.round(p * 100)).padStart(3, "0");
+    hud.classList.toggle("is-off", p > 0.94 || window.scrollY < window.innerHeight * 0.6);
+    let current = sections[0];
+    for (const s of sections) if (s.getBoundingClientRect().top < window.innerHeight * 0.5) current = s;
+    const label = current?.dataset.hud ?? "";
+    if (name.textContent !== label) name.textContent = label;
+  };
+  window.addEventListener("scroll", update, { passive: true });
+  window.addEventListener("resize", update);
+  update();
+}
+
 initReveals();
+initHighlight();
+initHud();
 initAutohide();
 initCursor();
 initMagnetic();

@@ -1,0 +1,134 @@
+---
+/*
+  A generative cover for an entry, drawn at build time from its slug: a small
+  orbital plate (tilted orbits, one body in the discipline colour, ticks and
+  coordinates). Every entry gets its own, so the site needs no images.
+*/
+interface Props {
+  seed: string;
+  colour: string;
+  number: string;
+}
+const { seed, colour, number } = Astro.props;
+
+// Small deterministic PRNG (mulberry32) seeded from the slug.
+let h = 2166136261;
+for (const c of seed) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+let s = h >>> 0;
+const rand = () => {
+  s = (s + 0x6d2b79f5) >>> 0;
+  let t = s;
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+
+const W = 400;
+const H = 500;
+const cx = W / 2 + (rand() - 0.5) * 60;
+const cy = H / 2 + (rand() - 0.5) * 60;
+const tilt = 0.22 + rand() * 0.5; // how flat the orbits look
+const rot = -30 + rand() * 60;
+const orbits = Array.from({ length: 3 + Math.floor(rand() * 3) }, (_, i) => 50 + i * (34 + rand() * 18));
+const bodyOrbit = orbits[Math.floor(rand() * orbits.length)];
+const a = rand() * Math.PI * 2;
+const bx = Math.cos(a) * bodyOrbit;
+const by = Math.sin(a) * bodyOrbit * tilt;
+const ticks = Array.from({ length: 48 }, (_, i) => (i / 48) * Math.PI * 2);
+const R = Math.max(...orbits) + 26;
+const ra = (rand() * 360).toFixed(1);
+const dec = ((rand() - 0.5) * 180).toFixed(1);
+---
+
+<svg class="cover" viewBox={`0 0 ${W} ${H}`} aria-hidden="true" focusable="false" style={`--c:${colour}`}>
+  <g class="grid">
+    {Array.from({ length: 9 }, (_, i) => (
+      <line x1={(i + 1) * 40} y1="0" x2={(i + 1) * 40} y2={H} />
+    ))}
+    {Array.from({ length: 12 }, (_, i) => (
+      <line x1="0" y1={(i + 1) * 40} x2={W} y2={(i + 1) * 40} />
+    ))}
+  </g>
+  <g transform={`translate(${cx} ${cy}) rotate(${rot})`}>
+    <g class="ticks">
+      {ticks.map((t, i) => (
+        <line
+          x1={Math.cos(t) * R}
+          y1={Math.sin(t) * R * tilt}
+          x2={Math.cos(t) * (R + (i % 4 === 0 ? 10 : 5))}
+          y2={Math.sin(t) * (R + (i % 4 === 0 ? 10 : 5)) * tilt}
+        />
+      ))}
+    </g>
+    {orbits.map((r) => (
+      <ellipse class="orbit" rx={r} ry={r * tilt} />
+    ))}
+    <line class="axis" x1={-R - 20} y1="0" x2={R + 20} y2="0" />
+    <circle class="sun" r="3" />
+    <circle class="halo" cx={bx} cy={by} r="14" />
+    <circle class="body" cx={bx} cy={by} r="6" />
+  </g>
+  <text class="mono" x="20" y="34">
+    {number}
+  </text>
+  <text class="mono" x={W - 20} y="34" text-anchor="end">
+    RA {ra}° · DEC {dec}°
+  </text>
+  <text class="mono" x="20" y={H - 20}>
+    i {(Math.acos(tilt) * 57.3).toFixed(1)}°
+  </text>
+</svg>
+
+<style>
+  .cover {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    background: var(--surface);
+  }
+
+  .grid line {
+    stroke: var(--border);
+    stroke-width: 0.5;
+    opacity: 0.5;
+  }
+
+  .ticks line,
+  .axis {
+    stroke: var(--border-strong);
+    stroke-width: 1;
+  }
+
+  .axis {
+    stroke-dasharray: 2 4;
+  }
+
+  .orbit {
+    fill: none;
+    stroke: var(--text-muted);
+    stroke-width: 1;
+    opacity: 0.55;
+  }
+
+  .sun {
+    fill: var(--text);
+  }
+
+  .body {
+    fill: var(--c);
+  }
+
+  .halo {
+    fill: none;
+    stroke: var(--c);
+    stroke-width: 1;
+    opacity: 0.6;
+  }
+
+  .mono {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    fill: var(--text-muted);
+  }
+</style>

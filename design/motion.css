@@ -9,25 +9,37 @@
     navigation: auto;
   }
 
+  /* Page change: the old page sinks and dims while the new one is wiped up
+     over it from the bottom edge, like a curtain. */
+  ::view-transition-group(root) {
+    animation-duration: 800ms;
+  }
+
   ::view-transition-old(root) {
-    animation: vt-out var(--dur-slow) var(--ease-in-out) both;
+    animation: vt-out 800ms var(--ease-in-out) both;
   }
 
   ::view-transition-new(root) {
-    animation: vt-in var(--dur-slow) var(--ease-out) both;
+    animation: vt-in 800ms var(--ease-in-out) both;
   }
 
   @keyframes vt-out {
     to {
-      opacity: 0;
-      translate: 0 -1.5rem;
+      opacity: 0.35;
+      scale: 0.96;
+      translate: 0 -4%;
     }
   }
 
   @keyframes vt-in {
     from {
-      opacity: 0;
-      translate: 0 1.5rem;
+      clip-path: inset(100% 0 0 0);
+      translate: 0 8%;
+    }
+
+    to {
+      clip-path: inset(0);
+      translate: 0 0;
     }
   }
 
@@ -81,6 +93,33 @@
   html[data-intro="playing"] [data-reveal].is-in {
     opacity: 0;
     translate: 0 1.5rem;
+  }
+
+  /* The intro flies its name onto the hero heading: hide the real one until it
+     lands, then show it fully set, with no second reveal. */
+  html[data-intro="playing"] #hero-name,
+  html[data-intro="leaving"] #hero-name {
+    visibility: hidden;
+  }
+
+  html[data-intro] #hero-name .wi {
+    transition: none;
+    translate: 0 0;
+  }
+
+  /* ---- Scroll-lit statements (data-highlight) --------------------------- */
+  /* Unlit words use the muted text colour, so they still pass contrast. */
+  [data-highlight].is-lit-ready .hw {
+    color: var(--text-muted);
+    opacity: 0.75;
+    transition:
+      color var(--dur-slow) var(--ease-out),
+      opacity var(--dur-slow) var(--ease-out);
+  }
+
+  [data-highlight].is-lit-ready .hw.is-lit {
+    color: var(--text);
+    opacity: 1;
   }
 
   /* ---- Cursor ---------------------------------------------------------------- */
