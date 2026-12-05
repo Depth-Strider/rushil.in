@@ -1,0 +1,450 @@
+---
+/*
+  The home page intro: a numbered discipline list (the real navigation) paired
+  with a planetary diagram drawn like a textbook plate.
+
+  - Rows and orbits both come from disciplines.json; a fifth discipline adds a fifth
+    row and a fifth orbit with no code change.
+  - The list does the navigating. Hover or focus a row and its orbit lights up and a
+    hairline leader joins the row to its body; hover a body and its row lights up.
+  - The diagram is hidden from screen readers: the list already says everything it shows.
+  - Without JavaScript, the bodies sit still at the positions of the build date.
+*/
+import { home } from "../config";
+import type { Discipline } from "../config";
+
+interface Props {
+  disciplines: (Discipline & { count: number })[];
+}
+const { disciplines } = Astro.props;
+const { hero, orbit } = home;
+
+// Tagline: *word* becomes the one italic word.
+const tagline = hero.tagline.replace(/\*(.+?)\*/g, "<em>$1</em>");
+
+// Geometry in SVG user units (the plate is 600 x 600). Bodies move anticlockwise, as seen from above the pole.
+const S = 600;
+const C = S / 2;
+const n = disciplines.length;
+const radius = (i: number) =>
+  C *
+  (n === 1 ? orbit.outerRadius : orbit.innerRadius + ((orbit.outerRadius - orbit.innerRadius) * i) / (n - 1));
+const outer = radius(n - 1);
+// Kepler's third law: period grows with radius to the power 1.5.
+const period = (r: number) => orbit.outerPeriodSeconds * Math.pow(r / outer, 1.5);
+// A fixed starting phase per orbit, spread by the golden angle so bodies never bunch up.
+const phase = (i: number) => i * 2.399963;
+const buildTime = Date.now() / 1000;
+
+const bodies = disciplines.map((d, i) => {
+  const r = radius(i);
+  const T = period(r);
+  const a = phase(i) + (2 * Math.PI * (buildTime % T)) / T;
+  return { ...d, i, r, T, x: C + r * Math.cos(a), y: C - r * Math.sin(a) };
+});
+const pad = (k: number) => String(k).padStart(2, "0");
+const cornerTicks = [
+  [0, 0, 1, 1],
+  [S, 0, -1, 1],
+  [0, S, 1, -1],
+  [S, S, -1, -1],
+];
+---
+
+<section
+  class="orbital wrap"
+  aria-labelledby="hero-name"
+  data-orbital
+  data-period-outer={orbit.outerPeriodSeconds}
+  data-pause-ms={orbit.pauseMs}
+>
+  <div class="intro">
+    <p class="label kicker">{hero.kicker}</p>
+    <h1 id="hero-name" class="name">
+      {hero.name}
+      <span class="dot" aria-hidden="true">
+        .
+      </span>
+    </h1>
+    <p class="tagline" set:html={tagline} />
+  </div>
+
+  <div class="plate" data-plate aria-hidden="true">
+    <svg viewBox={`0 0 ${S} ${S}`} preserveAspectRatio="xMidYMid slice" focusable="false" data-plate-svg>
+      <g class="ticks">
+        {cornerTicks.map(([x, y, dx, dy]) => (
+          <path d={`M${x} ${y + dy * 14}V${y}H${x + dx * 14}`} vector-effect="non-scaling-stroke" />
+        ))}
+      </g>
+      <line class="axis" x1={C} y1={C} x2={C} y2={C - outer - 28} vector-effect="non-scaling-stroke" />
+      <circle class="sun" cx={C} cy={C} r="4" vector-effect="non-scaling-stroke" />
+      {bodies.map((b) => (
+        <g class="system" data-orbit={b.id} style={`--marker:${b.colour}; --i:${b.i}`}>
+          <circle class="orbit" cx={C} cy={C} r={b.r} pathLength="1" vector-effect="non-scaling-stroke" />
+          <text class="orbit-number" x={C + 6} y={C - b.r - 6}>
+            {b.number}
+          </text>
+          <a
+            href={b.href}
+            tabindex="-1"
+            data-body={b.id}
+            data-r={b.r}
+            data-period={b.T}
+            data-phase={phase(b.i)}
+          >
+            <g class="body" transform={`translate(${b.x.toFixed(2)} ${b.y.toFixed(2)})`}>
+              <circle class="hit" r="22" />
+              <circle class="halo" r="11" vector-effect="non-scaling-stroke" />
+              <circle class="dot-body" r="5" />
+            </g>
+          </a>
+        </g>
+      ))}
+    </svg>
+  </div>
+
+  <nav class="index-list" aria-label="Disciplines">
+    <p class="label list-label">{hero.listLabel}</p>
+    <ol role="list">
+      {bodies.map((b) => (
+        <li style={`--marker:${b.colour}`}>
+          <a class="row" href={b.href} data-row={b.id}>
+            <span class="index">{b.number}</span>
+            <span class="row-name">
+              <span class="row-dot" aria-hidden="true" />
+              {b.name}
+            </span>
+            <span class="row-meta faint">
+              {b.count > 0 ? `${b.count} ${b.count === 1 ? "entry" : "entries"}` : "In progress"}
+            </span>
+            <span class="row-arrow" aria-hidden="true">
+              →
+            </span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </nav>
+
+  <svg class="leader" aria-hidden="true" focusable="false" data-leader>
+    <line data-leader-line></line>
+  </svg>
+</section>
+
+<script is:inline>
+  // Decide before paint whether the orbits draw themselves in (first visit of the session only).
+  (function () {
+    try {
+      if (!sessionStorage.getItem("orbit-arrived")) {
+        document.documentElement.dataset.orbitArrive = "";
+        sessionStorage.setItem("orbit-arrived", "1");
+      }
+    } catch (e) {}
+  })();
+</script>
+
+<style>
+  .orbital {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+    grid-template-areas:
+      "intro intro intro intro"
+      "plate plate plate plate"
+      "list list list list";
+    column-gap: var(--grid-gutter);
+    padding-block: var(--space-xl) var(--space-2xl);
+  }
+
+  .intro {
+    grid-area: intro;
+    display: grid;
+    gap: var(--space-s);
+    align-content: start;
+  }
+
+  .name {
+    font-size: var(--step-display);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-display);
+    margin-inline-start: -0.05em; /* optical: pull the R's stem onto the grid edge */
+  }
+
+  .tagline {
+    font-size: var(--step-1);
+    line-height: var(--leading-snug);
+    color: var(--text-muted);
+    max-width: 26ch;
+  }
+
+  .tagline :global(em) {
+    font-family: var(--font-display);
+    font-size: 1.15em;
+    color: var(--text);
+  }
+
+  /* ---- The plate --------------------------------------------------------- */
+  .plate {
+    grid-area: plate;
+    position: relative;
+    aspect-ratio: 3 / 1;
+    margin-block: var(--space-l);
+    margin-inline: calc(var(--page-margin) * -1);
+    pointer-events: none; /* decorative band on phones */
+    overflow: hidden;
+  }
+
+  .plate svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .ticks path,
+  .axis {
+    fill: none;
+    stroke: var(--border-strong);
+    stroke-width: 1;
+  }
+
+  .axis {
+    stroke: var(--border);
+    stroke-dasharray: 2 4;
+  }
+
+  .sun {
+    fill: var(--bg);
+    stroke: var(--text-muted);
+    stroke-width: 1;
+  }
+
+  .orbit {
+    fill: none;
+    stroke: var(--border-strong);
+    stroke-width: 1;
+    transition:
+      stroke var(--dur-base) var(--ease-out),
+      opacity var(--dur-base) var(--ease-out);
+  }
+
+  .orbit-number {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    fill: var(--text-faint);
+    transition: opacity var(--dur-base) var(--ease-out);
+  }
+
+  .hit {
+    fill: transparent;
+  }
+
+  .halo {
+    fill: none;
+    stroke: var(--marker);
+    stroke-width: 1;
+    opacity: 0;
+    transition: opacity var(--dur-base) var(--ease-out);
+  }
+
+  .dot-body {
+    fill: var(--marker);
+  }
+
+  .system {
+    transition: opacity var(--dur-base) var(--ease-out);
+  }
+
+  /* Linked highlighting: one system lit, the others dimmed. */
+  .orbital[data-active] .system {
+    opacity: 0.28;
+  }
+
+  .orbital[data-active] .system.is-active {
+    opacity: 1;
+  }
+
+  .system.is-active .orbit {
+    stroke: var(--text);
+  }
+
+  .system.is-active .halo {
+    opacity: 1;
+  }
+
+  /* Arrival: the orbits draw themselves in, once per session. */
+  :global(html[data-orbit-arrive]) .orbit {
+    stroke-dasharray: 1;
+    animation: draw var(--dur-reveal) var(--ease-out) both;
+    animation-delay: calc(var(--i) * 90ms);
+  }
+
+  :global(html[data-orbit-arrive]) .body,
+  :global(html[data-orbit-arrive]) .orbit-number {
+    animation: appear var(--dur-base) var(--ease-out) both;
+    animation-delay: calc(var(--dur-reveal) + var(--i) * 60ms);
+  }
+
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /* ---- The list ------------------------------------------------------------ */
+  .index-list {
+    grid-area: list;
+    align-self: end;
+  }
+
+  .list-label {
+    margin-block-end: var(--space-xs);
+  }
+
+  ol {
+    border-block-start: var(--rule);
+  }
+
+  li {
+    border-block-end: var(--rule);
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 2.5rem 1fr auto auto;
+    align-items: center;
+    gap: var(--space-s);
+    min-block-size: 3.5rem; /* well over the 44 px minimum */
+    padding-block: var(--space-2xs);
+    text-decoration: none;
+  }
+
+  .row-name {
+    display: inline-flex;
+    align-items: center;
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    transition: translate var(--dur-fast) var(--ease-out);
+  }
+
+  .row-dot {
+    inline-size: 0;
+    block-size: 0.4rem;
+    border-radius: 50%;
+    background: var(--marker);
+    margin-inline-end: 0;
+    transition:
+      inline-size var(--dur-fast) var(--ease-out),
+      margin var(--dur-fast) var(--ease-out);
+  }
+
+  .row-meta {
+    font-size: var(--step--1);
+  }
+
+  .row-arrow {
+    color: var(--text-faint);
+    transition:
+      translate var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+
+  .row:hover .row-name,
+  .row:focus-visible .row-name,
+  .row.is-active .row-name {
+    translate: 0.25rem 0;
+  }
+
+  .row:hover .row-dot,
+  .row:focus-visible .row-dot,
+  .row.is-active .row-dot {
+    inline-size: 0.4rem;
+    margin-inline-end: 0.6rem;
+  }
+
+  .row:hover .row-arrow,
+  .row:focus-visible .row-arrow,
+  .row.is-active .row-arrow {
+    translate: 0.25rem 0;
+    color: var(--text);
+  }
+
+  .row:focus-visible {
+    outline-offset: -2px;
+  }
+
+  /* ---- Leader line --------------------------------------------------------- */
+  .leader {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    overflow: visible;
+    display: none;
+  }
+
+  .leader line {
+    stroke: var(--text);
+    stroke-width: 1;
+    stroke-dasharray: 3 4;
+  }
+
+  /* ---- Tablet and up: list beside the plate -------------------------------- */
+  @media (width >= 40rem) {
+    .orbital {
+      grid-template-areas:
+        "intro intro intro intro plate plate plate plate"
+        "list list list list plate plate plate plate";
+      grid-template-rows: auto 1fr;
+      min-block-size: calc(100svh - 5rem);
+      row-gap: var(--space-xl);
+    }
+
+    .plate {
+      aspect-ratio: 1;
+      align-self: center;
+      margin: 0;
+      pointer-events: auto;
+      overflow: visible;
+    }
+
+    .leader {
+      display: block;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .orbital {
+      grid-template-areas:
+        "intro intro intro intro intro intro . plate plate plate plate plate"
+        "list list list list list list . plate plate plate plate plate";
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :global(html[data-orbit-arrive]) .orbit,
+    :global(html[data-orbit-arrive]) .body,
+    :global(html[data-orbit-arrive]) .orbit-number {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  import { initOrbital } from "../scripts/orbital";
+  document.querySelectorAll<HTMLElement>("[data-orbital]").forEach(initOrbital);
+</script>

@@ -1,0 +1,17 @@
+---
+import PageLayout from "../../layouts/PageLayout.astro";
+import EntryList from "../../components/EntryList.astro";
+import { getEntries } from "../../lib/entries";
+import { navNumber } from "../../config";
+
+const entries = await getEntries("work");
+---
+
+<PageLayout
+  title="Work"
+  kicker={`${navNumber("work")} Index`}
+  lead="Projects across linguistics, mathematics, computing and music, newest first."
+  trail={[{ label: "Work" }]}
+>
+  <EntryList entries={entries} empty="The first projects are on their way." />
+</PageLayout>

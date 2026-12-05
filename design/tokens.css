@@ -1,0 +1,164 @@
+/*
+  Design tokens: the only place raw colours, sizes and durations may appear.
+  Every component reads these custom properties. Change a value here and both
+  sites (rushil.in and profile.rushil.in) update on the next build.
+
+  Contrast ratios are documented in the technical specification (Design system > Colour).
+*/
+
+@layer reset, tokens, base, layout, components, utilities;
+
+@layer tokens {
+  :root {
+    /* ---- Typefaces ---------------------------------------------------- */
+    --font-display: "Instrument Serif", "Iowan Old Style", "Times New Roman", serif;
+    --font-text: "Inter Variable", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+    /* ---- Fluid type scale: 360 px -> 1440 px viewport ------------------ */
+    --step--1: clamp(0.875rem, 0.854rem + 0.093vw, 0.9375rem); /* 14 -> 15 */
+    --step-0: clamp(1.0625rem, 1.042rem + 0.093vw, 1.125rem); /* 17 -> 18 */
+    --step-1: clamp(1.25rem, 1.167rem + 0.37vw, 1.5rem); /* 20 -> 24 */
+    --step-2: clamp(1.5rem, 1.333rem + 0.741vw, 2rem); /* 24 -> 32 */
+    --step-3: clamp(1.8125rem, 1.542rem + 1.204vw, 2.625rem); /* 29 -> 42 */
+    --step-4: clamp(2.1875rem, 1.75rem + 1.944vw, 3.5rem); /* 35 -> 56 */
+    --step-5: clamp(2.625rem, 1.938rem + 3.056vw, 4.6875rem); /* 42 -> 75 */
+    --step-display: clamp(3.5rem, 2.167rem + 5.926vw, 7.5rem); /* 56 -> 120 */
+
+    --leading-tight: 0.95;
+    --leading-display: 1;
+    --leading-heading: 1.15;
+    --leading-snug: 1.4;
+    --leading-body: 1.6;
+
+    --tracking-display: -0.02em;
+    --tracking-label: 0.08em;
+    --measure: 68ch;
+
+    /* ---- Spacing: 4 px base, 8 px rhythm ------------------------------ */
+    --space-3xs: 0.25rem; /* 4 */
+    --space-2xs: 0.5rem; /* 8 */
+    --space-xs: 0.75rem; /* 12 */
+    --space-s: 1rem; /* 16 */
+    --space-m: 1.5rem; /* 24 */
+    --space-l: 2rem; /* 32 */
+    --space-xl: 3rem; /* 48 */
+    --space-2xl: clamp(4rem, 3.333rem + 2.963vw, 6rem); /* 64 -> 96 */
+    --space-3xl: clamp(6rem, 4rem + 8.889vw, 12rem); /* 96 -> 192 */
+
+    /* ---- Grid --------------------------------------------------------- */
+    --grid-columns: 4;
+    --grid-gutter: var(--space-s);
+    --page-margin: 1.25rem; /* 20 */
+    --page-max: 90rem; /* 1440 */
+
+    /* ---- Shape -------------------------------------------------------- */
+    --radius-none: 0;
+    --radius-input: 0.25rem;
+    --radius-pill: 999px;
+    --hairline: 1px;
+    --rule: 1px solid var(--border);
+    --focus-ring: 2px solid var(--accent);
+    --focus-offset: 3px;
+    --target-min: 2.75rem; /* 44 px touch target */
+
+    /* ---- Motion ------------------------------------------------------- */
+    --dur-fast: 120ms;
+    --dur-base: 240ms;
+    --dur-slow: 400ms;
+    --dur-reveal: 700ms;
+    --stagger: 40ms;
+    --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+    --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+    /* ---- Layers ------------------------------------------------------- */
+    --z-header: 10;
+    --z-menu: 50;
+    --z-skip: 100;
+  }
+
+  @media (width >= 40rem) {
+    :root {
+      --grid-columns: 8;
+      --grid-gutter: var(--space-m);
+      --page-margin: 2rem;
+    }
+  }
+
+  @media (width >= 64rem) {
+    :root {
+      --grid-columns: 12;
+      --grid-gutter: var(--space-l);
+      --page-margin: min(5vw, 5rem);
+    }
+  }
+
+  /* ---- Dark theme (default) ------------------------------------------ */
+  :root,
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0e0e11;
+    --surface: #17171b;
+    --raised: #212127;
+    --border: #2e2e35;
+    --border-strong: #6a6772;
+    --text: #edeae4;
+    --text-muted: #a19d96;
+    --text-faint: #8a867f;
+    --accent: #e3b062;
+    --on-accent: var(--bg);
+    --brand-dot: #e3b062;
+    --selection: rgb(227 176 98 / 32%);
+
+    /* Discipline colour slots. disciplines.json picks a slot by number. */
+    --slot-1: #e7967a;
+    --slot-2: #8fb8f0;
+    --slot-3: #8dd3a7;
+    --slot-4: #c9a3f0;
+    --slot-5: #6fcfcb;
+    --slot-6: #ee9ab8;
+    --slot-7: #c8c878;
+    --slot-8: #b4c4d9;
+  }
+
+  /* ---- Light theme ---------------------------------------------------- */
+  :root[data-theme="light"] {
+    color-scheme: light;
+    --bg: #f6f4ef;
+    --surface: #fff;
+    --raised: #ece9e2;
+    --border: #d6d1c7;
+    --border-strong: #8c867c;
+    --text: #17171b;
+    --text-muted: #57534d;
+    --text-faint: #67625b;
+    --accent: #8a5b12;
+    --on-accent: var(--surface);
+    --brand-dot: #b57a1f;
+    --selection: rgb(138 91 18 / 20%);
+
+    --slot-1: #a8462a;
+    --slot-2: #2d5fa8;
+    --slot-3: #276b43;
+    --slot-4: #7446a8;
+    --slot-5: #1f6f6b;
+    --slot-6: #a63a66;
+    --slot-7: #5f5f1a;
+    --slot-8: #4a5d78;
+  }
+
+  /* ---- Print: always light, black text ---------------------------------- */
+  @media print {
+    :root,
+    :root[data-theme] {
+      color-scheme: light;
+      --bg: #fff;
+      --surface: #fff;
+      --text: #000;
+      --text-muted: #333;
+      --text-faint: #555;
+      --border: #ccc;
+      --brand-dot: #b57a1f;
+    }
+  }
+}

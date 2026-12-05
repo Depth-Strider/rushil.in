@@ -1,0 +1,17 @@
+---
+/*
+  Runs before the first paint so the page never flashes the wrong theme.
+  Order: the visitor's saved choice, else the site's default (data-default-theme on <html>).
+*/
+---
+
+<script is:inline>
+  (function () {
+    var root = document.documentElement;
+    var saved = null;
+    try {
+      saved = localStorage.getItem("theme");
+    } catch (e) {}
+    root.dataset.theme = saved === "light" || saved === "dark" ? saved : root.dataset.defaultTheme || "dark";
+  })();
+</script>

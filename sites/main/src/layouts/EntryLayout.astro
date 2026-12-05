@@ -1,0 +1,177 @@
+---
+/*
+  Shared frame for every entry: header (title, discipline markers, date), body,
+  and previous/next links. Collection layouts add their own header details via the
+  "meta" slot.
+*/
+import BaseLayout from "./BaseLayout.astro";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+import DisciplineMarker from "../components/DisciplineMarker.astro";
+import { entryUrl, formatDate, type Entry } from "../lib/entries";
+
+interface Props {
+  entry: Entry;
+  trail: { label: string; href?: string }[];
+  prev?: Entry;
+  next?: Entry;
+}
+const { entry, trail, prev, next } = Astro.props;
+const { title, summary, disciplines, date, updated, tags } = entry.data;
+---
+
+<BaseLayout title={title} description={summary}>
+  <article class="wrap entry">
+    <header class="entry-head">
+      <Breadcrumbs trail={[...trail, { label: title }]} />
+      <h1>{title}</h1>
+      <p class="summary">{summary}</p>
+      <dl class="facts">
+        <div>
+          <dt class="label">Filed under</dt>
+          <dd class="markers">
+            {disciplines.map((d) => (
+              <DisciplineMarker id={d} link />
+            ))}
+          </dd>
+        </div>
+        <div>
+          <dt class="label">Published</dt>
+          <dd>
+            <time datetime={date.toISOString()}>{formatDate(date)}</time>
+          </dd>
+        </div>
+        {updated && (
+          <div>
+            <dt class="label">Updated</dt>
+            <dd>
+              <time datetime={updated.toISOString()}>{formatDate(updated)}</time>
+            </dd>
+          </div>
+        )}
+        <slot name="meta" />
+      </dl>
+    </header>
+
+    <div class="prose body">
+      <slot />
+    </div>
+
+    {tags.length > 0 && (
+      <ul class="tags" role="list" aria-label="Tags">
+        {tags.map((t) => (
+          <li>{t}</li>
+        ))}
+      </ul>
+    )}
+
+    {(prev || next) && (
+      <nav class="prevnext" aria-label="More entries">
+        {prev ? (
+          <a href={entryUrl(prev)} rel="prev">
+            <span class="label">Newer</span>
+            <span class="pn-title">{prev.data.title}</span>
+          </a>
+        ) : (
+          <span />
+        )}
+        {next && (
+          <a href={entryUrl(next)} rel="next" class="pn-next">
+            <span class="label">Older</span>
+            <span class="pn-title">{next.data.title}</span>
+          </a>
+        )}
+      </nav>
+    )}
+  </article>
+</BaseLayout>
+
+<style>
+  .entry-head {
+    display: grid;
+    gap: var(--space-m);
+    padding-block: var(--space-xl) var(--space-2xl);
+    max-width: 60rem;
+  }
+
+  h1 {
+    font-size: var(--step-4);
+    line-height: 1.05;
+    margin-inline-start: -0.03em;
+  }
+
+  .summary {
+    font-size: var(--step-1);
+    line-height: var(--leading-snug);
+    color: var(--text-muted);
+    max-width: 44rem;
+  }
+
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s) var(--space-xl);
+    padding-block-start: var(--space-s);
+    border-block-start: var(--rule);
+    font-size: var(--step--1);
+  }
+
+  .facts dt {
+    margin-block-end: var(--space-3xs);
+  }
+
+  .markers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s);
+  }
+
+  .body {
+    padding-block-end: var(--space-2xl);
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+    padding: 0;
+    list-style: none;
+    margin-block-end: var(--space-2xl);
+  }
+
+  .tags li {
+    padding: var(--space-3xs) var(--space-xs);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-pill);
+    font-size: var(--step--1);
+    color: var(--text-muted);
+  }
+
+  .prevnext {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--grid-gutter);
+    border-block: var(--rule);
+  }
+
+  .prevnext a {
+    display: grid;
+    gap: var(--space-3xs);
+    padding-block: var(--space-m);
+    text-decoration: none;
+  }
+
+  .pn-next {
+    text-align: end;
+  }
+
+  .pn-title {
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    line-height: var(--leading-heading);
+  }
+
+  .prevnext a:hover .pn-title {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+  }
+</style>

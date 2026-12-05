@@ -1,0 +1,44 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import OrbitalIndex from "../components/OrbitalIndex.astro";
+import SectionHead from "../components/SectionHead.astro";
+import EntryList from "../components/EntryList.astro";
+import { home, pad } from "../config";
+import { getEntries, getVisibleDisciplines } from "../lib/entries";
+
+const hubs = await getVisibleDisciplines();
+const work = await getEntries("work");
+const notes = await getEntries("notes");
+
+// Sections come from home.json, in its order; empty ones are left out.
+const sections = home.sections
+  .map((s) => {
+    if (s.type === "featured-work") {
+      const featured = work.filter((e) => e.data.featured);
+      return {
+        ...s,
+        entries: (featured.length ? featured : work).slice(0, s.limit),
+        more: { label: "All work", href: "/work/" },
+      };
+    }
+    return { ...s, entries: notes.slice(0, s.limit), more: { label: "All notes", href: "/notes/" } };
+  })
+  .filter((s) => s.entries.length > 0);
+---
+
+<BaseLayout isHome>
+  <OrbitalIndex disciplines={hubs} />
+
+  {sections.map((s, i) => (
+    <section class="wrap home-section" aria-labelledby={`section-${i}`}>
+      <SectionHead number={pad(i + 1)} title={s.title} id={`section-${i}`} more={s.more} />
+      <EntryList entries={s.entries} showFormat={false} />
+    </section>
+  ))}
+</BaseLayout>
+
+<style>
+  .home-section {
+    margin-block-start: var(--space-2xl);
+  }
+</style>

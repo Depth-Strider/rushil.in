@@ -1,0 +1,199 @@
+---
+/*
+  Footer: the menu links again, contact and social links, and the colophon.
+  Everything is passed in, so both sites can use it.
+*/
+interface Link {
+  label: string;
+  href: string;
+  external?: boolean;
+}
+interface Props {
+  links: Link[];
+  extras: Link[];
+  email?: string;
+  social: { label: string; url: string }[];
+  note: string;
+  name: string;
+}
+const { links, extras, email, social, note, name } = Astro.props;
+const pad = (n: number) => String(n).padStart(2, "0");
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="wrap">
+    {email && (
+      <div class="contact">
+        <p class="label">Write to me</p>
+        <div class="email-row">
+          <a class="email" href={`mailto:${email}`}>
+            {email}
+          </a>
+          <button class="copy" type="button" data-copy={email}>
+            <span data-copy-label>Copy</span>
+          </button>
+          <span class="visually-hidden" aria-live="polite" data-copy-status />
+        </div>
+      </div>
+    )}
+
+    <div class="columns">
+      <nav aria-label="Footer">
+        <p class="label">Index</p>
+        <ol role="list">
+          {links.map((l, i) => (
+            <li>
+              <span class="index">{pad(i + 1)}</span>
+              <a href={l.href}>{l.label}</a>
+              {l.external && <span aria-hidden="true"> ↗</span>}
+            </li>
+          ))}
+        </ol>
+      </nav>
+
+      {social.length > 0 && (
+        <div>
+          <p class="label">Elsewhere</p>
+          <ul role="list">
+            {social.map((s) => (
+              <li>
+                <a href={s.url} rel="me noopener">
+                  {s.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <div>
+        <p class="label">Site</p>
+        <ul role="list">
+          {extras.map((l) => (
+            <li>
+              <a href={l.href}>{l.label}</a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+
+    <div class="base">
+      <p>
+        © {year} {name}
+        <span class="dot">.</span>
+      </p>
+      <p class="faint">{note}</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-block-start: var(--space-3xl);
+    border-block-start: var(--rule);
+    padding-block: var(--space-xl) var(--space-l);
+    font-size: var(--step--1);
+  }
+
+  .contact {
+    display: grid;
+    gap: var(--space-2xs);
+    margin-block-end: var(--space-2xl);
+  }
+
+  .email-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-s);
+  }
+
+  .email {
+    font-family: var(--font-display);
+    font-size: var(--step-4);
+    letter-spacing: var(--tracking-display);
+    line-height: 1.1;
+    text-decoration-thickness: 1px;
+    overflow-wrap: anywhere;
+  }
+
+  .copy {
+    min-block-size: var(--target-min);
+    padding-inline: var(--space-s);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-pill);
+    font-size: var(--step--1);
+    color: var(--text-muted);
+    transition:
+      color var(--dur-fast) var(--ease-out),
+      border-color var(--dur-fast) var(--ease-out);
+  }
+
+  .copy:hover {
+    color: var(--text);
+    border-color: var(--text);
+  }
+
+  .copy:active {
+    scale: 0.98;
+  }
+
+  .columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    gap: var(--space-l) var(--grid-gutter);
+  }
+
+  .columns .label {
+    margin-block-end: var(--space-2xs);
+  }
+
+  .columns ol li {
+    display: flex;
+    gap: var(--space-2xs);
+    align-items: baseline;
+  }
+
+  .columns li {
+    min-block-size: 2rem;
+  }
+
+  .columns a {
+    color: var(--text-muted);
+    text-decoration: none;
+  }
+
+  .columns a:hover {
+    color: var(--text);
+    text-decoration: underline;
+  }
+
+  .base {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-2xs) var(--space-l);
+    margin-block-start: var(--space-2xl);
+    padding-block-start: var(--space-s);
+    border-block-start: var(--rule);
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>("[data-copy]").forEach((button) => {
+    const label = button.querySelector("[data-copy-label]")!;
+    const status = button.parentElement?.querySelector("[data-copy-status]");
+    button.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(button.dataset.copy ?? "");
+        label.textContent = "Copied";
+        if (status) status.textContent = "Email address copied";
+      } catch {
+        label.textContent = "Press Ctrl+C";
+      }
+      window.setTimeout(() => (label.textContent = "Copy"), 2000);
+    });
+  });
+</script>

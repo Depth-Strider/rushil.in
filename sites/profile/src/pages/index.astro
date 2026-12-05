@@ -1,0 +1,348 @@
+---
+/*
+  profile.rushil.in: the web CV. All content is in src/config/cv.json.
+  Shares tokens, base styles and components with rushil.in, and always links back to it.
+*/
+import "@fontsource/instrument-serif/400.css";
+import "@fontsource/instrument-serif/400-italic.css";
+import "@fontsource-variable/inter";
+import "@fontsource/jetbrains-mono/400.css";
+import "@design/tokens.css";
+import "@design/base.css";
+
+import ThemeScript from "@design/components/ThemeScript.astro";
+import SkipLink from "@design/components/SkipLink.astro";
+import ThemeToggle from "@design/components/ThemeToggle.astro";
+import Wordmark from "@design/components/Wordmark.astro";
+import site from "../../../main/src/config/site.json";
+import cv from "../config/cv.json";
+
+const sections = cv.sections.filter((s) => s.items.length > 0);
+const portrait = cv.portrait as { src: string; alt: string } | null;
+const pad = (n: number) => String(n).padStart(2, "0");
+const home = site.url.replace("https://", "");
+---
+
+<!doctype html>
+<html lang="en" data-theme={site.defaultTheme} data-default-theme={site.defaultTheme}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{cv.name} · CV</title>
+    <meta name="description" content={cv.headline} />
+    <link rel="canonical" href={site.profileUrl + "/"} />
+    <link rel="icon" href={site.brand.favicon} type="image/svg+xml" />
+    <meta name="color-scheme" content="dark light" />
+    <ThemeScript />
+  </head>
+  <body>
+    <SkipLink />
+    <header class="wrap bar">
+      <a class="back" href={site.url + "/"}>
+        <span aria-hidden="true">←</span>
+        <Wordmark src={site.brand.wordmark} label={`${site.name}, back to ${home}`} />
+      </a>
+      <div class="actions">
+        {cv.pdf && (
+          <a class="pdf" href={cv.pdf} download>
+            Download PDF
+          </a>
+        )}
+        <ThemeToggle />
+      </div>
+    </header>
+
+    <main id="main" tabindex="-1" class="wrap">
+      <div class="intro">
+        <p class="label">Curriculum vitae</p>
+        <h1>
+          {cv.name}
+          <span class="dot" aria-hidden="true">
+            .
+          </span>
+        </h1>
+        <p class="headline">{cv.headline}</p>
+        {cv.location && <p class="faint">{cv.location}</p>}
+        {portrait && <img class="portrait" src={portrait.src} alt={portrait.alt} width="320" height="400" />}
+      </div>
+
+      {sections.map((s, i) => (
+        <section class="cv-section" aria-labelledby={`s${i}`}>
+          <div class="section-title">
+            <span class="index">{pad(i + 1)}</span>
+            <h2 id={`s${i}`}>{s.title}</h2>
+          </div>
+          <ol class="items" role="list">
+            {s.items.map((item) => (
+              <li class="item">
+                <div class="item-head">
+                  <h3>{item.title}</h3>
+                  <span class="dates">{item.dates}</span>
+                </div>
+                {item.subtitle && <p class="muted">{item.subtitle}</p>}
+                {item.points.length > 0 && (
+                  <ul>
+                    {item.points.map((p) => (
+                      <li>{p}</li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            ))}
+          </ol>
+        </section>
+      ))}
+
+      <section class="cv-section" aria-labelledby="skills">
+        <div class="section-title">
+          <span class="index">{pad(sections.length + 1)}</span>
+          <h2 id="skills">Skills and languages</h2>
+        </div>
+        <dl class="skills">
+          {cv.skills.map((g) => (
+            <div>
+              <dt class="label">{g.group}</dt>
+              <dd>{g.items.join(", ")}</dd>
+            </div>
+          ))}
+          <div>
+            <dt class="label">Languages</dt>
+            <dd>{cv.languages.map((l) => `${l.name} (${l.level})`).join(", ")}</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="cv-section contact" aria-labelledby="contact">
+        <div class="section-title">
+          <span class="index">{pad(sections.length + 2)}</span>
+          <h2 id="contact">Contact</h2>
+        </div>
+        <ul class="contact-list" role="list">
+          {site.email && (
+            <li>
+              <a href={`mailto:${site.email}`}>{site.email}</a>
+            </li>
+          )}
+          {site.social.map((s) => (
+            <li>
+              <a href={s.url} rel="me noopener">
+                {s.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </main>
+
+    <footer class="wrap cta">
+      <a href={site.url + "/"}>
+        <span class="label">Back to</span>
+        <span class="cta-title">
+          {home}
+          <span aria-hidden="true"> →</span>
+        </span>
+      </a>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-block-size: 5rem;
+  }
+
+  .back {
+    --wordmark-height: 2.5rem;
+
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    min-block-size: var(--target-min);
+    text-decoration: none;
+    color: var(--text-muted);
+  }
+
+  .back:hover {
+    color: var(--text);
+  }
+
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-s);
+  }
+
+  .pdf {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--target-min);
+    padding-inline: var(--space-s);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-pill);
+    font-size: var(--step--1);
+    text-decoration: none;
+  }
+
+  .pdf:hover {
+    border-color: var(--text);
+  }
+
+  .intro {
+    display: grid;
+    gap: var(--space-s);
+    padding-block: var(--space-xl) var(--space-2xl);
+  }
+
+  h1 {
+    font-size: var(--step-display);
+    line-height: var(--leading-tight);
+    margin-inline-start: -0.05em;
+  }
+
+  .headline {
+    font-size: var(--step-1);
+    line-height: var(--leading-snug);
+    color: var(--text-muted);
+    max-width: 36rem;
+  }
+
+  .portrait {
+    width: 12rem;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+  }
+
+  .cv-section {
+    display: grid;
+    gap: var(--space-m);
+    padding-block: var(--space-xl);
+    border-block-start: var(--rule);
+  }
+
+  @media (width >= 64rem) {
+    .cv-section {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+      gap: var(--grid-gutter);
+    }
+  }
+
+  .section-title {
+    display: flex;
+    gap: var(--space-s);
+    align-items: baseline;
+  }
+
+  .section-title h2 {
+    font-size: var(--step-3);
+  }
+
+  .items {
+    display: grid;
+    gap: var(--space-l);
+  }
+
+  .item {
+    display: grid;
+    gap: var(--space-3xs);
+  }
+
+  .item-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-3xs) var(--space-s);
+    align-items: baseline;
+  }
+
+  .dates {
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    color: var(--text-faint);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .item ul {
+    margin-block-start: var(--space-2xs);
+    padding-inline-start: 1.1em;
+    color: var(--text-muted);
+  }
+
+  .item ul li::marker {
+    content: ".  ";
+    color: var(--brand-dot);
+  }
+
+  .skills {
+    display: grid;
+    gap: var(--space-s);
+  }
+
+  .skills dt {
+    margin-block-end: var(--space-3xs);
+  }
+
+  .contact-list {
+    display: grid;
+    gap: var(--space-2xs);
+  }
+
+  .cta {
+    margin-block-start: var(--space-2xl);
+    padding-block: var(--space-xl);
+    border-block-start: var(--rule);
+  }
+
+  .cta a {
+    display: inline-grid;
+    gap: var(--space-2xs);
+    text-decoration: none;
+  }
+
+  .cta-title {
+    font-family: var(--font-display);
+    font-size: var(--step-5);
+    line-height: 1;
+    letter-spacing: var(--tracking-display);
+  }
+
+  .cta a:hover .cta-title {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.12em;
+  }
+
+  /* Print: light, compact, no controls. Aim for two A4 pages or fewer. */
+  @media print {
+    :global(html) {
+      font-size: 10pt;
+    }
+
+    .actions,
+    .cta,
+    :global(.skip) {
+      display: none;
+    }
+
+    .intro {
+      padding-block: 0 var(--space-m);
+    }
+
+    h1 {
+      font-size: 32pt;
+    }
+
+    .cv-section {
+      grid-template-columns: 1fr 3fr;
+      padding-block: var(--space-s);
+      break-inside: avoid;
+    }
+
+    a {
+      text-decoration: none;
+    }
+  }
+</style>

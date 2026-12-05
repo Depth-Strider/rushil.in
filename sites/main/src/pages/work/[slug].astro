@@ -1,0 +1,33 @@
+---
+import { render } from "astro:content";
+import EntryLayout from "../../layouts/EntryLayout.astro";
+import { getEntries } from "../../lib/entries";
+
+export async function getStaticPaths() {
+  const entries = await getEntries("work");
+  return entries.map((entry, i) => ({
+    params: { slug: entry.id },
+    props: { entry, prev: entries[i - 1], next: entries[i + 1] },
+  }));
+}
+
+const { entry, prev, next } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data as typeof entry.data & { role: string; year: number; stack: string[] };
+---
+
+<EntryLayout entry={entry} prev={prev} next={next} trail={[{ label: "Work", href: "/work/" }]}>
+  <Fragment slot="meta">
+    <div>
+      <dt class="label">Role</dt>
+      <dd>{d.role}</dd>
+    </div>
+    {d.stack.length > 0 && (
+      <div>
+        <dt class="label">Made with</dt>
+        <dd>{d.stack.join(", ")}</dd>
+      </div>
+    )}
+  </Fragment>
+  <Content />
+</EntryLayout>

@@ -1,0 +1,70 @@
+---
+/*
+  Every page: <head>, theme script (before paint), skip link, header, <main>, footer.
+*/
+import "@fontsource/instrument-serif/400.css";
+import "@fontsource/instrument-serif/400-italic.css";
+import "@fontsource-variable/inter";
+import "@fontsource/jetbrains-mono/400.css";
+import "@fontsource/jetbrains-mono/600.css";
+import "@design/tokens.css";
+import "@design/base.css";
+
+import ThemeScript from "@design/components/ThemeScript.astro";
+import SkipLink from "@design/components/SkipLink.astro";
+import Header from "@design/components/Header.astro";
+import Footer from "@design/components/Footer.astro";
+import { site } from "../config";
+import { getMenu } from "../lib/nav";
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Set on the home page so the title is just the site name. */
+  isHome?: boolean;
+}
+const { title, description = site.description, isHome = false } = Astro.props;
+const pageTitle = isHome || !title ? `${site.name}` : `${title} · ${site.name}`;
+const canonical = new URL(Astro.url.pathname, site.url).href;
+const menu = await getMenu(Astro.url.pathname);
+---
+
+<!doctype html>
+<html lang="en" data-theme={site.defaultTheme} data-default-theme={site.defaultTheme}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href={site.brand.favicon} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={site.brand.touchIcon} />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#0e0e11" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f6f4ef" media="(prefers-color-scheme: light)" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL(site.brand.socialImage, site.url).href} />
+    <meta property="og:locale" content={site.locale.replace("-", "_")} />
+    <ThemeScript />
+    <slot name="head" />
+  </head>
+  <body>
+    <SkipLink />
+    <Header homeHref="/" brand={site.brand} siteName={site.name} items={menu.items} aside={menu.aside} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer
+      links={menu.footerLinks}
+      extras={menu.footerExtras}
+      email={site.email}
+      social={site.social}
+      note={site.footerNote}
+      name={site.name}
+    />
+  </body>
+</html>

@@ -1,0 +1,108 @@
+---
+/*
+  Global header: wordmark (links home), theme toggle and the Menu button.
+  The menu items are passed in by the site, so this component holds no content.
+*/
+import Wordmark from "./Wordmark.astro";
+import ThemeToggle from "./ThemeToggle.astro";
+import MenuOverlay, { type MenuItem } from "./MenuOverlay.astro";
+
+interface Props {
+  homeHref: string;
+  brand: { wordmark: string; wordmarkLight?: string };
+  siteName: string;
+  items: MenuItem[];
+  aside?: { label: string; href: string }[];
+}
+const { homeHref, brand, siteName, items, aside } = Astro.props;
+const menuId = "site-menu";
+const isHome = Astro.url.pathname === "/";
+---
+
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="home" href={homeHref} aria-current={isHome ? "page" : undefined}>
+      <Wordmark
+        src={brand.wordmark}
+        srcLight={brand.wordmarkLight || undefined}
+        label={`${siteName}, home`}
+      />
+    </a>
+    <div class="actions">
+      <ThemeToggle />
+      <button
+        class="menu-button"
+        type="button"
+        aria-haspopup="dialog"
+        aria-expanded="false"
+        aria-controls={menuId}
+      >
+        <span>Menu</span>
+        <span class="lines" aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+
+  <MenuOverlay id={menuId} items={items} aside={aside}>
+    <a slot="bar" class="home" href={homeHref}>
+      <Wordmark
+        src={brand.wordmark}
+        srcLight={brand.wordmarkLight || undefined}
+        label={`${siteName}, home`}
+      />
+    </a>
+  </MenuOverlay>
+</header>
+
+<style>
+  .site-header {
+    position: relative;
+    z-index: var(--z-header);
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-block-size: 5rem;
+  }
+
+  .home {
+    --wordmark-height: 2.75rem;
+
+    display: inline-flex;
+    margin-inline-start: -0.35rem; /* optical: the wordmark's own clear space */
+    text-decoration: none;
+  }
+
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3xs);
+    margin-inline-end: calc(var(--space-2xs) * -1);
+  }
+
+  .menu-button {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    min-block-size: var(--target-min);
+    padding-inline: var(--space-2xs);
+    font-size: var(--step--1);
+    font-weight: 500;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+  }
+
+  .lines {
+    position: relative;
+    inline-size: 1.25rem;
+    block-size: 0.4rem;
+    border-block: 1.25px solid currentcolor;
+    transition: block-size var(--dur-fast) var(--ease-out);
+  }
+
+  .menu-button:hover .lines {
+    block-size: 0.6rem;
+  }
+</style>

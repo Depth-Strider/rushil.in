@@ -1,0 +1,19 @@
+{
+  "hero": {
+    "kicker": "Notebook and portfolio",
+    "name": "Rushil",
+    "tagline": "Notes and work on how words, numbers, programs and music are *put together*.",
+    "listLabel": "Index"
+  },
+  "orbit": {
+    "outerPeriodSeconds": 120,
+    "innerRadius": 0.34,
+    "outerRadius": 0.96,
+    "arrivalMs": 700,
+    "pauseMs": 400
+  },
+  "sections": [
+    { "type": "featured-work", "title": "Selected work", "limit": 4 },
+    { "type": "latest-notes", "title": "Latest notes", "limit": 3 }
+  ]
+}
