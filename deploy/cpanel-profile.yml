@@ -1,8 +1,12 @@
 # cPanel "Git Version Control" deploy file for profile.rushil.in (branch site-profile).
-# "Deploy HEAD Commit" copies the built CV site into the profile.rushil.in/ folder.
-# Files on the server that are not in the build (such as cv.pdf) are left alone.
+#
+# Assumes the cPanel repository was created at:  repositories/rushil-profile
+# and that profile.rushil.in's document root is the folder profile.rushil.in/ in your home folder
+# (check cPanel > Domains; if it differs, change DEPLOYPATH in deploy/cpanel-profile.yml on main).
+# It only adds and overwrites files; nothing already there (such as cv.pdf) is deleted.
 ---
 deployment:
   tasks:
+    - export SOURCE=$HOME/repositories/rushil-profile/
     - export DEPLOYPATH=$HOME/profile.rushil.in/
-    - /usr/bin/rsync -a --exclude=.git --exclude=.cpanel.yml ./ $DEPLOYPATH
+    - /usr/bin/rsync -a --exclude=.git --exclude=.cpanel.yml $SOURCE $DEPLOYPATH
