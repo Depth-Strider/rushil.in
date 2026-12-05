@@ -12,7 +12,7 @@ import { open } from "./orbital";
 import { clearIris, irisIn, takeHandoff } from "./transition";
 
 /** How long the colour takes to shrink back into the planet, in milliseconds. */
-const ARRIVAL_MS = 1000;
+const ARRIVAL_MS = 1200;
 
 export function initSystem(root: HTMLElement) {
   const canvas = root.querySelector<HTMLCanvasElement>("[data-orrery]")!;
@@ -70,17 +70,20 @@ export function initSystem(root: HTMLElement) {
   const id = root.dataset.id!;
   const handoff = takeHandoff(id);
   orrery.begin(handoff ? "close" : undefined);
+  const html = document.documentElement;
   if (handoff) {
     const c = () => canvas.getBoundingClientRect();
     const track = () => {
       const at = orrery.position("centre");
       return at ? { x: c().left + at.x, y: c().top + at.y, r: at.r } : null;
     };
-    // The page opened covered in the planet's colour (see SystemPlate.astro); the disc
+    // The page opened covered in the planet's colour (OrbitArrival.astro); the disc
     // takes over from that cover in the same frame, then shrinks into the planet.
-    irisIn(handoff.colour, track, ARRIVAL_MS);
+    irisIn(handoff.colour, handoff.label, track, ARRIVAL_MS, () => delete html.dataset.orbitEntering);
+  } else {
+    delete html.dataset.orbitArrive;
+    delete html.dataset.orbitEntering;
   }
-  delete document.documentElement.dataset.orbitArrive;
 
   window.addEventListener("pageshow", (e) => {
     if (e.persisted) clearIris();

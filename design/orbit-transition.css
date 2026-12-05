@@ -1,6 +1,11 @@
 /*
   The colour disc that carries a visitor from a planet on the home page into its
-  subject page (sites/main/src/scripts/transition.ts).
+  subject page (sites/main/src/scripts/transition.ts and
+  sites/main/src/components/OrbitArrival.astro).
+
+  The disc and the cover a subject page opens with share one layout, so the hand-over
+  between them is invisible: a flat field of the planet's colour with the subject's
+  name set large in the middle.
 */
 
 @layer components {
@@ -9,12 +14,36 @@
     position: fixed;
     inset: 0;
     z-index: var(--z-orbit-iris);
+    display: grid;
+    place-items: center;
     pointer-events: none;
     background: var(--orbit-iris);
+    color: var(--bg);
+    font-family: var(--font-display);
+    font-size: var(--step-display);
+    font-style: italic;
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-display);
+    white-space: nowrap;
   }
 
-  /* A subject page reached by the fly-in opens covered, until the disc takes over. */
   html[data-orbit-arrive]::after {
-    content: "";
+    content: attr(data-orbit-label);
+  }
+
+  .orbit-iris-label {
+    display: block;
+    will-change: transform, opacity;
+  }
+
+  /* While the colour is still shrinking, the page's own heading and blocks wait, then
+     rise in as it clears (the usual reveals in design/motion.css). */
+  html[data-orbit-entering] [data-split].is-in .wi {
+    translate: 0 108%;
+  }
+
+  html[data-orbit-entering] [data-reveal].is-in {
+    opacity: 0;
+    translate: 0 1.5rem;
   }
 }

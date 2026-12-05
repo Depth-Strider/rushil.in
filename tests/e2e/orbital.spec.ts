@@ -217,3 +217,51 @@ test("O12: every row of the list arrives together, even below the fold", async (
   for (let i = 0; i < count; i++) await expect(rows.nth(i)).toHaveClass(/is-in/);
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
 });
+
+for (const via of ["planet", "row"]) {
+  test(`O13: the flight works for every subject, from the ${via}, on a slow connection`, async ({ page }) => {
+    test.setTimeout(120000);
+    await page.addInitScript(() => {
+      addEventListener("pagereveal", () => {
+        // What the visitor sees first on the new page: it must already be covered.
+        (window as Window & { firstPaintCovered?: boolean }).firstPaintCovered =
+          "orbitArrive" in document.documentElement.dataset;
+      });
+    });
+    await page.goto("/");
+    const ids = await page
+      .locator("[data-row]")
+      .evaluateAll((rows) => rows.map((r) => r.getAttribute("data-row")!));
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send("Network.enable");
+    for (const id of ids) {
+      await page.goto("/");
+      await page.waitForTimeout(2500);
+      await cdp.send("Network.emulateNetworkConditions", {
+        offline: false,
+        latency: 150,
+        downloadThroughput: 60000,
+        uploadThroughput: 60000,
+      });
+      if (via === "row") await page.locator(`[data-row="${id}"]`).click();
+      else {
+        const at = (await spot(page, "[data-orbital]", id))!;
+        await page.mouse.click(at.x, at.y);
+      }
+      await expect(page.locator(".orbit-iris")).toHaveCount(1);
+      await page.waitForURL(new RegExp(`/${id}/$`), { timeout: 20000 });
+      expect(
+        await page.evaluate(() => (window as Window & { firstPaintCovered?: boolean }).firstPaintCovered),
+        id,
+      ).toBe(true);
+      await expect(page.locator(".orbit-iris")).toHaveCount(0, { timeout: 8000 });
+      await expect(page.locator("html")).not.toHaveAttribute("data-orbit-entering", /.*/);
+      await cdp.send("Network.emulateNetworkConditions", {
+        offline: false,
+        latency: 0,
+        downloadThroughput: -1,
+        uploadThroughput: -1,
+      });
+    }
+  });
+}

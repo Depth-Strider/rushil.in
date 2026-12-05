@@ -177,9 +177,17 @@ export function initOrbital(root: HTMLElement) {
     line.style.display = "none";
     root.classList.add("is-flying");
     const colour = orrery.colourOf(id);
-    remember(id, colour);
+    const label = scene.bodies.find((b) => b.id === id)?.name ?? "";
+    remember({ id, colour, href: new URL(href, location.href).pathname, label });
     orrery.flyTo(id, FLIGHT_MS, () => {});
-    irisOut(colour, () => onScreen(id), FLIGHT_MS).then(() => open(href));
+    // If the planet is out of sight (on a phone the list sits below the system), the
+    // colour grows out of the row that was selected instead.
+    const row = parts.find((p) => p.id === id)?.row?.getBoundingClientRect();
+    const visible = (at: { x: number; y: number } | null) =>
+      !!at && at.x >= 0 && at.y >= 0 && at.x <= innerWidth && at.y <= innerHeight;
+    const fromRow = !visible(onScreen(id)) && row;
+    const origin = fromRow ? { x: row.left + row.width / 2, y: row.top + row.height / 2, r: 0 } : null;
+    irisOut(colour, label, () => origin ?? onScreen(id), FLIGHT_MS).then(() => open(href));
   }
 
   // The disc is the transition: the site's usual cross-fade would only blur it.

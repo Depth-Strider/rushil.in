@@ -18,6 +18,10 @@ export interface Handoff {
   id: string;
   /** Its colour, as an rgb() string, so the next page can open covered in it. */
   colour: string;
+  /** The path of the page it leads to, so only that page opens covered. */
+  href: string;
+  /** The subject's name, set on the colour while the page changes. */
+  label: string;
   at: number;
 }
 
@@ -27,9 +31,9 @@ export const motionAllowed = () =>
   !matchMedia("(prefers-reduced-motion: reduce)").matches &&
   !document.documentElement.classList.contains("motion-off");
 
-export function remember(id: string, colour: string) {
+export function remember(h: Omit<Handoff, "at">) {
   try {
-    sessionStorage.setItem(KEY, JSON.stringify({ id, colour, at: Date.now() } satisfies Handoff));
+    sessionStorage.setItem(KEY, JSON.stringify({ ...h, at: Date.now() } satisfies Handoff));
   } catch {
     /* private mode: the next page simply plays its normal entrance */
   }
@@ -47,29 +51,45 @@ export function takeHandoff(id: string): Handoff | null {
   }
 }
 
-const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+/** Quartic in-out: slow to leave, slow to land, fast in between (GSAP's "power4.inOut"). */
+const ease = (t: number) => (t < 0.5 ? 8 * t * t * t * t : 1 - Math.pow(-2 * t + 2, 4) / 2);
+/** Quartic out, for the lettering. */
+const out = (t: number) => 1 - Math.pow(1 - t, 4);
 const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
 
 /** Radius that covers the whole viewport from (x, y). */
 const cover = (x: number, y: number) =>
   Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 2;
 
-function disc(colour: string) {
+function disc(colour: string, label: string) {
   const el = document.createElement("div");
   el.className = "orbit-iris";
   el.setAttribute("aria-hidden", "true");
   el.style.setProperty("--orbit-iris", colour);
+  const text = document.createElement("span");
+  text.className = "orbit-iris-label";
+  text.textContent = label;
+  el.append(text);
   document.body.append(el);
-  return el;
+  return { el, text };
+}
+
+function letter(text: HTMLElement, shown: number) {
+  text.style.opacity = shown.toFixed(3);
+  text.style.transform = `translateY(${((1 - shown) * 0.25).toFixed(3)}em)`;
 }
 
 function shape(el: HTMLElement, x: number, y: number, r: number) {
   el.style.clipPath = `circle(${Math.max(r, 0).toFixed(1)}px at ${x.toFixed(1)}px ${y.toFixed(1)}px)`;
 }
 
-/** Grow a disc out of a moving body until it covers the screen. Resolves when covered. */
-export function irisOut(colour: string, track: () => Spot, ms: number) {
-  const el = disc(colour);
+/**
+  Grow a disc out of a moving body until it covers the screen, then set the subject's
+  name on it. Resolves once the name has landed, so the next page can take over.
+*/
+export function irisOut(colour: string, label: string, track: () => Spot, ms: number) {
+  const { el, text } = disc(colour, label);
+  letter(text, 0);
   const t0 = performance.now();
   let last = { x: innerWidth / 2, y: innerHeight / 2, r: 0 };
   return new Promise<HTMLElement>((resolve) => {
@@ -77,8 +97,9 @@ export function irisOut(colour: string, track: () => Spot, ms: number) {
       const t = clamp01((now - t0) / ms);
       last = track() ?? last;
       // The camera closes in first; the colour takes over in the second half.
-      const grow = ease(clamp01((t - 0.38) / 0.62));
+      const grow = ease(clamp01((t - 0.32) / 0.6));
       shape(el, last.x, last.y, last.r + (cover(last.x, last.y) - last.r) * grow);
+      letter(text, out(clamp01((t - 0.72) / 0.28)));
       if (t < 1) requestAnimationFrame(frame);
       else resolve(el);
     };
@@ -86,20 +107,34 @@ export function irisOut(colour: string, track: () => Spot, ms: number) {
   });
 }
 
-/** Shrink a covering disc back into a (moving) body, then fade it into the body. */
-export function irisIn(colour: string, track: () => Spot, ms: number) {
-  const el = disc(colour);
+/**
+  Take over from the cover the page opened with (OrbitArrival.astro): the name lifts
+  away, then the colour shrinks back into the (moving) body and dissolves into it.
+  `onClear` runs once most of the page is uncovered, to let its content rise in.
+*/
+export function irisIn(colour: string, label: string, track: () => Spot, ms: number, onClear: () => void) {
+  const { el, text } = disc(colour, label);
   const fallback = { x: innerWidth / 2, y: innerHeight / 2, r: 0 };
   const start = track() ?? fallback;
   shape(el, start.x, start.y, cover(start.x, start.y));
+  // Same frame: the disc is in place, so the cover underneath can go.
+  delete document.documentElement.dataset.orbitArrive;
   const t0 = performance.now();
+  let cleared = false;
   return new Promise<void>((resolve) => {
     const frame = (now: number) => {
       const t = clamp01((now - t0) / ms);
       const at = track() ?? fallback;
-      shape(el, at.x, at.y, at.r + (cover(at.x, at.y) - at.r) * (1 - ease(t)));
+      const shrink = ease(clamp01((t - 0.12) / 0.88));
+      shape(el, at.x, at.y, at.r + (cover(at.x, at.y) - at.r) * (1 - shrink));
+      text.style.opacity = (1 - out(clamp01(t / 0.3))).toFixed(3);
+      text.style.transform = `translateY(${(-out(clamp01(t / 0.3)) * 0.2).toFixed(3)}em)`;
       // In the last stretch the flat colour dissolves into the shaded planet beneath it.
-      el.style.opacity = String(1 - clamp01((t - 0.78) / 0.22));
+      el.style.opacity = String(1 - clamp01((t - 0.8) / 0.2));
+      if (!cleared && t > 0.5) {
+        cleared = true;
+        onClear();
+      }
       if (t < 1) requestAnimationFrame(frame);
       else {
         el.remove();
@@ -114,6 +149,7 @@ export function irisIn(colour: string, track: () => Spot, ms: number) {
 export function clearIris() {
   document.querySelectorAll(".orbit-iris").forEach((el) => el.remove());
   delete document.documentElement.dataset.orbitArrive;
+  delete document.documentElement.dataset.orbitEntering;
 }
 
 /** Stop the site's usual cross-fade from running on top of this transition. */
