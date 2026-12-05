@@ -128,8 +128,8 @@ const sectionCount = sections.length + 2;
           </div>
           <ol class="items" role="list">
             {s.items.map((item) => (
-              <li class="item" data-reveal>
-                <span class="dates">{item.dates}</span>
+              <li class:list={["item", { undated: !s.items.some((it) => it.dates) }]} data-reveal>
+                {item.dates && <span class="dates">{item.dates}</span>}
                 <h3>{item.title}</h3>
                 {item.subtitle && <p class="muted">{item.subtitle}</p>}
                 {item.points.length > 0 && (
@@ -427,6 +427,14 @@ const sectionCount = sections.length + 2;
 
     .item > :not(.dates) {
       grid-column: 2;
+    }
+
+    .item.undated {
+      grid-template-columns: 1fr;
+    }
+
+    .item.undated > * {
+      grid-column: 1;
     }
 
     .item .dates {

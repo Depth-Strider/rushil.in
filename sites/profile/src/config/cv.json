@@ -1,37 +1,150 @@
 {
-  "name": "Rushil",
-  "headline": "Student. Notes and work on {disciplines}, collected at rushil.in.",
-  "location": "",
+  "name": "Rushil Chakravarthy",
+  "headline": "Student with a passion for mathematics, physics, programming and history. I love learning new things and getting to grips with unfamiliar subjects.",
+  "location": "Linz, Austria",
   "pdf": "/cv.pdf",
   "portrait": null,
   "sections": [
     {
       "title": "Education",
-      "items": []
+      "items": [
+        {
+          "title": "Anton Bruckner International School",
+          "subtitle": "Years 3 to 10",
+          "dates": "2019 – 2026",
+          "points": []
+        },
+        {
+          "title": "Delhi Public School, Bangalore South",
+          "subtitle": "UKG to year 3",
+          "dates": "2014 – 2019",
+          "points": []
+        }
+      ]
     },
     {
       "title": "Projects",
-      "items": []
+      "items": [
+        {
+          "title": "Python programs for maths and chemistry lessons",
+          "subtitle": "Tools that support classroom teaching",
+          "dates": "",
+          "points": []
+        },
+        {
+          "title": "rushil.in",
+          "subtitle": "Personal website and notebook",
+          "dates": "2026",
+          "points": []
+        },
+        {
+          "title": "Growing Beyond Earth",
+          "subtitle": "Worked on the programme with NASA",
+          "dates": "",
+          "points": []
+        },
+        {
+          "title": "Data Analyst with Python",
+          "subtitle": "Certificate from the Python Institute",
+          "dates": "",
+          "points": []
+        }
+      ]
     },
     {
-      "title": "Awards",
-      "items": []
+      "title": "Awards and involvement",
+      "items": [
+        {
+          "title": "Student council",
+          "subtitle": "Elected four years in a row",
+          "dates": "",
+          "points": []
+        },
+        {
+          "title": "Outstanding student award",
+          "subtitle": "Recognised as an outstanding student in my year group",
+          "dates": "",
+          "points": []
+        },
+        {
+          "title": "Top grades",
+          "subtitle": "Highest grade for five years in a row",
+          "dates": "",
+          "points": []
+        }
+      ]
+    },
+    {
+      "title": "Interests",
+      "items": [
+        {
+          "title": "Programming",
+          "subtitle": "Building useful computer programs.",
+          "dates": "",
+          "points": []
+        },
+        {
+          "title": "Chess",
+          "subtitle": "Keen chess player, rated 760 Elo.",
+          "dates": "",
+          "points": []
+        },
+        {
+          "title": "Gliding",
+          "subtitle": "Member of a flying club, learning to fly gliders.",
+          "dates": "",
+          "points": []
+        },
+        {
+          "title": "Piano",
+          "subtitle": "Started learning the piano; it has become one of my biggest interests.",
+          "dates": "",
+          "points": []
+        },
+        {
+          "title": "Astrophysics",
+          "subtitle": "Studying astrophysics in depth, and hoping to work in the field.",
+          "dates": "",
+          "points": []
+        },
+        {
+          "title": "Gaming",
+          "subtitle": "Strategy games such as Hearts of Iron IV.",
+          "dates": "",
+          "points": []
+        }
+      ]
     }
   ],
   "skills": [
     {
-      "group": "Programming",
-      "items": ["Python", "HTML", "CSS", "JavaScript"]
+      "group": "Technical",
+      "items": ["Programming", "Data analysis", "Foreign languages", "IT troubleshooting", "Piano"]
     },
     {
-      "group": "Music",
-      "items": ["Piano"]
+      "group": "Strengths",
+      "items": [
+        "Leadership",
+        "Time management",
+        "Problem solving",
+        "Computer skills",
+        "Communication",
+        "Critical thinking"
+      ]
     }
   ],
   "languages": [
     {
       "name": "English",
       "level": "Fluent"
+    },
+    {
+      "name": "German",
+      "level": "Intermediate"
+    },
+    {
+      "name": "Spanish",
+      "level": "Basic"
     }
   ],
   "labels": {
