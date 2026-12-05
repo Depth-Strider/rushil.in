@@ -55,6 +55,9 @@ second file on the light theme.
 **Change a colour, size or speed.** Edit `design/tokens.css`. Never write a hex value, px font size
 or duration in a component; Stylelint will fail.
 
+**Change the orbital system** (planet looks, view angle, speed, stars). Edit
+`sites/main/src/config/orbital.json`; see `docs/ORBITAL.md`.
+
 **Reorder or rename the menu.** Edit `navigation.json`. Numbers are generated from order.
 
 **Change home page sections.** Edit `home.json` (`sections` order, titles, limits) and `hero` copy.
