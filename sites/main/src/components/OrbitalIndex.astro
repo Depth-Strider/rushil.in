@@ -1,222 +1,198 @@
 ---
 /*
-  The home page: a numbered discipline list (the real navigation) paired with a
-  planetary system drawn like a textbook plate.
+  The home page hero: a numbered discipline list (the real navigation) beside a
+  three-dimensional orrery drawn on a canvas.
 
-  The system is the site map:
-  - the sun is you (it links to About),
-  - each planet is a discipline (links to its hub),
-  - each moon is an entry in that discipline (links to the entry),
-  - the readout in the plate's corner names whatever you point at.
+  The orrery is the site map:
+  - the sun is you (it opens About),
+  - each planet is a discipline (it flies in, then opens the hub),
+  - each moon is an entry in that discipline (it opens the entry),
+  - the instrument lettering around it names whatever you point at.
 
-  Rows, planets and moons all come from data: a fifth discipline adds a fifth row
-  and planet, a new entry adds a moon, with no code change.
-  The plate is hidden from screen readers: the list and the pages say everything it shows.
-  Without JavaScript the bodies sit still at the positions of the build date.
+  Everything comes from data: a fifth discipline adds a fifth row and planet, a new
+  entry adds a moon, and each planet's look is set in src/config/orbital.json.
+
+  The canvas is hidden from screen readers: the list and the pages say everything it
+  shows. Without JavaScript a flat plate of the same system is shown instead.
+  Drawing lives in src/scripts/orrery.ts, behaviour in src/scripts/orbital.ts.
 */
+import "@design/orbit-tokens.css";
 import { home } from "../config";
-import type { Discipline } from "../config";
-import {
-  PLATE as S,
-  CENTRE as C,
-  planetRadius,
-  keplerPeriod,
-  phase,
-  angleAt,
-  polar,
-  moonOrbits,
-} from "../lib/orbit";
+import { PLATE as S, CENTRE as C, angleAt, polar, homeScene, orbital } from "../lib/orbit";
+import type { HomeDiscipline } from "../lib/orbit";
 
 interface Props {
-  disciplines: (Discipline & { count: number; entries: { title: string; href: string }[] })[];
+  disciplines: HomeDiscipline[];
 }
 const { disciplines } = Astro.props;
 const { hero, orbit } = home;
-const MAX_MOONS = 6;
 
 // Tagline: *word* becomes the one italic word.
 const tagline = hero.tagline.replace(/\*(.+?)\*/g, "<em>$1</em>");
 
-const n = disciplines.length;
-const outer = planetRadius(n - 1, n);
+const scene = homeScene(disciplines);
+const sceneJson = JSON.stringify(scene).replace(/</g, "\\u003c");
 const now = Date.now() / 1000;
-const bodies = disciplines.map((d, i) => {
-  const r = planetRadius(i, n);
-  const T = keplerPeriod(r, outer);
-  const p = polar(C, C, r, angleAt(now, T, phase(i)));
-  const moons = moonOrbits(Math.min(d.entries.length, MAX_MOONS)).map((m, k) => ({
-    ...m,
-    ...d.entries[k],
-    ...polar(0, 0, m.r, angleAt(now, m.period, m.phase)),
-  }));
-  return { ...d, i, r, T, ...p, moons };
-});
+const bodies = scene.bodies.map((b, i) => ({
+  ...b,
+  i,
+  count: disciplines[i].count,
+  ...polar(C, C, b.r, angleAt(now, b.period, b.phase)),
+}));
+const n = bodies.length;
 const totalMoons = bodies.reduce((s, b) => s + b.moons.length, 0);
 const epoch = new Date().toISOString().slice(0, 10);
 const pad = (k: number) => String(k).padStart(2, "0");
-const ticks = Array.from({ length: 72 }, (_, k) => k);
 ---
 
-<section class="orbital wrap" aria-labelledby="hero-name" data-orbital data-pause-ms={orbit.pauseMs}>
-  <div class="intro-copy">
-    <p class="label kicker" data-reveal style="--reveal-delay: 100ms">
-      {hero.kicker}
-    </p>
-    <h1 id="hero-name" class="name stop" data-split data-split-manual>
-      {hero.name}
-    </h1>
-    <p class="tagline" set:html={tagline} data-reveal style="--reveal-delay: 450ms" />
-  </div>
+<section class="orbital" aria-labelledby="hero-name" data-orbital data-pause-ms={orbit.pauseMs}>
+  <canvas class="sky" data-orrery aria-hidden="true"></canvas>
+  <script type="application/json" data-scene set:html={sceneJson} />
 
-  <div class="plate-wrap">
-    <div class="plate" data-plate aria-hidden="true">
-      <svg viewBox={`0 0 ${S} ${S}`} preserveAspectRatio="xMidYMid slice" focusable="false" data-plate-svg>
-        <g class="ring">
-          {ticks.map((k) => {
-            const a = (k / ticks.length) * Math.PI * 2;
-            const long = k % 6 === 0;
-            const r1 = C - 2;
-            const r2 = C - (long ? 14 : 7);
-            return (
-              <line
-                x1={(C + r1 * Math.cos(a)).toFixed(2)}
-                y1={(C + r1 * Math.sin(a)).toFixed(2)}
-                x2={(C + r2 * Math.cos(a)).toFixed(2)}
-                y2={(C + r2 * Math.sin(a)).toFixed(2)}
-                class:list={{ long }}
-                vector-effect="non-scaling-stroke"
-              />
-            );
-          })}
-        </g>
-        <line class="axis" x1={C} y1={C} x2={C} y2={C - outer - 24} vector-effect="non-scaling-stroke" />
-        <a href="/about/" tabindex="-1" data-cursor="About me →" class="sun-link">
-          <circle class="sun-hit" cx={C} cy={C} r="20" />
-          <circle class="sun" cx={C} cy={C} r="5" vector-effect="non-scaling-stroke" />
-        </a>
+  <div class="wrap layout">
+    <div class="intro-copy">
+      <p class="label kicker" data-reveal style="--reveal-delay: 100ms">
+        {hero.kicker}
+      </p>
+      <h1 id="hero-name" class="name stop" data-split data-split-manual>
+        {hero.name}
+      </h1>
+      <p class="tagline" set:html={tagline} data-reveal style="--reveal-delay: 450ms" />
+    </div>
+
+    <div class="stage" data-stage aria-hidden="true">
+      <!-- Flat plate: shown only when JavaScript is off. -->
+      <svg class="fallback" viewBox={`-20 -20 ${S + 40} ${S + 40}`} focusable="false">
+        <circle class="sun" cx={C} cy={C} r="5"></circle>
         {bodies.map((b) => (
-          <g class="system" data-orbit={b.id} style={`--marker:${b.colour}; --i:${b.i}`}>
-            <circle class="orbit" cx={C} cy={C} r={b.r} pathLength="1" vector-effect="non-scaling-stroke" />
+          <g class="system" data-orbit={b.id} style={`--marker:${b.colour}`}>
+            <circle class="orbit" cx={C} cy={C} r={b.r} vector-effect="non-scaling-stroke" />
+            <circle class="planet" cx={b.x.toFixed(1)} cy={b.y.toFixed(1)} r={b.size} />
             <text class="orbit-number" x={C + 6} y={C - b.r - 6}>
               {b.number}
             </text>
-            <g
-              class="body"
-              data-body={b.id}
-              data-r={b.r}
-              data-period={b.T}
-              data-phase={phase(b.i)}
-              transform={`translate(${b.x.toFixed(2)} ${b.y.toFixed(2)})`}
-            >
-              {b.moons.map((m) => (
-                <circle class="moon-orbit" r={m.r} vector-effect="non-scaling-stroke" data-moon-orbit={m.r} />
-              ))}
-              <a href={b.href} tabindex="-1" data-cursor={`${b.number} ${b.name} →`} data-planet={b.id}>
-                <circle class="hit" r="22" />
-                <circle class="halo" r="12" vector-effect="non-scaling-stroke" />
-                <circle class="planet" r="6" />
-              </a>
-              {b.moons.map((m) => (
-                <a href={m.href} tabindex="-1" data-cursor={m.title} class="moon-link">
-                  <g
-                    class="moon"
-                    data-moon
-                    data-r={m.r}
-                    data-period={m.period}
-                    data-phase={m.phase}
-                    transform={`translate(${m.x.toFixed(2)} ${m.y.toFixed(2)})`}
-                  >
-                    <circle class="moon-hit" r="9" />
-                    <circle class="moon-dot" r="2" />
-                  </g>
-                </a>
-              ))}
-            </g>
           </g>
         ))}
       </svg>
-    </div>
 
-    <div class="readout" aria-hidden="true">
-      <div class="readout-rest">
+      <div class="hud hud-system">
         <span>System · {hero.name}</span>
         <span>
           Planets {pad(n)} · Moons {pad(totalMoons)}
         </span>
         <span>Epoch {epoch}</span>
       </div>
-      {bodies.map((b) => (
-        <div class="readout-body" data-readout-for={b.id} style={`--marker:${b.colour}`}>
-          <span class="readout-title">
-            <i />
-            {b.number} · {b.name}
-          </span>
-          <span>
-            Period {b.T.toFixed(1)} s · r {(b.r / C).toFixed(2)}
-          </span>
-          <span>
-            {b.moons.length > 0
-              ? `Moons ${pad(b.moons.length)} · latest: ${b.moons[0].title}`
-              : "No moons yet · in progress"}
-          </span>
-        </div>
-      ))}
-    </div>
-  </div>
 
-  <nav class="index-list" aria-label="Disciplines" id="disciplines">
-    <p class="label list-label" data-reveal style="--reveal-delay: 500ms">
-      {hero.listLabel}
-    </p>
-    <ol role="list">
-      {bodies.map((b) => (
-        <li style={`--marker:${b.colour}; --reveal-delay:${600 + b.i * 80}ms`} data-reveal>
-          <a class="row" href={b.href} data-row={b.id}>
-            <span class="index">{b.number}</span>
-            <span class="row-name">
-              <span class="row-dot" aria-hidden="true" />
-              {b.name}
+      <div class="hud hud-view">
+        <span>
+          Inc <b data-view-pitch>{orbital.view.pitchDegrees}</b>°
+        </span>
+        <span>
+          Az <b data-view-yaw>000</b>°
+        </span>
+      </div>
+
+      <p class="hud hud-hint">
+        <span class="hint-fine">Drag to turn · Select a body to enter</span>
+        <span class="hint-touch">Swipe to turn · Tap a body to enter</span>
+      </p>
+
+      <div class="hud readout">
+        <div class="readout-rest">
+          <span>Kepler III · T² ∝ r³</span>
+          <span>Outer period {orbit.outerPeriodSeconds} s</span>
+        </div>
+        {bodies.map((b) => (
+          <div class="readout-body" data-readout-for={b.id} style={`--marker:${b.colour}`}>
+            <span class="readout-title">
+              <i />
+              {b.number} · {b.name}
             </span>
-            <span class="row-meta faint">
-              {b.count > 0 ? `${b.count} ${b.count === 1 ? "entry" : "entries"}` : "In progress"}
+            <span>
+              Period {b.period.toFixed(1)} s · r {(b.r / C).toFixed(2)}
             </span>
-            <span class="row-arrow" aria-hidden="true">
-              →
+            <span>
+              {b.moons.length > 0
+                ? `Moons ${pad(b.moons.length)} · latest: ${b.moons[0].title}`
+                : "No moons yet · in progress"}
             </span>
-          </a>
-        </li>
-      ))}
-    </ol>
-  </nav>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <nav class="index-list" aria-label="Disciplines" id="disciplines">
+      <p class="label list-label" data-reveal style="--reveal-delay: 500ms">
+        {hero.listLabel}
+      </p>
+      <ol role="list">
+        {bodies.map((b) => (
+          <li style={`--marker:${b.colour}; --reveal-delay:${600 + b.i * 80}ms`} data-reveal>
+            <a class="row" href={b.href} data-row={b.id}>
+              <span class="index">{b.number}</span>
+              <span class="row-name">
+                <span class="row-dot" aria-hidden="true" />
+                {b.name}
+              </span>
+              <span class="row-meta faint">
+                {b.count > 0 ? `${b.count} ${b.count === 1 ? "entry" : "entries"}` : "In progress"}
+              </span>
+              <span class="row-arrow" aria-hidden="true">
+                →
+              </span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  </div>
 
   <svg class="leader" aria-hidden="true" focusable="false" data-leader>
     <line data-leader-line></line>
   </svg>
 </section>
 
-<script is:inline>
-  // Decide before paint whether the orbits draw themselves in (first visit of the session only).
-  (function () {
-    try {
-      if (!sessionStorage.getItem("orbit-arrived")) {
-        document.documentElement.dataset.orbitArrive = "";
-        sessionStorage.setItem("orbit-arrived", "1");
-      }
-    } catch (e) {}
-  })();
-</script>
-
 <style>
   .orbital {
+    position: relative;
+    overflow: clip;
+  }
+
+  /* The canvas fills the whole hero, edge to edge; the stage says where the system sits in it. */
+  .sky {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    touch-action: pan-y;
+    cursor: grab;
+    transition: opacity var(--dur-slow) var(--ease-out);
+  }
+
+  .sky[data-dragging] {
+    cursor: grabbing;
+  }
+
+  :global(html:not(.js)) .sky {
+    display: none;
+  }
+
+  .layout {
     position: relative;
     display: grid;
     grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
     grid-template-areas:
       "intro intro intro intro"
-      "plate plate plate plate"
+      "stage stage stage stage"
       "list list list list";
     column-gap: var(--grid-gutter);
     padding-block: var(--space-xl) var(--space-2xl);
+    pointer-events: none; /* let the pointer through to the canvas between the columns */
+  }
+
+  .intro-copy,
+  .index-list {
+    pointer-events: auto;
   }
 
   .intro-copy {
@@ -224,8 +200,7 @@ const ticks = Array.from({ length: 72 }, (_, k) => k);
     display: grid;
     gap: var(--space-s);
     align-content: start;
-    position: relative;
-    z-index: 1;
+    justify-self: start;
   }
 
   .name {
@@ -248,189 +223,94 @@ const ticks = Array.from({ length: 72 }, (_, k) => k);
     color: var(--text);
   }
 
-  /* ---- The plate --------------------------------------------------------- */
-  .plate-wrap {
-    grid-area: plate;
+  /* ---- The stage: where the system sits, and its instrument lettering ---------- */
+  .stage {
+    grid-area: stage;
     position: relative;
-    perspective: 1400px;
-    margin-block: var(--space-l);
+    aspect-ratio: var(--orbit-stage-phone-ratio);
+    margin-block: var(--space-m);
     margin-inline: calc(var(--page-margin) * -1);
   }
 
-  .plate {
-    position: relative;
-    aspect-ratio: 3 / 1;
-    overflow: hidden;
-    pointer-events: none; /* decorative band on phones */
+  .fallback {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
   }
 
-  .plate svg {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    overflow: visible;
+  :global(html.js) .fallback {
+    display: none;
   }
 
-  .ring line {
-    stroke: var(--border);
-    stroke-width: 1;
+  .fallback .sun {
+    fill: var(--brand-dot);
   }
 
-  .ring line.long {
-    stroke: var(--border-strong);
-  }
-
-  .ring {
-    transform-origin: 300px 300px;
-    animation: ring-turn 240s linear infinite;
-  }
-
-  @keyframes ring-turn {
-    to {
-      rotate: -360deg;
-    }
-  }
-
-  .axis {
-    stroke: var(--border);
-    stroke-width: 1;
-    stroke-dasharray: 2 4;
-  }
-
-  .sun {
-    fill: var(--bg);
-    stroke: var(--text-muted);
-    stroke-width: 1;
-    transition: stroke var(--dur-fast) var(--ease-out);
-  }
-
-  .sun-hit,
-  .hit,
-  .moon-hit {
-    fill: transparent;
-  }
-
-  .sun-link:hover .sun {
-    stroke: var(--brand-dot);
-  }
-
-  .orbit {
+  .fallback .orbit {
     fill: none;
     stroke: var(--border-strong);
     stroke-width: 1;
-    transition:
-      stroke var(--dur-base) var(--ease-out),
-      opacity var(--dur-base) var(--ease-out);
   }
 
-  .orbit-number {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    fill: var(--text-faint);
-  }
-
-  .halo {
-    fill: none;
-    stroke: var(--marker);
-    stroke-width: 1;
-    opacity: 0;
-    transition: opacity var(--dur-base) var(--ease-out);
-  }
-
-  .planet {
+  .fallback .planet {
     fill: var(--marker);
   }
 
-  .moon-orbit {
-    fill: none;
-    stroke: var(--border);
-    stroke-width: 1;
-    opacity: 0;
-    transition: opacity var(--dur-base) var(--ease-out);
-  }
-
-  .moon-dot {
+  .fallback .orbit-number {
+    font-family: var(--font-mono);
+    font-size: var(--orbit-hud-size);
     fill: var(--text-faint);
-    transition: fill var(--dur-fast) var(--ease-out);
   }
 
-  .moon-link:hover .moon-dot {
-    fill: var(--text);
+  .hud {
+    position: absolute;
+    display: grid;
+    margin: 0;
+    padding-inline: var(--page-margin);
+    font-family: var(--font-mono);
+    font-size: var(--orbit-hud-size);
+    line-height: var(--orbit-hud-leading);
+    letter-spacing: var(--orbit-hud-tracking);
+    text-transform: uppercase;
+    color: var(--text-faint);
   }
 
-  .system {
-    transition: opacity var(--dur-base) var(--ease-out);
+  .hud b {
+    font-weight: 400;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
   }
 
-  /* Linked highlighting: one system lit, the others dimmed. */
-  .orbital[data-active] .system {
-    opacity: 0.25;
+  :global(html:not(.js)) .hud {
+    display: none;
   }
 
-  .orbital[data-active] .system.is-active {
-    opacity: 1;
+  .hud-system {
+    inset-block-start: 0;
+    inset-inline-start: 0;
   }
 
-  .system.is-active .orbit {
-    stroke: var(--text);
+  .hud-view {
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    text-align: end;
   }
 
-  .system.is-active .halo,
-  .system.is-active .moon-orbit {
-    opacity: 1;
+  .hud-hint {
+    inset-block-end: 0;
+    inset-inline-start: 0;
   }
 
-  .system.is-active .moon-dot {
-    fill: var(--text);
+  .hint-fine {
+    display: none;
   }
 
-  /* Arrival: the orbits draw themselves in, once per session. */
-  :global(html[data-orbit-arrive]) .orbit {
-    stroke-dasharray: 1;
-    animation: draw 1.1s var(--ease-out) both;
-    animation-delay: calc(var(--arrive-delay, 0ms) + var(--i) * 110ms);
-  }
-
-  :global(html[data-orbit-arrive]) .body,
-  :global(html[data-orbit-arrive]) .orbit-number {
-    animation: appear var(--dur-slow) var(--ease-out) both;
-    animation-delay: calc(var(--arrive-delay, 0ms) + 700ms + var(--i) * 90ms);
-  }
-
-  /* While the intro screen covers the page, hold the arrival until it lifts. */
-  :global(html[data-intro="playing"]) .orbit,
-  :global(html[data-intro="playing"]) .body,
-  :global(html[data-intro="playing"]) .orbit-number {
-    animation-play-state: paused;
-  }
-
-  @keyframes draw {
-    from {
-      stroke-dashoffset: 1;
-    }
-
-    to {
-      stroke-dashoffset: 0;
-    }
-  }
-
-  @keyframes appear {
-    from {
-      opacity: 0;
-    }
-  }
-
-  /* ---- Readout --------------------------------------------------------- */
   .readout {
     display: none;
-    font-family: var(--font-mono);
-    font-size: var(--step--1);
-    line-height: 1.6;
-    color: var(--text-faint);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    max-inline-size: 22rem;
+    inset-block-end: 0;
+    inset-inline-end: 0;
+    text-align: end;
+    max-inline-size: 24rem;
   }
 
   .readout-rest,
@@ -589,88 +469,57 @@ const ticks = Array.from({ length: 72 }, (_, k) => k);
     stroke-dasharray: 3 4;
   }
 
-  /* ---- Tablet and up: list beside the plate -------------------------------- */
+  /* ---- Tablet and up: list beside the system -------------------------------- */
   @media (width >= 40rem) {
-    .orbital {
+    .layout {
       grid-template-areas:
-        "intro intro intro intro plate plate plate plate"
-        "list list list list plate plate plate plate";
+        "intro intro intro stage stage stage stage stage"
+        "list list list stage stage stage stage stage";
       grid-template-rows: auto 1fr;
       min-block-size: calc(100svh - 5rem);
       row-gap: var(--space-xl);
     }
 
-    .plate-wrap {
-      align-self: center;
+    .stage {
+      aspect-ratio: auto;
+      min-block-size: var(--orbit-stage-min);
       margin: 0;
     }
 
-    .plate {
-      aspect-ratio: 1;
-      overflow: visible;
-      pointer-events: auto;
-      inline-size: min(100%, calc(100svh - 9rem));
-      margin-inline: auto;
+    .hud {
+      padding-inline: 0;
     }
 
-    .leader {
+    .leader,
+    .readout {
       display: block;
     }
 
     .readout {
-      display: block;
-      position: absolute;
-      inset-block-start: 100%;
-      inset-inline-start: 0;
-      padding-block-start: var(--space-s);
+      display: grid;
     }
   }
 
   @media (width >= 64rem) {
-    .orbital {
+    .layout {
       grid-template-areas:
-        "intro intro intro intro intro plate plate plate plate plate plate plate"
-        "list list list list list plate plate plate plate plate plate plate";
-    }
-
-    .readout {
-      inset-block: auto 0;
-      inset-inline: auto 0;
-      padding: 0;
-      text-align: end;
-    }
-
-    .readout-title i {
-      order: 1;
+        "intro intro intro intro stage stage stage stage stage stage stage stage"
+        "list list list list stage stage stage stage stage stage stage stage";
     }
   }
 
-  /* Scrolling away tilts the system into perspective, like turning a plate in your hands. */
-  @supports (animation-timeline: view()) {
-    @media (width >= 40rem) {
-      .plate {
-        animation: tilt linear both;
-        animation-timeline: view();
-        animation-range: exit 0% exit 100%;
-      }
+  @media (pointer: fine) {
+    .hint-fine {
+      display: inline;
+    }
+
+    .hint-touch {
+      display: none;
     }
   }
 
-  @keyframes tilt {
-    to {
-      transform: rotateX(64deg) rotateZ(-16deg) scale(0.88);
-      opacity: 0.15;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    :global(html[data-orbit-arrive]) .orbit,
-    :global(html[data-orbit-arrive]) .body,
-    :global(html[data-orbit-arrive]) .orbit-number,
-    .ring,
-    .plate {
-      animation: none;
-    }
+  :global(.has-cursor) .sky {
+    cursor: none;
   }
 </style>
 

@@ -1,0 +1,15 @@
+/*
+  Tokens used only by the orbital system (home orrery and hub systems).
+  Loaded by OrbitalIndex.astro and SystemPlate.astro.
+*/
+
+@layer tokens {
+  :root {
+    --orbit-hud-size: 0.6875rem; /* 11 px instrument lettering */
+    --orbit-hud-tracking: 0.08em;
+    --orbit-hud-leading: 1.7;
+    --orbit-stage-min: 26rem; /* least height of the orrery beside the hero copy */
+    --orbit-stage-phone-ratio: 1 / 0.86;
+    --orbit-system-max: 32rem; /* hub system plate */
+  }
+}
