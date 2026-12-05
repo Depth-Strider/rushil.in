@@ -1,0 +1,73 @@
+---
+/*
+  Draws the brand wordmark from the path in site.json.
+  - An SVG is inlined, so fill="currentColor" follows the theme and the dot can use --brand-dot.
+  - Any other file (PNG, WebP) is shown as an image; give an optional light-theme file too.
+  The header sizes the mark by height, so any proportions fit.
+*/
+import { readFileSync, existsSync } from "node:fs";
+import { join } from "node:path";
+
+interface Props {
+  src: string;
+  srcLight?: string;
+  label: string;
+  class?: string;
+}
+const { src, srcLight, label, class: className } = Astro.props;
+
+const publicDir = join(process.cwd(), "public");
+const file = join(publicDir, src);
+if (!existsSync(file)) {
+  throw new Error(`Brand file not found: public${src}. Check "brand" paths in src/config/site.json.`);
+}
+
+let svg: string | null = null;
+if (src.endsWith(".svg") && !srcLight) {
+  svg = readFileSync(file, "utf8")
+    .replace(/<\?xml[^>]*>/g, "")
+    .replace(/<metadata[\s\S]*?<\/metadata>/g, "")
+    .replace(/\s(role|aria-label)=(['"])[^'"]*\2/g, "")
+    .replace(/<svg\b/, '<svg aria-hidden="true" focusable="false"');
+}
+---
+
+<span class:list={["wordmark", className]} role="img" aria-label={label}>
+  {svg ? (
+    <Fragment set:html={svg} />
+  ) : srcLight ? (
+    <>
+      <img class="on-dark" src={src} alt="" />
+      <img class="on-light" src={srcLight} alt="" />
+    </>
+  ) : (
+    <img src={src} alt="" />
+  )}
+</span>
+
+<style>
+  .wordmark {
+    --accent: var(--brand-dot);
+
+    display: inline-block;
+    height: var(--wordmark-height, 2rem);
+    color: var(--text);
+    line-height: 0;
+  }
+
+  .wordmark :global(svg),
+  .wordmark img {
+    height: 100%;
+    width: auto;
+    max-width: none;
+  }
+
+  .on-light,
+  :global([data-theme="light"]) .on-dark {
+    display: none;
+  }
+
+  :global([data-theme="light"]) .on-light {
+    display: block;
+  }
+</style>

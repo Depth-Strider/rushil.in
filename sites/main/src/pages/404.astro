@@ -1,0 +1,56 @@
+---
+import PageLayout from "../layouts/PageLayout.astro";
+import { getVisibleDisciplines } from "../lib/entries";
+
+const hubs = await getVisibleDisciplines();
+---
+
+<PageLayout
+  title="Off the chart"
+  kicker="404"
+  lead="There's nothing at this address. It may have moved, or the link may have a typo."
+>
+  <nav aria-label="Where to go instead">
+    <ul class="links" role="list">
+      <li>
+        <a href="/">Home</a>
+      </li>
+      <li>
+        <a href="/work/">Work</a>
+      </li>
+      <li>
+        <a href="/notes/">Notes</a>
+      </li>
+      {hubs.map((d) => (
+        <li>
+          <a href={d.href}>{d.name}</a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+</PageLayout>
+
+<style>
+  .links {
+    display: grid;
+    border-block-start: var(--rule);
+    max-width: 40rem;
+  }
+
+  .links li {
+    border-block-end: var(--rule);
+  }
+
+  .links a {
+    display: block;
+    padding-block: var(--space-s);
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    text-decoration: none;
+  }
+
+  .links a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+  }
+</style>

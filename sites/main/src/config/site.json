@@ -1,0 +1,18 @@
+{
+  "name": "Rushil",
+  "url": "https://rushil.in",
+  "profileUrl": "https://profile.rushil.in",
+  "description": "Rushil's notebook and portfolio: linguistics, mathematics, computing and music.",
+  "locale": "en-GB",
+  "email": "hello@rushil.in",
+  "social": [{ "label": "GitHub", "url": "https://github.com/Depth-Strider" }],
+  "brand": {
+    "wordmark": "/brand/wordmark.svg",
+    "wordmarkLight": "",
+    "favicon": "/brand/favicon.svg",
+    "touchIcon": "/brand/favicon-tile.svg",
+    "socialImage": "/brand/monogram-dark.svg"
+  },
+  "defaultTheme": "dark",
+  "footerNote": "Written by hand in HTML, CSS and JavaScript. No trackers."
+}

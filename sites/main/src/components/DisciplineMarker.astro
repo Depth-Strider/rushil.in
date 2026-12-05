@@ -1,0 +1,46 @@
+---
+/* Small coloured dot plus a text label: meaning never relies on colour alone. */
+import { disciplineById } from "../lib/entries";
+
+interface Props {
+  id: string;
+  link?: boolean;
+}
+const { id, link = false } = Astro.props;
+const d = disciplineById(id);
+---
+
+{d &&
+  (link ? (
+    <a class="marker" href={d.href} style={`--marker:${d.colour}`}>
+      {d.name}
+    </a>
+  ) : (
+    <span class="marker" style={`--marker:${d.colour}`}>
+      {d.name}
+    </span>
+  ))}
+
+<style>
+  .marker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45em;
+    font-size: var(--step--1);
+    color: var(--text-muted);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .marker::before {
+    content: "";
+    inline-size: 0.45em;
+    block-size: 0.45em;
+    border-radius: 50%;
+    background: var(--marker);
+  }
+
+  a.marker:hover {
+    color: var(--text);
+  }
+</style>

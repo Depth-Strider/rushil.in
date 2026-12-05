@@ -1,0 +1,20 @@
+---
+import { render } from "astro:content";
+import EntryLayout from "../../layouts/EntryLayout.astro";
+import { getEntries } from "../../lib/entries";
+
+export async function getStaticPaths() {
+  const entries = await getEntries("notes");
+  return entries.map((entry, i) => ({
+    params: { slug: entry.id },
+    props: { entry, prev: entries[i - 1], next: entries[i + 1] },
+  }));
+}
+
+const { entry, prev, next } = Astro.props;
+const { Content } = await render(entry);
+---
+
+<EntryLayout entry={entry} prev={prev} next={next} trail={[{ label: "Notes", href: "/notes/" }]}>
+  <Content />
+</EntryLayout>

@@ -1,0 +1,17 @@
+---
+import PageLayout from "../../layouts/PageLayout.astro";
+import EntryList from "../../components/EntryList.astro";
+import { getEntries } from "../../lib/entries";
+import { navNumber } from "../../config";
+
+const entries = await getEntries("notes");
+---
+
+<PageLayout
+  title="Notes"
+  kicker={`${navNumber("notes")} Index`}
+  lead="Shorter writing: worked problems, word histories and things learned along the way."
+  trail={[{ label: "Notes" }]}
+>
+  <EntryList entries={entries} empty="The first notes are on their way." />
+</PageLayout>

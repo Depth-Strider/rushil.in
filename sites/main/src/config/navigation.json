@@ -1,0 +1,10 @@
+{
+  "items": [
+    { "id": "work", "label": "Work", "href": "/work/" },
+    { "id": "notes", "label": "Notes", "href": "/notes/" },
+    { "id": "disciplines", "label": "Disciplines", "expand": "disciplines" },
+    { "id": "about", "label": "About", "href": "/about/" },
+    { "id": "cv", "label": "CV", "href": "https://profile.rushil.in/", "external": true }
+  ],
+  "footerExtras": [{ "id": "colophon", "label": "Colophon", "href": "/colophon/" }]
+}

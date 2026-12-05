@@ -1,0 +1,77 @@
+---
+/*
+  About page. Text lives in src/config/about.json.
+  Portrait is an optional slot: set "portrait": { "src": "/images/portrait.jpg", "alt": "..." }
+  and it appears; leave it null and the layout closes up to text only.
+*/
+import PageLayout from "../layouts/PageLayout.astro";
+import about from "../config/about.json";
+import { site, navNumber } from "../config";
+
+const portrait = about.portrait as { src: string; alt: string } | null;
+---
+
+<PageLayout
+  title={about.title}
+  kicker={`${navNumber("about")} About`}
+  lead={about.lead}
+  trail={[{ label: about.title }]}
+>
+  <div class:list={["about", { "has-portrait": portrait }]}>
+    {portrait && <img class="portrait" src={portrait.src} alt={portrait.alt} width="600" height="750" />}
+    <div class="prose">
+      {about.body.map((p) => (
+        <p>{p}</p>
+      ))}
+      <h2>Interests</h2>
+      <ul class="interests" role="list">
+        {about.interests.map((i) => (
+          <li>{i}</li>
+        ))}
+      </ul>
+      {site.email && (
+        <p>
+          The best way to reach me is by email: <a href={`mailto:${site.email}`}>{site.email}</a>.
+        </p>
+      )}
+      <p>
+        A formal CV lives at <a href={site.profileUrl}>{site.profileUrl.replace("https://", "")}</a>.
+      </p>
+    </div>
+  </div>
+</PageLayout>
+
+<style>
+  .about {
+    display: grid;
+    gap: var(--space-xl);
+  }
+
+  @media (width >= 64rem) {
+    .about.has-portrait {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+      gap: var(--grid-gutter);
+    }
+  }
+
+  .portrait {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+  }
+
+  .interests {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+  }
+
+  .interests li {
+    padding: var(--space-3xs) var(--space-xs);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-pill);
+    font-size: var(--step--1);
+    color: var(--text-muted);
+  }
+</style>

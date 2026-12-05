@@ -1,0 +1,43 @@
+{
+  "name": "Rushil",
+  "headline": "Student. Writing about linguistics, mathematics, computing and music at rushil.in.",
+  "location": "",
+  "pdf": "/cv.pdf",
+  "portrait": null,
+  "sections": [
+    {
+      "title": "Education",
+      "items": [
+        {
+          "title": "School name",
+          "subtitle": "Placeholder: replace with your own details",
+          "dates": "2022 to present",
+          "points": ["Subjects or programme", "Notable results"]
+        }
+      ]
+    },
+    {
+      "title": "Projects",
+      "items": [
+        {
+          "title": "rushil.in",
+          "subtitle": "Personal site, hand-coded",
+          "dates": "2026",
+          "points": [
+            "Static site built with Astro, hand-written CSS and vanilla JavaScript",
+            "Runnable Python demos, rendered mathematics and a custom audio player"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Awards",
+      "items": []
+    }
+  ],
+  "skills": [
+    { "group": "Programming", "items": ["Python", "HTML", "CSS", "JavaScript"] },
+    { "group": "Music", "items": ["Piano"] }
+  ],
+  "languages": [{ "name": "English", "level": "Fluent" }]
+}

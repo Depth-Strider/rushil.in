@@ -1,0 +1,32 @@
+{
+  "disciplines": [
+    {
+      "id": "linguistics",
+      "name": "Linguistics",
+      "intro": "Where words come from: etymologies traced stage by stage, sound change, and a constructed language in progress.",
+      "colourSlot": 1,
+      "showWhenEmpty": true
+    },
+    {
+      "id": "mathematics",
+      "name": "Mathematics",
+      "intro": "Proofs worked through by hand, and the physics and orbital mechanics they make possible.",
+      "colourSlot": 2,
+      "showWhenEmpty": true
+    },
+    {
+      "id": "computing",
+      "name": "Computing",
+      "intro": "Python programs, small simulations and demos you can run in the browser.",
+      "colourSlot": 3,
+      "showWhenEmpty": true
+    },
+    {
+      "id": "music",
+      "name": "Music",
+      "intro": "Piano recordings with programme notes.",
+      "colourSlot": 4,
+      "showWhenEmpty": true
+    }
+  ]
+}

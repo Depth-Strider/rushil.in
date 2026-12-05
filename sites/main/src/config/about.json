@@ -1,0 +1,19 @@
+{
+  "title": "About",
+  "lead": "I'm Rushil. I study how things are put together: words, proofs, programs and pieces of music.",
+  "body": [
+    "This site is my notebook and portfolio. It collects etymologies traced stage by stage, mathematics worked through by hand, Python programs you can run in the browser, and piano recordings.",
+    "Outside those four, I spend my time on physics and spaceflight, history, and games."
+  ],
+  "interests": [
+    "Mathematics",
+    "Physics",
+    "Spaceflight",
+    "History",
+    "Etymology",
+    "Programming",
+    "Piano",
+    "Gaming"
+  ],
+  "portrait": null
+}

@@ -1,0 +1,73 @@
+# AGENTS.md: how to work on this repository
+
+Read this first if you are an AI model (or a person) editing the site. Keep changes small and
+in the file that owns them. Everything site-wide lives in a config file or a design token, so
+most changes are a one-line edit.
+
+## Layout
+
+```
+design/                 Shared by both sites
+  tokens.css            Every colour, type size, space, duration. The ONLY place raw values may appear.
+  base.css              Reset, typography, layout primitives (.wrap, .grid, .prose, .label, .index)
+  components/           Header, MenuOverlay, Footer, ThemeToggle, ThemeScript, Wordmark, SkipLink
+sites/main/             rushil.in (Astro, static output)
+  src/config/           site.json, navigation.json, home.json, disciplines.json, about.json
+  src/config/index.ts   Loads and validates the JSON files (bad value = build error naming file + field)
+  src/content/          One folder per collection: work, notes, etymology, demos, recordings
+  src/content.config.ts Collection schemas (required fields)
+  src/components/       OrbitalIndex, EntryList, SectionHead, DisciplineMarker, Breadcrumbs
+  src/layouts/          BaseLayout > PageLayout / EntryLayout
+  src/lib/              entries.ts (what is published, hub visibility), nav.ts (menu + footer)
+  src/scripts/          orbital.ts (home diagram behaviour)
+  public/               .htaccess, robots.txt, brand/ (wordmark + favicon)
+sites/profile/          profile.rushil.in (web CV). Content in src/config/cv.json
+tests/e2e/              Playwright + axe tests
+tests/fixtures/         Sample entries; included in `npm run dev`, never in production builds
+docs/                   DEPLOY.md, TESTING.md, ADDING-CONTENT.md
+```
+
+## Commands
+
+| Command               | What it does                                            |
+| --------------------- | ------------------------------------------------------- |
+| `npm install`         | Install everything (run once)                           |
+| `npm run dev`         | Main site at http://localhost:4321 with fixture entries |
+| `npm run dev:profile` | CV site at http://localhost:4322                        |
+| `npm run build`       | Production build of both sites into `sites/*/dist/`     |
+| `npm run lint`        | Stylelint (token audit, test V1) and Prettier           |
+| `npm run test:e2e`    | Fixture build, then Playwright and axe tests            |
+
+## Recipes
+
+**Add an entry.** Create `sites/main/src/content/<collection>/<slug>.md` with the frontmatter in
+`docs/ADDING-CONTENT.md`. Nothing else changes; it appears in its index, hubs and home page.
+
+**Add a discipline.** Add one object to `sites/main/src/config/disciplines.json`
+(`id`, `name`, `intro`, `colourSlot` 1 to 8, `showWhenEmpty`). Tag entries with the id. The hub,
+menu item, home row and orbit appear automatically. Colour slots are pre-checked for contrast.
+
+**Replace the brand.** Put your files at `sites/main/public/brand/wordmark.svg` and `favicon.svg`
+(and the same in `sites/profile/public/brand/`), or point the `brand` paths in `site.json` at them.
+An SVG using `fill="currentColor"` follows the theme. A PNG works too; set `wordmarkLight` for a
+second file on the light theme.
+
+**Change a colour, size or speed.** Edit `design/tokens.css`. Never write a hex value, px font size
+or duration in a component; Stylelint will fail.
+
+**Reorder or rename the menu.** Edit `navigation.json`. Numbers are generated from order.
+
+**Change home page sections.** Edit `home.json` (`sections` order, titles, limits) and `hero` copy.
+Wrap one word in `*asterisks*` in the tagline to set it in italic.
+
+**Add a new content type.** See `docs/ADDING-CONTENT.md`: schema in `content.config.ts`, a page
+in `src/pages/`, add it to `routedCollections` in `src/lib/entries.ts`.
+
+## Rules
+
+- No raw colours, sizes or durations outside `design/tokens.css`.
+- No new runtime dependencies without a reason; everything must be free (zero budget).
+- Every interactive element needs hover, focus-visible and active states; touch targets at least 44 px.
+- Respect `prefers-reduced-motion`. Nothing autoplays or loops forever except the slow orbits.
+- Avoid the generic look: no gradients, glows, glassmorphism, card grids with shadows, emoji as decoration.
+- Run `npm run lint` and `npm run test:e2e` before opening a pull request.

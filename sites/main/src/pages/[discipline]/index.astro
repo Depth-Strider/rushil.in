@@ -1,0 +1,27 @@
+---
+/*
+  One hub per discipline in disciplines.json. Hubs with no entries are not built,
+  unless the discipline sets showWhenEmpty, which shows an "in progress" state.
+*/
+import PageLayout from "../../layouts/PageLayout.astro";
+import EntryList from "../../components/EntryList.astro";
+import { getAllEntries, getVisibleDisciplines } from "../../lib/entries";
+
+export async function getStaticPaths() {
+  const hubs = await getVisibleDisciplines();
+  return hubs.map((d) => ({ params: { discipline: d.id }, props: { d } }));
+}
+
+const { d } = Astro.props;
+const entries = (await getAllEntries()).filter((e) => e.data.disciplines.includes(d.id));
+---
+
+<PageLayout title={d.name} kicker={`${d.number} Discipline`} lead={d.intro} trail={[{ label: d.name }]}>
+  <div class="hub" style={`--marker:${d.colour}`}>
+    <EntryList
+      entries={entries}
+      showFormat
+      empty={`${d.name} is in progress. The first entries are being written.`}
+    />
+  </div>
+</PageLayout>

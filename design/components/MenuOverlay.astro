@@ -1,0 +1,338 @@
+---
+/*
+  Full-screen numbered menu. A native modal <dialog>: it traps focus and closes on Esc.
+  Focus returns to the Menu button on close. Numbers are generated from order.
+*/
+export interface MenuItem {
+  label: string;
+  href?: string;
+  external?: boolean;
+  current?: boolean;
+  children?: { label: string; href: string; colour: string; current?: boolean }[];
+}
+
+interface Props {
+  id: string;
+  items: MenuItem[];
+  aside?: { label: string; href: string }[];
+  asideTitle?: string;
+}
+const { id, items, aside = [], asideTitle = "Elsewhere" } = Astro.props;
+const pad = (n: number) => String(n).padStart(2, "0");
+---
+
+<dialog class="menu" id={id} aria-label="Site menu" data-menu>
+  <div class="menu-bar wrap">
+    <slot name="bar" />
+    <button class="menu-close" type="button" data-menu-close>
+      Close
+      <span class="dot" aria-hidden="true">
+        .
+      </span>
+    </button>
+  </div>
+
+  <nav class="menu-body wrap" aria-label="Main">
+    <ol class="menu-list" role="list">
+      {items.map((item, i) => (
+        <li class="menu-item" style={`--i:${i}`}>
+          {item.children ? (
+            <>
+              <button
+                class="menu-link"
+                type="button"
+                aria-expanded={item.children.some((c) => c.current) ? "true" : "false"}
+                aria-controls={`${id}-sub-${i}`}
+                data-menu-disclosure
+              >
+                <span class="index">{pad(i + 1)}</span>
+                <span class="menu-label">{item.label}</span>
+                <span class="menu-caret" aria-hidden="true" />
+              </button>
+              <ol class="menu-sub" id={`${id}-sub-${i}`} role="list">
+                {item.children.map((c, j) => (
+                  <li>
+                    <a
+                      href={c.href}
+                      aria-current={c.current ? "page" : undefined}
+                      style={`--marker:${c.colour}`}
+                    >
+                      <span class="index">
+                        {pad(i + 1)}.{j + 1}
+                      </span>
+                      <span class="marker" aria-hidden="true" />
+                      {c.label}
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </>
+          ) : (
+            <a
+              class="menu-link"
+              href={item.href}
+              aria-current={item.current ? "page" : undefined}
+              {...(item.external ? { rel: "noopener" } : {})}
+            >
+              <span class="index">{pad(i + 1)}</span>
+              <span class="menu-label">
+                {item.label}
+                <span class="menu-dot" aria-hidden="true">
+                  .
+                </span>
+              </span>
+              {item.external && (
+                <span class="menu-ext" aria-label="(opens the CV site)">
+                  ↗
+                </span>
+              )}
+            </a>
+          )}
+        </li>
+      ))}
+    </ol>
+
+    {aside.length > 0 && (
+      <div class="menu-aside">
+        <p class="label">{asideTitle}</p>
+        <ul role="list">
+          {aside.map((a) => (
+            <li>
+              <a href={a.href}>{a.label}</a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )}
+  </nav>
+</dialog>
+
+<style>
+  .menu {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    padding: 0;
+    border: 0;
+    background: var(--bg);
+    color: var(--text);
+    overflow-y: auto;
+  }
+
+  .menu::backdrop {
+    background: var(--bg);
+  }
+
+  .menu[open] {
+    display: flex;
+    flex-direction: column;
+    animation: menu-in var(--dur-base) var(--ease-out);
+  }
+
+  @keyframes menu-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  .menu-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-block-size: 5rem;
+    border-block-end: var(--rule);
+  }
+
+  .menu-close {
+    min-block-size: var(--target-min);
+    padding-inline: var(--space-2xs);
+    margin-inline-end: calc(var(--space-2xs) * -1);
+    font-size: var(--step--1);
+    font-weight: 500;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+  }
+
+  .menu-body {
+    flex: 1;
+    display: grid;
+    align-content: center;
+    gap: var(--space-xl);
+    padding-block: var(--space-xl);
+  }
+
+  @media (width >= 64rem) {
+    .menu-body {
+      grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+      align-items: end;
+      gap: var(--grid-gutter);
+    }
+  }
+
+  .menu-list {
+    display: grid;
+  }
+
+  .menu-item {
+    border-block-end: var(--rule);
+    opacity: 0;
+    translate: 0 0.5rem;
+    animation: item-in var(--dur-base) var(--ease-out) forwards;
+    animation-delay: calc(var(--i) * var(--stagger) + 60ms);
+  }
+
+  @keyframes item-in {
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+
+  .menu-link {
+    display: grid;
+    grid-template-columns: 3.5rem 1fr auto;
+    align-items: baseline;
+    inline-size: 100%;
+    padding-block: var(--space-xs);
+    text-align: start;
+    text-decoration: none;
+  }
+
+  .menu-label {
+    font-family: var(--font-display);
+    font-size: var(--step-5);
+    line-height: 1.05;
+    letter-spacing: var(--tracking-display);
+    transition: translate var(--dur-fast) var(--ease-out);
+  }
+
+  .menu-dot {
+    color: var(--brand-dot);
+    opacity: 0;
+    transition: opacity var(--dur-fast) var(--ease-out);
+  }
+
+  .menu-link:hover .menu-label,
+  .menu-link:focus-visible .menu-label {
+    translate: 0.25rem 0;
+  }
+
+  .menu-link:hover .menu-dot,
+  .menu-link:focus-visible .menu-dot,
+  .menu-link[aria-current="page"] .menu-dot {
+    opacity: 1;
+  }
+
+  .menu-ext {
+    font-size: var(--step-2);
+    color: var(--text-muted);
+  }
+
+  .menu-caret {
+    inline-size: 0.75rem;
+    block-size: 0.75rem;
+    border-inline-end: 1.5px solid currentcolor;
+    border-block-end: 1.5px solid currentcolor;
+    rotate: 45deg;
+    translate: 0 -0.35rem;
+    transition: rotate var(--dur-base) var(--ease-in-out);
+    margin-inline-end: var(--space-2xs);
+  }
+
+  [aria-expanded="true"] .menu-caret {
+    rotate: 225deg;
+    translate: 0 0;
+  }
+
+  .menu-sub {
+    display: none;
+    padding-block-end: var(--space-s);
+    padding-inline-start: 3.5rem;
+  }
+
+  [aria-expanded="true"] + .menu-sub {
+    display: grid;
+  }
+
+  .menu-sub a {
+    display: flex;
+    align-items: center;
+    gap: var(--space-s);
+    min-block-size: var(--target-min);
+    font-size: var(--step-1);
+    text-decoration: none;
+  }
+
+  .menu-sub a:hover,
+  .menu-sub a[aria-current="page"] {
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+  }
+
+  .menu-sub .index {
+    min-inline-size: 2.5rem;
+  }
+
+  .marker {
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    border-radius: 50%;
+    background: var(--marker);
+  }
+
+  .menu-aside {
+    display: grid;
+    gap: var(--space-2xs);
+    align-content: start;
+  }
+
+  .menu-aside ul {
+    display: grid;
+    gap: var(--space-3xs);
+  }
+
+  .menu-aside a {
+    color: var(--text-muted);
+  }
+
+  .menu-aside a:hover {
+    color: var(--text);
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLDialogElement>("[data-menu]").forEach((dialog) => {
+    let opener: HTMLElement | null = null;
+
+    document.querySelectorAll<HTMLElement>(`[aria-controls="${dialog.id}"]`).forEach((button) => {
+      button.addEventListener("click", () => {
+        opener = button;
+        dialog.showModal();
+        button.setAttribute("aria-expanded", "true");
+        document.documentElement.style.overflow = "hidden";
+      });
+    });
+
+    dialog.querySelector("[data-menu-close]")?.addEventListener("click", () => dialog.close());
+
+    dialog.addEventListener("close", () => {
+      document.documentElement.style.overflow = "";
+      opener?.setAttribute("aria-expanded", "false");
+      opener?.focus();
+    });
+
+    dialog.querySelectorAll<HTMLButtonElement>("[data-menu-disclosure]").forEach((b) => {
+      b.addEventListener("click", () => {
+        b.setAttribute("aria-expanded", b.getAttribute("aria-expanded") === "true" ? "false" : "true");
+      });
+    });
+
+    // Following an in-page link should close the menu.
+    dialog.addEventListener("click", (e) => {
+      if ((e.target as Element).closest("a")) dialog.close();
+    });
+  });
+</script>

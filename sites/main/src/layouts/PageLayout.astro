@@ -1,0 +1,60 @@
+---
+/*
+  Standard page: breadcrumbs, a numbered title block, then the page body.
+*/
+import BaseLayout from "./BaseLayout.astro";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+
+interface Props {
+  title: string;
+  description?: string;
+  kicker?: string;
+  lead?: string;
+  trail?: { label: string; href?: string }[];
+}
+const { title, description, kicker, lead, trail } = Astro.props;
+---
+
+<BaseLayout title={title} description={description ?? lead}>
+  <div class="wrap page-head">
+    {trail && <Breadcrumbs trail={trail} />}
+    <div class="titles">
+      {kicker && <p class="label kicker">{kicker}</p>}
+      <h1>
+        <slot name="title">{title}</slot>
+        <span class="dot" aria-hidden="true">
+          .
+        </span>
+      </h1>
+      {lead && <p class="lead">{lead}</p>}
+    </div>
+  </div>
+  <div class="wrap page-body">
+    <slot />
+  </div>
+</BaseLayout>
+
+<style>
+  .page-head {
+    padding-block: var(--space-xl) var(--space-2xl);
+    display: grid;
+    gap: var(--space-xl);
+  }
+
+  .titles {
+    display: grid;
+    gap: var(--space-s);
+    max-width: 56rem;
+  }
+
+  h1 {
+    margin-inline-start: -0.04em; /* optical alignment of large type to the grid edge */
+  }
+
+  .lead {
+    font-size: var(--step-1);
+    line-height: var(--leading-snug);
+    color: var(--text-muted);
+    max-width: 40rem;
+  }
+</style>

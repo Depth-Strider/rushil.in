@@ -1,0 +1,130 @@
+/*
+  Content collections. Adding an entry = adding one Markdown file to
+  src/content/<collection>/. If a required field is missing or wrong, the build
+  stops and names the file and the field.
+
+  Fixture entries in tests/fixtures/<collection>/ are included in `astro dev`
+  (or when FIXTURES=1) so modules can be built before real content exists.
+  Production builds leave them out.
+*/
+import { defineCollection, reference } from "astro:content";
+import { glob } from "astro/loaders";
+import { z } from "astro/zod";
+import { disciplineIds } from "./config";
+
+const includeFixtures = process.env.FIXTURES === "1" || process.argv.includes("dev");
+
+function source(collection: string) {
+  const patterns = [`sites/main/src/content/${collection}/**/*.{md,mdx}`];
+  if (includeFixtures) patterns.push(`tests/fixtures/${collection}/**/*.{md,mdx}`);
+  return glob({
+    pattern: patterns,
+    base: "../..",
+    // The URL slug is the file name, wherever the file lives.
+    generateId: ({ entry, data }) =>
+      (data.slug as string | undefined) ??
+      entry
+        .split("/")
+        .pop()!
+        .replace(/\.mdx?$/, ""),
+  });
+}
+
+/** Fields every entry shares, whatever its type. */
+const core = z.object({
+  title: z.string().min(1),
+  summary: z.string().max(160),
+  disciplines: z.array(z.enum(disciplineIds)).min(1),
+  series: z.string().optional(),
+  date: z.coerce.date(),
+  updated: z.coerce.date().optional(),
+  tags: z.array(z.string()).default([]),
+  featured: z.boolean().default(false),
+  draft: z.boolean().default(false),
+  slug: z.string().optional(),
+});
+
+const related = z
+  .array(
+    z.union([
+      reference("work"),
+      reference("notes"),
+      reference("etymology"),
+      reference("demos"),
+      reference("recordings"),
+    ]),
+  )
+  .default([]);
+
+const work = defineCollection({
+  loader: source("work"),
+  schema: ({ image }) =>
+    core.extend({
+      related,
+      role: z.string(),
+      year: z.number().int(),
+      stack: z.array(z.string()).default([]),
+      links: z.object({ live: z.string().url().optional(), source: z.string().url().optional() }).default({}),
+      cover: z.object({ src: image(), alt: z.string().min(1) }).optional(),
+    }),
+});
+
+const notes = defineCollection({
+  loader: source("notes"),
+  schema: core.extend({
+    related,
+    toc: z.boolean().default(false),
+    math: z.boolean().default(false),
+  }),
+});
+
+const etymology = defineCollection({
+  loader: source("etymology"),
+  schema: core.extend({
+    related,
+    headword: z.string(),
+    language: z.string(),
+    pos: z.string(),
+    ipa: z.string().optional(),
+    stages: z
+      .array(
+        z.object({
+          language: z.string(),
+          lang: z.string().optional(), // BCP 47 code for screen readers, e.g. "la"
+          form: z.string(),
+          gloss: z.string().optional(),
+          date: z.string().optional(),
+        }),
+      )
+      .min(1),
+    cognates: z
+      .array(z.object({ language: z.string(), lang: z.string().optional(), form: z.string() }))
+      .default([]),
+    sources: z.array(z.string()).default([]),
+  }),
+});
+
+const demos = defineCollection({
+  loader: source("demos"),
+  schema: core.extend({
+    related,
+    entry: z.string(),
+    packages: z.array(z.string()).default([]),
+    expectedOutput: z.string().optional(),
+  }),
+});
+
+const recordings = defineCollection({
+  loader: source("recordings"),
+  schema: core.extend({
+    related,
+    audio: z.array(z.object({ src: z.string(), type: z.string() })).min(1),
+    duration: z.string().optional(),
+    instrument: z.string().default("Piano"),
+    composer: z.string(),
+    performer: z.string().optional(),
+    recordedOn: z.coerce.date().optional(),
+  }),
+});
+
+export const collections = { work, notes, etymology, demos, recordings };
