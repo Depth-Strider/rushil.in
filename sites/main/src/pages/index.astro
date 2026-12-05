@@ -4,8 +4,10 @@ import Intro from "../components/Intro.astro";
 import OrbitalIndex from "../components/OrbitalIndex.astro";
 import Marquee from "../components/Marquee.astro";
 import Stats from "../components/Stats.astro";
-import SectionHead from "../components/SectionHead.astro";
-import EntryList from "../components/EntryList.astro";
+import Manifesto from "../components/home/Manifesto.astro";
+import WorkReel from "../components/home/WorkReel.astro";
+import NotesIndex from "../components/home/NotesIndex.astro";
+import ScrollHud from "../components/home/ScrollHud.astro";
 import { home, pad } from "../config";
 import about from "../config/about.json";
 import { getAllEntries, getEntries, getVisibleDisciplines, entryUrl } from "../lib/entries";
@@ -19,6 +21,7 @@ const hubs = (await getVisibleDisciplines()).map((d) => ({
 }));
 const work = await getEntries("work");
 const notes = await getEntries("notes");
+const moons = hubs.reduce((n, h) => n + h.entries.length, 0);
 
 // Sections come from home.json, in its order; empty ones are left out.
 const sections = home.sections
@@ -47,27 +50,29 @@ const stats = [
 ---
 
 <BaseLayout isHome>
-  <Intro slot="intro" />
-  <OrbitalIndex disciplines={hubs} />
+  <Intro slot="intro" systems={hubs.length} moons={moons} />
 
-  <Marquee items={about.interests} label="Interests" />
+  <div data-hud="Index">
+    <OrbitalIndex disciplines={hubs} />
+  </div>
 
-  <section class="wrap home-section" aria-label="In numbers">
+  <div data-hud="Interests">
+    <Marquee items={about.interests} label="Interests" />
+  </div>
+
+  <Manifesto number="00" label="Statement" text={about.lead} more={{ label: "About me", href: "/about/" }} />
+
+  <section class="wrap" aria-label="In numbers" data-hud="In numbers">
     <Stats stats={stats} />
   </section>
 
-  {sections.map((s, i) => (
-    <section class="wrap home-section" aria-labelledby={`section-${i}`}>
-      <SectionHead number={pad(i + 1)} title={s.title} id={`section-${i}`} more={s.more} />
-      <div data-reveal>
-        <EntryList entries={s.entries} showFormat={false} />
-      </div>
-    </section>
-  ))}
-</BaseLayout>
+  {sections.map((s, i) =>
+    s.type === "featured-work" ? (
+      <WorkReel number={pad(i + 1)} title={s.title} entries={s.entries} more={s.more} />
+    ) : (
+      <NotesIndex number={pad(i + 1)} title={s.title} entries={s.entries} more={s.more} />
+    ),
+  )}
 
-<style>
-  .home-section {
-    margin-block-start: var(--space-2xl);
-  }
-</style>
+  <ScrollHud />
+</BaseLayout>
