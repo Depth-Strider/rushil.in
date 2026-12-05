@@ -144,3 +144,66 @@ test("O8: on a phone the orrery fits and a tap opens a hub", async ({ browser })
   await expect(page).toHaveURL(new RegExp(`/${id}/$`));
   await context.close();
 });
+
+test("O9: a list row runs the same flight into its planet as the planet itself", async ({ page }) => {
+  await page.goto("/");
+  await page.waitForTimeout(2500);
+  const row = page.locator("[data-row]").nth(1);
+  const id = (await row.getAttribute("data-row"))!;
+  await row.click();
+  await expect(page.locator(".orbit-iris")).toHaveCount(1);
+  await expect(page).toHaveURL(new RegExp(`/${id}/$`));
+  // The subject page opens out of the planet's colour, then the colour is gone.
+  await expect(page.locator("[data-system]")).toHaveAttribute("data-engine", "on");
+  await expect(page.locator(".orbit-iris")).toHaveCount(0, { timeout: 4000 });
+  await expect(page.locator("html")).not.toHaveAttribute("data-orbit-arrive", /.*/);
+});
+
+test("O10: under reduced motion a list row opens its hub at once", async ({ browser }) => {
+  const context = await browser.newContext({
+    reducedMotion: "reduce",
+    viewport: { width: 1280, height: 900 },
+  });
+  const page = await context.newPage();
+  await page.goto("/");
+  const row = page.locator("[data-row]").first();
+  const id = (await row.getAttribute("data-row"))!;
+  await row.click();
+  await expect(page).toHaveURL(new RegExp(`/${id}/$`));
+  await expect(page.locator(".orbit-iris")).toHaveCount(0);
+  await context.close();
+});
+
+for (const size of [
+  { width: 390, height: 844 },
+  { width: 768, height: 1024 },
+  { width: 1440, height: 900 },
+]) {
+  test(`O11: no label overlaps another or the corner text at ${size.width}px`, async ({ page }) => {
+    await page.setViewportSize(size);
+    await page.goto("/");
+    for (let k = 0; k < 6; k++) {
+      await page.waitForTimeout(700);
+      const { boxes, hud } = await page.evaluate(() => {
+        const el = document.querySelector("[data-orbital]") as HTMLElement & {
+          orrery: { labelBoxes(): { x: number; y: number; w: number; h: number }[] };
+        };
+        const c = el.querySelector("canvas")!.getBoundingClientRect();
+        const hud = [...el.querySelectorAll<HTMLElement>(".hud")]
+          .filter((h) => h.offsetParent)
+          .map((h) => {
+            const r = h.getBoundingClientRect();
+            return { x: r.left - c.left, y: r.top - c.top, w: r.width, h: r.height };
+          });
+        return { boxes: el.orrery.labelBoxes(), hud };
+      });
+      type B = (typeof boxes)[number];
+      const hit = (a: B, b: B) =>
+        a.x < b.x + b.w - 1 && b.x < a.x + a.w - 1 && a.y < b.y + b.h - 1 && b.y < a.y + a.h - 1;
+      for (let i = 0; i < boxes.length; i++) {
+        for (let j = i + 1; j < boxes.length; j++) expect(hit(boxes[i], boxes[j])).toBe(false);
+        for (const h of hud) expect(hit(boxes[i], h)).toBe(false);
+      }
+    }
+  });
+}

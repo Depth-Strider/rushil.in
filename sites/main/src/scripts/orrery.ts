@@ -59,6 +59,11 @@ export interface SceneSpec {
   belt: number;
   /** Letter each body with its number and name. */
   labels: boolean;
+  /**
+   * What a body's label says while it is not lit: "full" (number and name) or "number".
+   * A lit body always tries its full label first.
+   */
+  labelRest: "full" | "number";
   centre: {
     kind: "sun" | "planet";
     size: number;
@@ -89,6 +94,16 @@ export interface OrreryOptions {
   onSelect?: (target: Target, event: PointerEvent) => void;
   onFrame?: () => void;
   onView?: (pitchDegrees: number, yawDegrees: number) => void;
+  /** Boxes (CSS pixels, relative to the canvas) that lettering must keep clear of. */
+  obstacles?: () => Box[];
+}
+
+/** A box in CSS pixels, relative to the canvas. */
+export interface Box {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
 }
 
 export interface Orrery {
@@ -96,10 +111,14 @@ export interface Orrery {
   setActive(id: string | null, focus?: boolean): void;
   /** Start the entrance. "close" starts zoomed into the centre and pulls back. */
   begin(from?: "close"): void;
-  /** Fly the camera into a body, then call `done`. */
-  flyTo(id: string, done: () => void): void;
+  /** Fly the camera into a body over `ms` milliseconds, then call `done`. */
+  flyTo(id: string, ms: number, done: () => void): void;
+  /** A body's day colour as an rgb() string ("centre" for the sun or hub planet). */
+  colourOf(id: string): string;
   /** Screen position of a body, in CSS pixels relative to the canvas. */
   position(id: string): { x: number; y: number; r: number } | null;
+  /** The boxes of the labels on screen now (for tests). */
+  labelBoxes(): Box[];
   /** Back to the resting view (also undoes a fly-in). */
   reset(): void;
 }
@@ -252,8 +271,15 @@ export function createOrrery(canvas: HTMLCanvasElement, scene: SceneSpec, opts: 
   let activeIndex = -1;
   let focus = false;
   let hovered: Hit | null = null;
-  let fly: { index: number; t0: number; from: Vec; zoom: number; done: () => void; fired: boolean } | null =
-    null;
+  let fly: {
+    index: number;
+    t0: number;
+    ms: number;
+    from: Vec;
+    zoom: number;
+    done: () => void;
+    fired: boolean;
+  } | null = null;
 
   const user = { yaw: scene.yaw, pitch: scene.pitch };
   const par = { x: 0, y: 0 };
@@ -361,14 +387,16 @@ export function createOrrery(canvas: HTMLCanvasElement, scene: SceneSpec, opts: 
       cam.ty += (goal.ty - cam.ty) * k;
       cam.tz += (goal.tz - cam.tz) * k;
     } else {
-      const e = easeInOut(clamp((now - fly.t0) / 850, 0, 1));
+      // Centre the planet first, then close in on it: a dolly that ends with the planet
+      // large in the middle of the stage, where the page transition takes over.
+      const t = clamp((now - fly.t0) / fly.ms, 0, 1);
       const p = world[fly.index];
-      cam.tx = lerp(fly.from[0], p[0], Math.min(1, e * 1.6));
-      cam.ty = lerp(fly.from[1], p[1], Math.min(1, e * 1.6));
-      cam.tz = lerp(fly.from[2], p[2], Math.min(1, e * 1.6));
-      cam.zoom = fly.zoom * (1 + 13 * e * e);
-      canvas.style.opacity = String(1 - Math.pow(e, 5));
-      if (e >= 1 && !fly.fired) {
+      const centre = easeInOut(clamp(t / 0.7, 0, 1));
+      cam.tx = lerp(fly.from[0], p[0], centre);
+      cam.ty = lerp(fly.from[1], p[1], centre);
+      cam.tz = lerp(fly.from[2], p[2], centre);
+      cam.zoom = fly.zoom * (1 + 2.4 * easeInOut(t));
+      if (t >= 1 && !fly.fired) {
         fly.fired = true;
         fly.done();
       }
@@ -508,6 +536,127 @@ export function createOrrery(canvas: HTMLCanvasElement, scene: SceneSpec, opts: 
 
   const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s);
 
+  // ---- Labels ----------------------------------------------------------------------------
+  /*
+    Lettering never overlaps other lettering, a body, or the page's own corner text.
+    Each label tries, in order: the side it used last frame, the outer side, the inner
+    side, above, below. If its full label fits nowhere it falls back to its number; if
+    even that does not fit it fades out until there is room. The lit body goes first, so
+    it always gets its full label; the rest keep their file order, so the same label wins
+    from frame to frame and nothing flickers.
+  */
+  type Side = "right" | "left" | "above" | "below";
+  interface LabelState {
+    alpha: number;
+    side: Side;
+    full: boolean;
+    box: Box | null;
+  }
+  const labelState = new Map<string, LabelState>();
+  let keepClear: Box[] = [];
+  let frameDt = 0;
+  const PAD = 4;
+  const LINE = 16;
+
+  function overlaps(a: Box, b: Box) {
+    return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+  }
+
+  function hitsDisc(box: Box, x: number, y: number, r: number) {
+    const nx = clamp(x, box.x, box.x + box.w);
+    const ny = clamp(y, box.y, box.y + box.h);
+    return Math.hypot(nx - x, ny - y) < r;
+  }
+
+  function placeLabels(pops: number[], anyActive: boolean) {
+    // Seen edge-on the bodies crowd together, so the lettering steps back.
+    const upright =
+      clamp((Math.sin(cam.pitch) - 0.2) / 0.25, 0, 1) *
+      (fly ? clamp(1 - (cam.zoom / fly.zoom - 1) * 2, 0, 1) : 1);
+    const order = scene.bodies.map((_, i) => i);
+    const lit = (i: number) => i === activeIndex || hovered?.id === scene.bodies[i].id;
+    order.sort((a, b) => Number(lit(b)) - Number(lit(a)));
+    const placed: Box[] = [];
+    const numberW = (n: string) => ctx.measureText(`${n} `).width + 2;
+    const rate = still() ? 1 : 1 - Math.exp(-frameDt * 12);
+
+    for (const i of order) {
+      const b = scene.bodies[i];
+      const at = screen.get(b.id);
+      let st = labelState.get(b.id);
+      if (!st) labelState.set(b.id, (st = { alpha: 0, side: "right", full: true, box: null }));
+      const isLit = lit(i);
+      const want =
+        scene.labels && at && pops[i] >= 0.6
+          ? upright * Math.min(pops[i], 1) * (isLit ? 1 : anyActive ? 0.3 : 0.8)
+          : 0;
+
+      let choice: { box: Box; side: Side; full: boolean } | null = null;
+      if (at && want > 0.01) {
+        const gap = at.r + (b.ring ? b.size * ps * 1.1 : 0) + (isLit ? 14 : 9);
+        const name = home ? b.name.toUpperCase() : clip(b.name, 34);
+        const fullW = numberW(b.number) + ctx.measureText(name).width;
+        const shortW = ctx.measureText(b.number).width;
+        const outer: Side = at.x >= cx ? "right" : "left";
+        const sides: Side[] = [st.side, outer, outer === "right" ? "left" : "right", "above", "below"];
+        const modes = isLit || scene.labelRest === "full" ? [true, false] : [false];
+        const fits = (box: Box) =>
+          box.x >= 4 &&
+          box.y >= 4 &&
+          box.x + box.w <= w - 4 &&
+          box.y + box.h <= h - 4 &&
+          !keepClear.some((o) => overlaps(o, box)) &&
+          !placed.some((o) => overlaps(o, box)) &&
+          !hits.some((d) => d.id !== b.id && d.kind !== "moon" && hitsDisc(box, d.x, d.y, d.r + 2));
+        search: for (const full of modes) {
+          const tw = full ? fullW : shortW;
+          for (const side of sides) {
+            const box: Box =
+              side === "right"
+                ? { x: at.x + gap - PAD, y: at.y - LINE / 2, w: tw + PAD * 2, h: LINE }
+                : side === "left"
+                  ? { x: at.x - gap - tw - PAD, y: at.y - LINE / 2, w: tw + PAD * 2, h: LINE }
+                  : side === "above"
+                    ? { x: at.x - tw / 2 - PAD, y: at.y - gap - LINE, w: tw + PAD * 2, h: LINE }
+                    : { x: at.x - tw / 2 - PAD, y: at.y + gap, w: tw + PAD * 2, h: LINE };
+            if (fits(box)) {
+              choice = { box, side, full };
+              break search;
+            }
+          }
+        }
+      }
+
+      // Ease towards the new state. A label with nowhere to go fades out where it was.
+      if (choice) {
+        const moved = st.box && (choice.side !== st.side || choice.full !== st.full);
+        st.side = choice.side;
+        st.full = choice.full;
+        st.box = choice.box;
+        if (moved) st.alpha = Math.min(st.alpha, 0.35);
+        st.alpha += (want - st.alpha) * rate;
+        placed.push(choice.box);
+      } else {
+        st.alpha += (0 - st.alpha) * rate;
+        if (st.alpha < 0.02) st.box = null;
+        else if (st.box) placed.push(st.box);
+      }
+      if (!st.box || st.alpha < 0.02) continue;
+
+      const box = st.box;
+      const y = box.y + LINE / 2 + 0.5;
+      ctx.globalAlpha = Math.min(1, st.alpha) * 0.72;
+      ctx.fillStyle = ink.bg;
+      ctx.fillRect(box.x, box.y, box.w, box.h);
+      const x = box.x + PAD;
+      text(b.number, x, y, isLit ? ink.text : ink.faint, st.alpha, "left");
+      if (st.full) {
+        const name = home ? b.name.toUpperCase() : clip(b.name, 34);
+        text(name, x + numberW(b.number), y, isLit ? ink.text : ink.muted, st.alpha, "left");
+      }
+    }
+  }
+
   // ---- Draw ----------------------------------------------------------------------------------
   function draw() {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -558,9 +707,12 @@ export function createOrrery(canvas: HTMLCanvasElement, scene: SceneSpec, opts: 
     ctx.font = `500 9px ${mono}`;
     ctx.textBaseline = "middle";
     if ("letterSpacing" in ctx) ctx.letterSpacing = "0.08em";
+    keepClear = opts.obstacles?.() ?? [];
     for (let q = 0; q < (Math.min(w, h) > 420 ? 4 : 0); q++) {
       const a = (q / 4) * TAU;
       project(Math.cos(a) * bezelR * 1.07, Math.sin(a) * bezelR * 1.07, 0);
+      const box = { x: px - 12, y: py - 7, w: 24, h: 14 };
+      if (keepClear.some((o) => overlaps(o, box))) continue;
       text(String(q * 90).padStart(3, "0"), px, py, ink.faint, settle * 0.8, "center");
     }
     ctx.setLineDash([2, 5]);
@@ -805,47 +957,9 @@ export function createOrrery(canvas: HTMLCanvasElement, scene: SceneSpec, opts: 
     sprites.sort((a, b) => b.z - a.z);
     for (const s of sprites) s.paint();
 
-    // Labels, always on top and always upright.
+    // Labels, always on top and always upright. See placeLabels().
     ctx.font = `500 ${home ? 10 : 10.5}px ${mono}`;
-    // Seen edge-on the bodies crowd together, so the lettering steps back.
-    const upright =
-      clamp((Math.sin(cam.pitch) - 0.2) / 0.25, 0, 1) * (fly ? clamp(1.6 - cam.zoom / fly.zoom, 0, 1) : 1);
-    scene.bodies.forEach((b, i) => {
-      const at = screen.get(b.id);
-      if (!scene.labels || !at || pops[i] < 0.6) return;
-      const isActive = i === activeIndex || hovered?.id === b.id;
-      const alpha = upright * Math.min(pops[i], 1) * (isActive ? 1 : anyActive ? 0.3 : 0.8);
-      if (alpha <= 0.01) return;
-      const gap = at.r + (b.ring ? b.size * ps * 1.1 : 0) + (isActive ? 16 : 10);
-      let name = home ? b.name.toUpperCase() : clip(b.name, 26);
-      const numberW = ctx.measureText(`${b.number} `).width + 2;
-      let width = numberW + ctx.measureText(name).width;
-      // Labels sit on the outer side of their body. If that side is too narrow, use the
-      // other one; if neither fits, keep the roomier side and shorten the name.
-      const roomRight = w - 6 - (at.x + gap);
-      const roomLeft = at.x - gap - 6;
-      let right = at.x >= cx;
-      if (width > (right ? roomRight : roomLeft)) {
-        const here = right ? roomRight : roomLeft;
-        const there = right ? roomLeft : roomRight;
-        if (home && width <= there) right = !right;
-        else {
-          if (there > here && home) right = !right;
-          const room = Math.max(right ? roomRight : roomLeft, numberW + 30);
-          while (name.length > 4 && width > room) {
-            name = `${name.slice(0, -2).trimEnd()}…`;
-            width = numberW + ctx.measureText(name).width;
-          }
-        }
-      }
-      const x = right ? at.x + gap : at.x - gap - width;
-      // A patch of page colour behind the lettering keeps it readable over orbit lines.
-      ctx.globalAlpha = Math.min(1, alpha) * 0.72;
-      ctx.fillStyle = ink.bg;
-      ctx.fillRect(x - 4, at.y - 8, width + 8, 16);
-      text(b.number, x, at.y + 0.5, isActive ? ink.text : ink.faint, alpha, "left");
-      text(name, x + numberW, at.y + 0.5, isActive ? ink.text : ink.muted, alpha, "left");
-    });
+    placeLabels(pops, anyActive);
     ctx.globalAlpha = 1;
 
     opts.onFrame?.();
@@ -863,6 +977,7 @@ export function createOrrery(canvas: HTMLCanvasElement, scene: SceneSpec, opts: 
     raf = 0;
     const isStill = still();
     const dt = isStill && !fly ? 0 : Math.min(0.05, (now - last) / 1000);
+    frameDt = dt;
     last = now;
     if (isStill) enterT = 99;
     step(dt, now, isStill && !fly);
@@ -1015,12 +1130,13 @@ export function createOrrery(canvas: HTMLCanvasElement, scene: SceneSpec, opts: 
       }
       invalidate();
     },
-    flyTo(id, done) {
+    flyTo(id, ms, done) {
       const index = indexOf(id);
       if (index < 0 || still()) return done();
       fly = {
         index,
         t0: performance.now(),
+        ms,
         from: [cam.tx, cam.ty, cam.tz],
         zoom: cam.zoom,
         done,
@@ -1030,9 +1146,11 @@ export function createOrrery(canvas: HTMLCanvasElement, scene: SceneSpec, opts: 
       invalidate();
     },
     position: (id) => screen.get(id) ?? null,
+    labelBoxes: () => [...labelState.values()].filter((st) => st.box && st.alpha > 0.3).map((st) => st.box!),
+    colourOf: (id) =>
+      id === "centre" ? ink.centre : ((home ? lit : lit.map(() => ink.text))[indexOf(id)] ?? ink.text),
     reset() {
       fly = null;
-      canvas.style.opacity = "";
       user.yaw = scene.yaw;
       user.pitch = scene.pitch;
       invalidate();

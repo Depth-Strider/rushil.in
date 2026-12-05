@@ -11,5 +11,6 @@
     --orbit-stage-min: 26rem; /* least height of the orrery beside the hero copy */
     --orbit-stage-phone-ratio: 1 / 0.86;
     --orbit-system-max: 32rem; /* hub system plate */
+    --z-orbit-iris: 125; /* above the page and the intro, below the cursor */
   }
 }
