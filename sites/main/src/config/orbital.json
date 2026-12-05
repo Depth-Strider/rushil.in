@@ -25,7 +25,8 @@
     "moonInnerRadius": 74,
     "moonGap": 24,
     "moonPeriodSeconds": 70,
-    "moonSize": 4
+    "moonSize": 4,
+    "labelRest": "number"
   },
   "bodies": {
     "linguistics": { "size": 1, "ring": false },

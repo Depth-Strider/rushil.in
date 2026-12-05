@@ -1,0 +1,20 @@
+/*
+  The colour disc that carries a visitor from a planet on the home page into its
+  subject page (sites/main/src/scripts/transition.ts).
+*/
+
+@layer components {
+  .orbit-iris,
+  html[data-orbit-arrive]::after {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-orbit-iris);
+    pointer-events: none;
+    background: var(--orbit-iris);
+  }
+
+  /* A subject page reached by the fly-in opens covered, until the disc takes over. */
+  html[data-orbit-arrive]::after {
+    content: "";
+  }
+}

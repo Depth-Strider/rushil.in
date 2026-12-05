@@ -14,6 +14,27 @@ On a hub the discipline's planet sits at the centre and each entry is a numbered
 The numbered list beside the orrery is the real menu. The canvas is `aria-hidden`; every link it
 offers is also an ordinary link on the page, so keyboard and screen-reader users lose nothing.
 
+## Into a subject: the transition
+
+Selecting a planet and selecting its row in the list run the same transition
+(`sites/main/src/scripts/transition.ts`):
+
+1. The camera centres on the planet and closes in on it.
+2. A disc of the planet's colour grows out of the planet until it fills the screen.
+3. The subject page opens already covered in that colour (a style set before the first paint),
+   and the disc shrinks back into the same planet as the page's own system pulls back from it.
+
+The site's usual cross-fade is skipped for this one navigation. Ctrl or Cmd click still opens a
+new tab, and under reduced motion or "Pause motion" the link simply opens.
+
+## Labels
+
+Lettering never overlaps other lettering, a body, or the corner text. Each label tries the side
+it used last time, then the outer side, the inner side, above and below. If its name fits nowhere
+it shows only its number, and if even that does not fit it fades out until there is room. The lit
+body always goes first. On subject pages moons show only their number until lit
+(`orbital.json` > `hub.labelRest`: `"number"` or `"full"`).
+
 ## Files
 
 | File                                                                | What it owns                                                       |
@@ -24,9 +45,11 @@ offers is also an ordinary link on the page, so keyboard and screen-reader users
 | `sites/main/src/scripts/orrery.ts`                                  | The renderer: camera, projection, drawing, pointer, standing still |
 | `sites/main/src/scripts/orbital.ts`                                 | Home page wiring: list rows, readout, leader line, fly-in          |
 | `sites/main/src/scripts/system.ts`                                  | Hub wiring: entry links and moons                                  |
+| `sites/main/src/scripts/transition.ts`                              | The flight from home into a subject page                           |
+| `design/orbit-transition.css`                                       | The colour disc used by the transition                             |
 | `sites/main/src/components/OrbitalIndex.astro`, `SystemPlate.astro` | Markup, lettering and layout                                       |
 | `design/orbit-tokens.css`                                           | Sizes used only by the orbital system                              |
-| `tests/e2e/orbital.spec.ts`                                         | Tests O1 to O8                                                     |
+| `tests/e2e/orbital.spec.ts`                                         | Tests O1 to O11                                                    |
 
 ## Recipes
 

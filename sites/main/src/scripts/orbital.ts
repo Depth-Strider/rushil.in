@@ -5,17 +5,21 @@
     a planet (or one of its moons) lights its row. A hairline joins row and planet.
   - The instrument lettering shows the lit planet's period, radius and latest moon,
     and the live tilt and bearing of the view.
-  - Selecting a planet flies into it, then opens its hub. A moon opens its entry,
-    the sun opens About.
+  - Selecting a planet, or its row in the list, runs the same transition: the camera
+    flies into the planet and its colour fills the screen, then the hub opens out of
+    that colour (see transition.ts). A moon opens its entry, the sun opens About.
   - The entrance waits for the loading intro ("intro:done") when one is playing.
   - Reduced motion, or the footer's "Pause motion": everything stands still at today's
     positions; highlighting and links still work.
 */
 import { initReveals } from "@design/scripts/motion";
 import { createOrrery } from "./orrery";
-import type { SceneSpec, Target } from "./orrery";
+import type { Box, SceneSpec, Target } from "./orrery";
+import { clearIris, irisOut, motionAllowed, prefetch, remember, skipViewTransition } from "./transition";
 
 const HALO = 12;
+/** Length of the flight into a planet, in milliseconds. */
+const FLIGHT_MS = 1150;
 
 /** Open a link the way the visitor asked: same tab, or a new one with Ctrl / Cmd. */
 export function open(href: string, e?: { metaKey: boolean; ctrlKey: boolean }) {
@@ -32,6 +36,7 @@ export function initOrbital(root: HTMLElement) {
   const pitchOut = root.querySelector<HTMLElement>("[data-view-pitch]");
   const yawOut = root.querySelector<HTMLElement>("[data-view-yaw]");
 
+  const hud = root.querySelectorAll<HTMLElement>(".hud");
   const parts = scene.bodies.map((b) => ({
     id: b.id,
     href: b.href,
@@ -53,7 +58,16 @@ export function initOrbital(root: HTMLElement) {
       const r = root.getBoundingClientRect();
       return -r.top / (r.height * 0.85);
     },
+    obstacles() {
+      // The corner lettering of the stage, which the canvas labels must keep clear of.
+      const c = canvas.getBoundingClientRect();
+      return [...hud].map((el): Box => {
+        const r = el.getBoundingClientRect();
+        return { x: r.left - c.left - 6, y: r.top - c.top - 4, w: r.width + 12, h: r.height + 8 };
+      });
+    },
     onHover(target) {
+      if (target?.kind === "body" && target.href) prefetch(target.href);
       // The cursor label (design/scripts/motion.ts) reads data-cursor from the canvas.
       if (target) canvas.dataset.cursor = `${target.label} →`;
       else delete canvas.dataset.cursor;
@@ -64,13 +78,7 @@ export function initOrbital(root: HTMLElement) {
       if (!target.href) return;
       const href = target.href;
       if (target.kind !== "body" || e.metaKey || e.ctrlKey) return open(href, e);
-      try {
-        sessionStorage.setItem("orbit-from", target.id);
-      } catch {
-        /* private mode: the hub simply plays its normal entrance */
-      }
-      root.classList.add("is-flying");
-      orrery.flyTo(target.id, () => open(href));
+      enter(target.id, href);
     },
     onFrame: drawLeader,
     onView(pitch, yaw) {
@@ -133,6 +141,13 @@ export function initOrbital(root: HTMLElement) {
       if (rowId === p.id) rowId = null;
       if (activeId === p.id) show(null, false);
     };
+    p.row.addEventListener("pointerenter", () => prefetch(p.href));
+    p.row.addEventListener("focus", () => prefetch(p.href));
+    p.row.addEventListener("click", (e) => {
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !motionAllowed()) return;
+      e.preventDefault();
+      enter(p.id, p.href);
+    });
     p.row.addEventListener("pointerenter", on);
     p.row.addEventListener("pointerleave", off);
     p.row.addEventListener("focus", on);
@@ -141,22 +156,69 @@ export function initOrbital(root: HTMLElement) {
   window.addEventListener("resize", drawLeader);
 
   // Coming back with the browser's back button: undo the fly-in.
+  // ---- Into a planet: one transition for the planet and its row ------------------------
+  let flying = false;
+
+  /** Where a body is on screen, in viewport pixels. */
+  function onScreen(id: string) {
+    const at = orrery.position(id);
+    if (!at) return null;
+    const c = canvas.getBoundingClientRect();
+    return { x: c.left + at.x, y: c.top + at.y, r: at.r };
+  }
+
+  function enter(id: string, href: string) {
+    if (flying) return;
+    if (!motionAllowed()) return open(href);
+    flying = true;
+    prefetch(href);
+    rowId = null;
+    show(id, false);
+    line.style.display = "none";
+    root.classList.add("is-flying");
+    const colour = orrery.colourOf(id);
+    remember(id, colour);
+    orrery.flyTo(id, FLIGHT_MS, () => {});
+    irisOut(colour, () => onScreen(id), FLIGHT_MS).then(() => open(href));
+  }
+
+  // The disc is the transition: the site's usual cross-fade would only blur it.
+  window.addEventListener("pageswap", (e) => {
+    if (flying) skipViewTransition(e);
+  });
+
+  // Coming back with the browser's back button: put the system back as it was.
   window.addEventListener("pageshow", (e) => {
     if (!e.persisted) return;
+    flying = false;
+    clearIris();
     root.classList.remove("is-flying");
+    show(null, false);
     orrery.reset();
   });
 
   // ---- Entrance: after the loading intro (if one is playing) has lifted -------------
   const name = root.querySelector<HTMLElement>("[data-split-manual]");
   initReveals(root);
-  const enter = () => {
+  // The list reveals as one group, as soon as any of it is on screen, so rows below the
+  // fold arrive with the rest instead of waiting for a scroll.
+  const rows = [...root.querySelectorAll<HTMLElement>(".index-list [data-reveal]")];
+  const list = root.querySelector<HTMLElement>(".index-list ol");
+  const revealList = () => rows.forEach((r) => r.classList.add("is-in"));
+  const arrive = () => {
     orrery.begin();
     requestAnimationFrame(() => name?.classList.add("is-in"));
+    if (!list) return;
+    const seen = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      revealList();
+      seen.disconnect();
+    });
+    seen.observe(list);
   };
   if (document.documentElement.dataset.intro === "playing") {
-    window.addEventListener("intro:done", enter, { once: true });
+    window.addEventListener("intro:done", arrive, { once: true });
   } else {
-    enter();
+    arrive();
   }
 }

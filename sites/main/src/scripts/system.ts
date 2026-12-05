@@ -3,11 +3,16 @@
 
   - A moon opens its entry. Pointing at (or tabbing to) an entry link elsewhere on the
     page lights its moon; pointing at a moon marks its link with data-moon-active.
-  - Arriving from the home page's fly-in, the view starts close to the planet and pulls back.
+  - Arriving from the home page's fly-in, the page opens in the planet's colour, which
+    shrinks back into the planet as the view pulls back from it (see transition.ts).
 */
 import { createOrrery } from "./orrery";
 import type { SceneSpec } from "./orrery";
 import { open } from "./orbital";
+import { clearIris, irisIn, takeHandoff } from "./transition";
+
+/** How long the colour takes to shrink back into the planet, in milliseconds. */
+const ARRIVAL_MS = 1000;
 
 export function initSystem(root: HTMLElement) {
   const canvas = root.querySelector<HTMLCanvasElement>("[data-orrery]")!;
@@ -61,12 +66,23 @@ export function initSystem(root: HTMLElement) {
     }
   }
 
-  let from: string | null = null;
-  try {
-    from = sessionStorage.getItem("orbit-from");
-    sessionStorage.removeItem("orbit-from");
-  } catch {
-    /* private mode */
+  // ---- Arriving from the home page's fly-in -------------------------------------------
+  const id = root.dataset.id!;
+  const handoff = takeHandoff(id);
+  orrery.begin(handoff ? "close" : undefined);
+  if (handoff) {
+    const c = () => canvas.getBoundingClientRect();
+    const track = () => {
+      const at = orrery.position("centre");
+      return at ? { x: c().left + at.x, y: c().top + at.y, r: at.r } : null;
+    };
+    // The page opened covered in the planet's colour (see SystemPlate.astro); the disc
+    // takes over from that cover in the same frame, then shrinks into the planet.
+    irisIn(handoff.colour, track, ARRIVAL_MS);
   }
-  orrery.begin(from === root.dataset.id ? "close" : undefined);
+  delete document.documentElement.dataset.orbitArrive;
+
+  window.addEventListener("pageshow", (e) => {
+    if (e.persisted) clearIris();
+  });
 }
