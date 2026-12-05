@@ -1,6 +1,6 @@
 {
   "name": "Rushil",
-  "headline": "Student. Writing about linguistics, mathematics, computing and music at rushil.in.",
+  "headline": "Student. Notes and work on {disciplines}, collected at rushil.in.",
   "location": "",
   "pdf": "/cv.pdf",
   "portrait": null,
@@ -40,6 +40,13 @@
     "skills": "Skills and languages",
     "languages": "Languages",
     "contact": "Contact",
-    "backTo": "Back to"
+    "backTo": "Back to",
+    "viewPdf": "View PDF",
+    "pdfTitle": "The PDF version",
+    "pdfNote": "The same CV, laid out for printing and sending.",
+    "sheetLocation": "Based in",
+    "sheetUpdated": "Updated",
+    "sheetSections": "Sections",
+    "sheetSite": "Notebook"
   }
 }
