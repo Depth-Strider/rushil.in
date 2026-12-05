@@ -17,12 +17,19 @@ import ThemeToggle from "@design/components/ThemeToggle.astro";
 import Wordmark from "@design/components/Wordmark.astro";
 import Motion from "@design/components/Motion.astro";
 import site from "../../../main/src/config/site.json";
+import disciplinesJson from "../../../main/src/config/disciplines.json";
 import cv from "../config/cv.json";
 
 const sections = cv.sections.filter((s) => s.items.length > 0);
 const portrait = cv.portrait as { src: string; alt: string } | null;
 const pad = (n: number) => String(n).padStart(2, "0");
 const home = site.url.replace("https://", "");
+// {disciplines} in the headline becomes the subject list from rushil.in's disciplines.json.
+const names = disciplinesJson.disciplines.map((d) => d.name.toLowerCase());
+const list = names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
+const headline = cv.headline.replace("{disciplines}", list);
+const updated = new Date().toLocaleDateString("en-GB", { month: "long", year: "numeric" });
+const sectionCount = sections.length + 2;
 ---
 
 <!doctype html>
@@ -31,7 +38,7 @@ const home = site.url.replace("https://", "");
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{cv.name} · CV</title>
-    <meta name="description" content={cv.headline} />
+    <meta name="description" content={headline} />
     <link rel="canonical" href={site.profileUrl + "/"} />
     <link rel="icon" href={site.brand.favicon} type="image/svg+xml" />
     <meta name="color-scheme" content="dark light" />
@@ -46,7 +53,7 @@ const home = site.url.replace("https://", "");
       </a>
       <div class="actions">
         {cv.pdf && (
-          <a class="pdf" href={cv.pdf} download>
+          <a class="pdf" href={cv.pdf} download data-magnetic>
             {cv.labels.downloadPdf}
           </a>
         )}
@@ -56,28 +63,74 @@ const home = site.url.replace("https://", "");
 
     <main id="main" tabindex="-1" class="wrap">
       <div class="intro">
-        <p class="label">{cv.labels.kicker}</p>
-        <h1 class="stop" data-split>
-          {cv.name}
-        </h1>
-        <p class="headline">{cv.headline}</p>
-        {cv.location && <p class="faint">{cv.location}</p>}
+        <div class="intro-main">
+          <p class="label" data-reveal>
+            {cv.labels.kicker}
+          </p>
+          <h1 class="stop" data-split>
+            {cv.name}
+          </h1>
+          <p class="headline" data-reveal style="--reveal-delay: 200ms">
+            {headline}
+          </p>
+        </div>
+        <dl class="sheet" data-reveal style="--reveal-delay: 350ms">
+          {cv.location && (
+            <div>
+              <dt>{cv.labels.sheetLocation}</dt>
+              <dd>{cv.location}</dd>
+            </div>
+          )}
+          <div>
+            <dt>{cv.labels.sheetSections}</dt>
+            <dd>{pad(sectionCount)}</dd>
+          </div>
+          <div>
+            <dt>{cv.labels.sheetUpdated}</dt>
+            <dd>{updated}</dd>
+          </div>
+          <div>
+            <dt>{cv.labels.sheetSite}</dt>
+            <dd>
+              <a href={site.url + "/"}>{home}</a>
+            </dd>
+          </div>
+        </dl>
         {portrait && <img class="portrait" src={portrait.src} alt={portrait.alt} width="320" height="400" />}
       </div>
+
+      {cv.pdf && (
+        <section class="pdf-panel" aria-labelledby="pdf-title" data-reveal>
+          <div>
+            <h2 id="pdf-title" class="pdf-title">
+              {cv.labels.pdfTitle}
+            </h2>
+            <p class="muted">{cv.labels.pdfNote}</p>
+          </div>
+          <div class="pdf-actions">
+            <a class="btn" href={cv.pdf} target="_blank" rel="noopener" data-magnetic>
+              {cv.labels.viewPdf} <span aria-hidden="true">↗</span>
+            </a>
+            <a class="btn btn-solid" href={cv.pdf} download data-magnetic>
+              {cv.labels.downloadPdf} <span aria-hidden="true">↓</span>
+            </a>
+          </div>
+        </section>
+      )}
 
       {sections.map((s, i) => (
         <section class="cv-section" aria-labelledby={`s${i}`}>
           <div class="section-title">
             <span class="index">{pad(i + 1)}</span>
-            <h2 id={`s${i}`}>{s.title}</h2>
+            <h2 id={`s${i}`} data-split>
+              {s.title}
+            </h2>
           </div>
           <ol class="items" role="list">
             {s.items.map((item) => (
-              <li class="item">
-                <div class="item-head">
-                  <h3>{item.title}</h3>
-                  <span class="dates">{item.dates}</span>
-                </div>
+              <li class="item" data-reveal>
+                <span class="dates">{item.dates}</span>
+                <h3>{item.title}</h3>
                 {item.subtitle && <p class="muted">{item.subtitle}</p>}
                 {item.points.length > 0 && (
                   <ul>
@@ -95,9 +148,11 @@ const home = site.url.replace("https://", "");
       <section class="cv-section" aria-labelledby="skills">
         <div class="section-title">
           <span class="index">{pad(sections.length + 1)}</span>
-          <h2 id="skills">{cv.labels.skills}</h2>
+          <h2 id="skills" data-split>
+            {cv.labels.skills}
+          </h2>
         </div>
-        <dl class="skills">
+        <dl class="skills" data-reveal>
           {cv.skills.map((g) => (
             <div>
               <dt class="label">{g.group}</dt>
@@ -114,12 +169,16 @@ const home = site.url.replace("https://", "");
       <section class="cv-section contact" aria-labelledby="contact">
         <div class="section-title">
           <span class="index">{pad(sections.length + 2)}</span>
-          <h2 id="contact">{cv.labels.contact}</h2>
+          <h2 id="contact" data-split>
+            {cv.labels.contact}
+          </h2>
         </div>
-        <ul class="contact-list" role="list">
+        <ul class="contact-list" role="list" data-reveal>
           {site.email && (
             <li>
-              <a href={`mailto:${site.email}`}>{site.email}</a>
+              <a class="email" href={`mailto:${site.email}`}>
+                {site.email}
+              </a>
             </li>
           )}
           {site.social.map((s) => (
@@ -134,7 +193,7 @@ const home = site.url.replace("https://", "");
     </main>
 
     <footer class="wrap cta">
-      <a href={site.url + "/"}>
+      <a href={site.url + "/"} data-magnetic>
         <span class="label">{cv.labels.backTo}</span>
         <span class="cta-title">
           {home}
@@ -186,20 +245,123 @@ const home = site.url.replace("https://", "");
     text-decoration: none;
   }
 
+  @media (width < 48rem) {
+    .pdf {
+      display: none;
+    }
+  }
+
   .pdf:hover {
     border-color: var(--text);
   }
 
   .intro {
     display: grid;
-    gap: var(--space-s);
+    gap: var(--space-xl);
     padding-block: var(--space-xl) var(--space-2xl);
   }
 
+  @media (width >= 64rem) {
+    .intro {
+      grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+      align-items: end;
+    }
+  }
+
+  .intro-main {
+    display: grid;
+    gap: var(--space-s);
+  }
+
   h1 {
-    font-size: var(--step-display);
-    line-height: var(--leading-tight);
+    font-size: clamp(4.5rem, 2rem + 11vw, 13rem);
+    line-height: 0.9;
+    letter-spacing: var(--tracking-display);
     margin-inline-start: -0.05em;
+  }
+
+  .sheet {
+    display: grid;
+    border-block-start: var(--rule);
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sheet div {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-s);
+    padding-block: var(--space-2xs);
+    border-block-end: var(--rule);
+  }
+
+  .sheet dt {
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+  }
+
+  .sheet dd {
+    text-align: end;
+  }
+
+  .pdf-panel {
+    display: grid;
+    gap: var(--space-m);
+    margin-block-end: var(--space-xl);
+    padding: var(--space-l);
+    border: var(--rule);
+    background: var(--surface);
+  }
+
+  @media (width >= 48rem) {
+    .pdf-panel {
+      grid-template-columns: 1fr auto;
+      align-items: center;
+    }
+  }
+
+  .pdf-title {
+    font-size: var(--step-3);
+  }
+
+  .pdf-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    min-block-size: var(--target-min);
+    padding-inline: var(--space-m);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-pill);
+    text-decoration: none;
+    transition:
+      background-color var(--dur-base) var(--ease-out),
+      color var(--dur-base) var(--ease-out),
+      border-color var(--dur-base) var(--ease-out);
+  }
+
+  .btn:hover,
+  .btn:focus-visible {
+    border-color: var(--text);
+  }
+
+  .btn-solid {
+    background: var(--text);
+    border-color: var(--text);
+    color: var(--bg);
+  }
+
+  .btn-solid:hover,
+  .btn-solid:focus-visible {
+    background: transparent;
+    color: var(--text);
   }
 
   .headline {
@@ -237,7 +399,15 @@ const home = site.url.replace("https://", "");
   }
 
   .section-title h2 {
+    font-size: var(--step-4);
+  }
+
+  .email {
+    font-family: var(--font-display);
     font-size: var(--step-3);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.15em;
+    overflow-wrap: anywhere;
   }
 
   .items {
@@ -247,15 +417,29 @@ const home = site.url.replace("https://", "");
 
   .item {
     display: grid;
-    gap: var(--space-3xs);
+    gap: var(--space-3xs) var(--space-m);
   }
 
-  .item-head {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: var(--space-3xs) var(--space-s);
-    align-items: baseline;
+  @media (width >= 48rem) {
+    .item {
+      grid-template-columns: 9rem 1fr;
+    }
+
+    .item > :not(.dates) {
+      grid-column: 2;
+    }
+
+    .item .dates {
+      grid-row: 1 / span 3;
+      padding-block-start: 0.35em;
+    }
+  }
+
+  .item h3 {
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    font-weight: 400;
+    line-height: 1.1;
   }
 
   .dates {
@@ -322,12 +506,14 @@ const home = site.url.replace("https://", "");
     }
 
     .actions,
+    .pdf-panel,
     .cta,
     :global(.skip) {
       display: none;
     }
 
     .intro {
+      grid-template-columns: 1fr;
       padding-block: 0 var(--space-m);
     }
 
