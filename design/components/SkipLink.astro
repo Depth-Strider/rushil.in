@@ -1,4 +1,5 @@
 ---
+import copy from "../copy.json";
 interface Props {
   target?: string;
 }
@@ -6,7 +7,7 @@ const { target = "main" } = Astro.props;
 ---
 
 <a class="skip" href={`#${target}`}>
-  Skip to content
+  {copy.skipLink}
 </a>
 
 <style>

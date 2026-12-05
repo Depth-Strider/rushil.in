@@ -3,6 +3,7 @@
   Footer: the menu links again, contact and social links, and the colophon.
   Everything is passed in, so both sites can use it.
 */
+import copy from "../copy.json";
 interface Link {
   label: string;
   href: string;
@@ -25,13 +26,15 @@ const year = new Date().getFullYear();
   <div class="wrap">
     {email && (
       <div class="contact">
-        <p class="label">Write to me</p>
+        <p class="label">{copy.footer.writeToMe}</p>
         <div class="email-row">
           <a class="email" href={`mailto:${email}`}>
             {email}
           </a>
           <button class="copy" type="button" data-copy={email}>
-            <span data-copy-label>Copy</span>
+            <span data-copy-label data-copy={copy.footer.copy} data-copied={copy.footer.copied}>
+              {copy.footer.copy}
+            </span>
           </button>
           <span class="visually-hidden" aria-live="polite" data-copy-status />
         </div>
@@ -39,8 +42,8 @@ const year = new Date().getFullYear();
     )}
 
     <div class="columns">
-      <nav aria-label="Footer">
-        <p class="label">Index</p>
+      <nav aria-label={copy.footer.navLabel}>
+        <p class="label">{copy.footer.index}</p>
         <ol role="list">
           {links.map((l, i) => (
             <li>
@@ -54,7 +57,7 @@ const year = new Date().getFullYear();
 
       {social.length > 0 && (
         <div>
-          <p class="label">Elsewhere</p>
+          <p class="label">{copy.footer.elsewhere}</p>
           <ul role="list">
             {social.map((s) => (
               <li>
@@ -68,7 +71,7 @@ const year = new Date().getFullYear();
       )}
 
       <div>
-        <p class="label">Site</p>
+        <p class="label">{copy.footer.site}</p>
         <ul role="list">
           {extras.map((l) => (
             <li>
@@ -90,11 +93,18 @@ const year = new Date().getFullYear();
         </span>
       </p>
       <p class="faint">{note}</p>
-      <button class="top-link" type="button" data-motion-toggle aria-pressed="false">
-        Pause motion
+      <button
+        class="top-link"
+        type="button"
+        data-motion-toggle
+        data-pause={copy.footer.pauseMotion}
+        data-resume={copy.footer.resumeMotion}
+        aria-pressed="false"
+      >
+        {copy.footer.pauseMotion}
       </button>
       <a class="top-link" href="#top" data-magnetic>
-        Back to the top <span aria-hidden="true">↑</span>
+        {copy.footer.backToTop} <span aria-hidden="true">↑</span>
       </a>
     </div>
   </div>
@@ -227,7 +237,7 @@ const year = new Date().getFullYear();
     const sync = () => {
       const off = root.classList.contains("motion-off");
       b.setAttribute("aria-pressed", String(off));
-      b.textContent = off ? "Resume motion" : "Pause motion";
+      b.textContent = (off ? b.dataset.resume : b.dataset.pause) ?? "";
     };
     sync();
     b.addEventListener("click", () => {
@@ -248,12 +258,12 @@ const year = new Date().getFullYear();
     button.addEventListener("click", async () => {
       try {
         await navigator.clipboard.writeText(button.dataset.copy ?? "");
-        label.textContent = "Copied";
+        label.textContent = label.dataset.copied ?? "";
         if (status) status.textContent = "Email address copied";
       } catch {
         label.textContent = "Press Ctrl+C";
       }
-      window.setTimeout(() => (label.textContent = "Copy"), 2000);
+      window.setTimeout(() => (label.textContent = label.dataset.copy ?? ""), 2000);
     });
   });
 </script>

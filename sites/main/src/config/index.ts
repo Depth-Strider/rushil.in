@@ -10,6 +10,7 @@ import siteJson from "./site.json";
 import navigationJson from "./navigation.json";
 import homeJson from "./home.json";
 import disciplinesJson from "./disciplines.json";
+import copyJson from "./copy.json";
 
 const url = z.string().url();
 const path = z.string().startsWith("/");
@@ -114,6 +115,19 @@ for (const d of disciplines) {
     throw new Error(`Config error in src/config/disciplines.json: id "${d.id}" is used twice`);
   ids.add(d.id);
 }
+
+/** All interface wording (copy.json). Templates read text from here, never inline. */
+export const copy = copyJson;
+
+/** Fill {placeholders} in a copy string: fill("Placing {moons} moons", { moons: "07" }). */
+export const fill = (text: string, vars: Record<string, string | number>) =>
+  text.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m));
+
+/** The subject names as an English list, in lower case: "linguistics, physics and misc". */
+export const disciplineNames = (names = disciplines.map((d) => d.name)) => {
+  const n = names.map((x) => x.toLowerCase());
+  return n.length < 2 ? n.join("") : `${n.slice(0, -1).join(", ")} and ${n.at(-1)}`;
+};
 
 /** Two-digit index for any ordered list: 1 -> "01". */
 export const pad = (n: number) => String(n).padStart(2, "0");

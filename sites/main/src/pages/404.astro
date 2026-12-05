@@ -1,25 +1,24 @@
 ---
 import PageLayout from "../layouts/PageLayout.astro";
 import { getVisibleDisciplines } from "../lib/entries";
+import { copy } from "../config";
+
+const t = copy.pages.notFound;
 
 const hubs = await getVisibleDisciplines();
 ---
 
-<PageLayout
-  title="Off the chart"
-  kicker="404"
-  lead="There's nothing at this address. It may have moved, or the link may have a typo."
->
-  <nav aria-label="Where to go instead">
+<PageLayout title={t.title} kicker={t.kicker} lead={t.lead}>
+  <nav aria-label={t.navLabel}>
     <ul class="links" role="list">
       <li>
-        <a href="/">Home</a>
+        <a href="/">{t.home}</a>
       </li>
       <li>
-        <a href="/work/">Work</a>
+        <a href="/work/">{t.work}</a>
       </li>
       <li>
-        <a href="/notes/">Notes</a>
+        <a href="/notes/">{t.notes}</a>
       </li>
       {hubs.map((d) => (
         <li>

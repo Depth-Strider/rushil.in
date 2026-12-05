@@ -1,12 +1,14 @@
 ---
+import { copy } from "../config";
+
 interface Props {
   trail: { label: string; href?: string }[];
 }
 const { trail } = Astro.props;
-const crumbs = [{ label: "Home", href: "/" }, ...trail];
+const crumbs = [{ label: copy.breadcrumbHome, href: "/" }, ...trail];
 ---
 
-<nav class="crumbs" aria-label="Breadcrumb">
+<nav class="crumbs" aria-label={copy.breadcrumb}>
   <ol role="list">
     {crumbs.map((c, i) => (
       <li>

@@ -8,7 +8,7 @@
 import Cover from "./Cover.astro";
 import DisciplineMarker from "../DisciplineMarker.astro";
 import { entryUrl, formatDate, disciplineById, type Entry } from "../../lib/entries";
-import { pad } from "../../config";
+import { pad, copy } from "../../config";
 
 interface Props {
   number: string;
@@ -24,12 +24,14 @@ const { number, title, entries, more } = Astro.props;
     <div class="reel-track" data-reel-track>
       <header class="reel-head">
         <p class="label">
-          <span class="n">{number}</span> Index of work
+          <span class="n">{number}</span> {copy.home.work.kicker}
         </p>
         <h2 id="reel-title" class="reel-title" data-split>
           {title}
         </h2>
-        <p class="reel-meta mono">{pad(entries.length)} selected</p>
+        <p class="reel-meta mono">
+          {pad(entries.length)} {copy.home.work.selected}
+        </p>
       </header>
 
       <ol class="reel-list" role="list">
@@ -37,7 +39,7 @@ const { number, title, entries, more } = Astro.props;
           const d = disciplineById(e.data.disciplines[0]);
           return (
             <li class="card">
-              <a class="card-link" href={entryUrl(e)} data-cursor="View →">
+              <a class="card-link" href={entryUrl(e)} data-cursor={copy.home.work.cursor}>
                 <div class="card-cover">
                   <Cover seed={e.id} colour={d?.colour ?? "var(--text)"} number={pad(i + 1)} />
                 </div>
@@ -60,7 +62,7 @@ const { number, title, entries, more } = Astro.props;
         })}
       </ol>
 
-      <a class="reel-end" href={more.href} data-cursor="Open →" data-magnetic>
+      <a class="reel-end" href={more.href} data-cursor={copy.home.work.endCursor} data-magnetic>
         <span class="reel-end-label">{more.label}</span>
         <span class="reel-end-arrow" aria-hidden="true">
           →

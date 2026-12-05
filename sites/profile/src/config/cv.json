@@ -33,5 +33,13 @@
       "name": "English",
       "level": "Fluent"
     }
-  ]
+  ],
+  "labels": {
+    "downloadPdf": "Download PDF",
+    "kicker": "Curriculum vitae",
+    "skills": "Skills and languages",
+    "languages": "Languages",
+    "contact": "Contact",
+    "backTo": "Back to"
+  }
 }

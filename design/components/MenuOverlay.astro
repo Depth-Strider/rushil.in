@@ -3,6 +3,7 @@
   Full-screen numbered menu. A native modal <dialog>: it traps focus and closes on Esc.
   Focus returns to the Menu button on close. Numbers are generated from order.
 */
+import copy from "../copy.json";
 export interface MenuItem {
   label: string;
   href?: string;
@@ -17,19 +18,19 @@ interface Props {
   aside?: { label: string; href: string }[];
   asideTitle?: string;
 }
-const { id, items, aside = [], asideTitle = "Elsewhere" } = Astro.props;
+const { id, items, aside = [], asideTitle = copy.menu.elsewhere } = Astro.props;
 const pad = (n: number) => String(n).padStart(2, "0");
 ---
 
-<dialog class="menu" id={id} aria-label="Site menu" data-menu>
+<dialog class="menu" id={id} aria-label={copy.menu.dialogLabel} data-menu>
   <div class="menu-bar wrap">
     <slot name="bar" />
     <button class="menu-close" type="button" data-menu-close>
-      <span class="stop">Close</span>
+      <span class="stop">{copy.menu.close}</span>
     </button>
   </div>
 
-  <nav class="menu-body wrap" aria-label="Main">
+  <nav class="menu-body wrap" aria-label={copy.menu.navLabel}>
     <ol class="menu-list" role="list">
       {items.map((item, i) => (
         <li class="menu-item" style={`--i:${i}`}>
@@ -79,7 +80,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
                 </span>
               </span>
               {item.external && (
-                <span class="menu-ext" aria-label="(opens the CV site)">
+                <span class="menu-ext" aria-label={copy.menu.externalCv}>
                   ↗
                 </span>
               )}

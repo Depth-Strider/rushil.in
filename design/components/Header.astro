@@ -3,6 +3,7 @@
   Global header: wordmark (links home), theme toggle and the Menu button.
   The menu items are passed in by the site, so this component holds no content.
 */
+import copy from "../copy.json";
 import Wordmark from "./Wordmark.astro";
 import ThemeToggle from "./ThemeToggle.astro";
 import MenuOverlay, { type MenuItem } from "./MenuOverlay.astro";
@@ -28,7 +29,7 @@ const isHome = Astro.url.pathname === "/";
         label={`${siteName}, home`}
       />
     </a>
-    <nav class="quick" aria-label="Quick links">
+    <nav class="quick" aria-label={copy.header.quickLinks}>
       <ol role="list">
         {items.map((item, i) =>
           item.href ? (
@@ -53,7 +54,7 @@ const isHome = Astro.url.pathname === "/";
         aria-expanded="false"
         aria-controls={menuId}
       >
-        <span>Menu</span>
+        <span>{copy.header.menu}</span>
         <span class="lines" aria-hidden="true"></span>
       </button>
     </div>

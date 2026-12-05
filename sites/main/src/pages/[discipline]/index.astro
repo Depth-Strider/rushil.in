@@ -7,6 +7,7 @@ import PageLayout from "../../layouts/PageLayout.astro";
 import EntryList from "../../components/EntryList.astro";
 import SystemPlate from "../../components/SystemPlate.astro";
 import { getAllEntries, getVisibleDisciplines, entryUrl } from "../../lib/entries";
+import { copy, fill } from "../../config";
 
 export async function getStaticPaths() {
   const hubs = await getVisibleDisciplines();
@@ -18,19 +19,20 @@ const entries = (await getAllEntries()).filter((e) => e.data.disciplines.include
 const moons = entries.map((e) => ({ title: e.data.title, href: entryUrl(e) }));
 ---
 
-<PageLayout title={d.name} kicker={`${d.number} Discipline`} lead={d.intro} trail={[{ label: d.name }]}>
+<PageLayout
+  title={d.name}
+  kicker={`${d.number} ${copy.pages.discipline.kicker}`}
+  lead={d.intro}
+  trail={[{ label: d.name }]}
+>
   <SystemPlate slot="aside" colour={d.colour} number={d.number} name={d.name} moons={moons} />
 
   <div class="hub" style={`--marker:${d.colour}`} data-reveal>
-    <EntryList
-      entries={entries}
-      showFormat
-      empty={`${d.name} is in progress. The first entries are being written.`}
-    />
+    <EntryList entries={entries} showFormat empty={fill(copy.pages.discipline.empty, { name: d.name })} />
   </div>
 
-  <nav class="systems" aria-label="Other disciplines">
-    <p class="label">Other systems</p>
+  <nav class="systems" aria-label={copy.pages.discipline.othersLabel}>
+    <p class="label">{copy.pages.discipline.others}</p>
     <ul role="list">
       {hubs
         .filter((h) => h.id !== d.id)
