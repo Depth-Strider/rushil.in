@@ -45,6 +45,8 @@ body always goes first. On subject pages moons show only their number until lit
 | `sites/main/src/scripts/orrery.ts`                                  | The renderer: camera, projection, drawing, pointer, standing still |
 | `sites/main/src/scripts/orbital.ts`                                 | Home page wiring: list rows, readout, leader line, fly-in          |
 | `sites/main/src/scripts/system.ts`                                  | Hub wiring: entry links and moons                                  |
+| `sites/main/src/scripts/transition.ts`                              | The flight from home into a subject page                           |
+| `design/orbit-transition.css`                                       | The colour disc used by the transition                             |
 | `sites/main/src/components/OrbitalIndex.astro`, `SystemPlate.astro` | Markup, lettering and layout                                       |
 | `design/orbit-tokens.css`                                           | Sizes used only by the orbital system                              |
 | `tests/e2e/orbital.spec.ts`                                         | Tests O1 to O11                                                    |
