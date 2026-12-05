@@ -1,14 +1,27 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import Intro from "../components/Intro.astro";
 import OrbitalIndex from "../components/OrbitalIndex.astro";
-import SectionHead from "../components/SectionHead.astro";
-import EntryList from "../components/EntryList.astro";
+import Marquee from "../components/Marquee.astro";
+import Stats from "../components/Stats.astro";
+import Manifesto from "../components/home/Manifesto.astro";
+import WorkReel from "../components/home/WorkReel.astro";
+import NotesIndex from "../components/home/NotesIndex.astro";
+import ScrollHud from "../components/home/ScrollHud.astro";
 import { home, pad } from "../config";
-import { getEntries, getVisibleDisciplines } from "../lib/entries";
+import about from "../config/about.json";
+import { getAllEntries, getEntries, getVisibleDisciplines, entryUrl } from "../lib/entries";
 
-const hubs = await getVisibleDisciplines();
+const all = await getAllEntries();
+const hubs = (await getVisibleDisciplines()).map((d) => ({
+  ...d,
+  entries: all
+    .filter((e) => e.data.disciplines.includes(d.id))
+    .map((e) => ({ title: e.data.title, href: entryUrl(e) })),
+}));
 const work = await getEntries("work");
 const notes = await getEntries("notes");
+const moons = hubs.reduce((n, h) => n + h.entries.length, 0);
 
 // Sections come from home.json, in its order; empty ones are left out.
 const sections = home.sections
@@ -24,21 +37,42 @@ const sections = home.sections
     return { ...s, entries: notes.slice(0, s.limit), more: { label: "All notes", href: "/notes/" } };
   })
   .filter((s) => s.entries.length > 0);
+
+const firstYear = all.length
+  ? Math.min(...all.map((e) => e.data.date.getFullYear()))
+  : new Date().getFullYear();
+const stats = [
+  { value: hubs.length, label: "Disciplines" },
+  { value: work.length, label: "Projects" },
+  { value: notes.length, label: "Notes" },
+  { value: firstYear, label: "Since", pad: 4 },
+];
 ---
 
 <BaseLayout isHome>
-  <OrbitalIndex disciplines={hubs} />
+  <Intro slot="intro" systems={hubs.length} moons={moons} />
 
-  {sections.map((s, i) => (
-    <section class="wrap home-section" aria-labelledby={`section-${i}`}>
-      <SectionHead number={pad(i + 1)} title={s.title} id={`section-${i}`} more={s.more} />
-      <EntryList entries={s.entries} showFormat={false} />
-    </section>
-  ))}
+  <div data-hud="Index">
+    <OrbitalIndex disciplines={hubs} />
+  </div>
+
+  <div data-hud="Interests">
+    <Marquee items={about.interests} label="Interests" />
+  </div>
+
+  <Manifesto number="00" label="Statement" text={about.lead} more={{ label: "About me", href: "/about/" }} />
+
+  <section class="wrap" aria-label="In numbers" data-hud="In numbers">
+    <Stats stats={stats} />
+  </section>
+
+  {sections.map((s, i) =>
+    s.type === "featured-work" ? (
+      <WorkReel number={pad(i + 1)} title={s.title} entries={s.entries} more={s.more} />
+    ) : (
+      <NotesIndex number={pad(i + 1)} title={s.title} entries={s.entries} more={s.more} />
+    ),
+  )}
+
+  <ScrollHud />
 </BaseLayout>
-
-<style>
-  .home-section {
-    margin-block-start: var(--space-2xl);
-  }
-</style>

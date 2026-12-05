@@ -1,0 +1,62 @@
+---
+/* Fixed corner readout on wide screens: current section and scroll progress. */
+---
+
+<div class="hud" aria-hidden="true" data-scroll-hud>
+  <span class="bar">
+    <span class="fill"></span>
+  </span>
+  <span class="pct" data-hud-pct>
+    000
+  </span>
+  <span class="name" data-hud-name></span>
+</div>
+
+<style>
+  .hud {
+    display: none;
+  }
+
+  @media (width >= 64rem) {
+    .hud {
+      position: fixed;
+      inset: auto var(--page-margin) var(--space-m) auto;
+      padding: var(--space-3xs) var(--space-xs);
+      border: var(--rule);
+      border-radius: var(--radius-pill);
+      background: var(--bg);
+      z-index: var(--z-grain);
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-mono);
+      font-size: var(--step--2);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      pointer-events: none;
+      transition: opacity var(--dur-base) var(--ease-out);
+    }
+  }
+
+  .hud.is-off {
+    opacity: 0;
+  }
+
+  .bar {
+    position: relative;
+    inline-size: 4rem;
+    block-size: 1px;
+    background: var(--border-strong);
+    overflow: hidden;
+  }
+
+  .fill {
+    position: absolute;
+    inset: 0;
+    background: var(--text);
+    transform-origin: left;
+    scale: var(--p, 0) 1;
+  }
+</style>

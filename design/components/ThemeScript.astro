@@ -8,9 +8,13 @@
 <script is:inline>
   (function () {
     var root = document.documentElement;
+    root.classList.add("js");
     var saved = null;
     try {
       saved = localStorage.getItem("theme");
+    } catch (e) {}
+    try {
+      if (localStorage.getItem("motion") === "off") root.classList.add("motion-off");
     } catch (e) {}
     root.dataset.theme = saved === "light" || saved === "dark" ? saved : root.dataset.defaultTheme || "dark";
   })();

@@ -1,0 +1,191 @@
+---
+/*
+  A discipline's own system, shown at the top of its hub: the planet turning at the
+  centre with one numbered, labelled moon per entry. Same renderer as the home orrery
+  (src/scripts/orrery.ts), so it can be turned by dragging and a moon opens its entry.
+  Pointing at an entry in the list below lights its moon, and the other way round.
+
+  Arriving from the home page's fly-in, the view starts close to the planet and pulls back.
+  Decorative for screen readers: the list carries the same links.
+  Without JavaScript a flat drawing of the same system is shown.
+*/
+import "@design/orbit-tokens.css";
+import { disciplines } from "../config";
+import { hubScene, orbital } from "../lib/orbit";
+
+interface Props {
+  colour: string;
+  number: string;
+  name: string;
+  moons: { title: string; href: string }[];
+}
+const { colour, number, name, moons } = Astro.props;
+const index = Math.max(
+  0,
+  disciplines.findIndex((d) => d.number === number),
+);
+const scene = hubScene(disciplines[index], index, moons);
+const sceneJson = JSON.stringify(scene).replace(/</g, "\\u003c");
+const shown = scene.bodies.length;
+const pad = (n: number) => String(n).padStart(2, "0");
+
+// Flat fallback.
+const S = 400;
+const C = S / 2;
+const k = (C * 0.82) / (scene.extent * 1.2);
+---
+
+<div
+  class="system-plate"
+  aria-hidden="true"
+  style={`--marker:${colour}`}
+  data-system
+  data-id={disciplines[index].id}
+>
+  <div class="frame">
+    <canvas data-orrery></canvas>
+    <script type="application/json" data-scene set:html={sceneJson} />
+    <svg class="fallback" viewBox={`0 0 ${S} ${S}`} focusable="false">
+      {scene.bodies.map((b) => (
+        <circle class="orbit" cx={C} cy={C} r={b.r * k} vector-effect="non-scaling-stroke" />
+      ))}
+      {shown === 0 && (
+        <circle class="orbit dashed" cx={C} cy={C} r={C * 0.5} vector-effect="non-scaling-stroke" />
+      )}
+      <circle class="planet" cx={C} cy={C} r={scene.centre.size * k} />
+      {scene.bodies.map((b) => (
+        <circle
+          class="moon"
+          cx={C + b.r * k * Math.cos(b.phase)}
+          cy={C - b.r * k * Math.sin(b.phase)}
+          r="3.5"
+        />
+      ))}
+    </svg>
+    <span class="hud hud-view">
+      Inc <b data-view-pitch>{orbital.hub.pitchDegrees}</b>° · Az <b data-view-yaw>000</b>°
+    </span>
+  </div>
+  <p class="plate-caption">
+    <span>{number}</span>
+    <span>{name}</span>
+    <span>{shown > 0 ? `${pad(shown)} ${shown === 1 ? "moon" : "moons"}` : "No moons yet"}</span>
+  </p>
+  <p class="hud hud-hint">
+    <span class="hint-fine">Drag to turn{shown > 0 && " · Select a moon to open"}</span>
+    <span class="hint-touch">Swipe to turn{shown > 0 && " · Tap a moon to open"}</span>
+  </p>
+</div>
+
+<style>
+  .system-plate {
+    display: grid;
+    gap: var(--space-2xs);
+    inline-size: min(100%, var(--orbit-system-max));
+  }
+
+  .frame {
+    position: relative;
+    aspect-ratio: 1;
+  }
+
+  canvas {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    touch-action: pan-y;
+    cursor: grab;
+  }
+
+  canvas[data-dragging] {
+    cursor: grabbing;
+  }
+
+  :global(.has-cursor) canvas {
+    cursor: none;
+  }
+
+  :global(html:not(.js)) canvas,
+  :global(html:not(.js)) .hud,
+  :global(html.js) .fallback {
+    display: none;
+  }
+
+  .fallback {
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  .orbit {
+    fill: none;
+    stroke: var(--border-strong);
+    stroke-width: 1;
+  }
+
+  .orbit.dashed {
+    stroke-dasharray: 3 5;
+  }
+
+  .planet {
+    fill: var(--marker);
+  }
+
+  .moon {
+    fill: var(--text);
+  }
+
+  .hud {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: var(--orbit-hud-size);
+    line-height: var(--orbit-hud-leading);
+    letter-spacing: var(--orbit-hud-tracking);
+    text-transform: uppercase;
+    color: var(--text-faint);
+    pointer-events: none;
+  }
+
+  .hud b {
+    font-weight: 400;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hud-view {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+  }
+
+  .hint-fine {
+    display: none;
+  }
+
+  @media (pointer: fine) {
+    .hint-fine {
+      display: inline;
+    }
+
+    .hint-touch {
+      display: none;
+    }
+  }
+
+  .plate-caption {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-faint);
+    border-block-start: var(--rule);
+    padding-block-start: var(--space-2xs);
+  }
+</style>
+
+<script>
+  import { initSystem } from "../scripts/system";
+  document.querySelectorAll<HTMLElement>("[data-system]").forEach(initSystem);
+</script>

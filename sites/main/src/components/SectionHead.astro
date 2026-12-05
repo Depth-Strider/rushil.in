@@ -11,7 +11,9 @@ const { number, title, id, more } = Astro.props;
 
 <div class="section-head">
   <span class="index">{number}</span>
-  <h2 id={id}>{title}</h2>
+  <h2 id={id} data-split>
+    {title}
+  </h2>
   {more && (
     <a class="more" href={more.href}>
       {more.label} <span aria-hidden="true">→</span>

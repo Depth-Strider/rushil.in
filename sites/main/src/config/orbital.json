@@ -1,0 +1,36 @@
+{
+  "view": {
+    "pitchDegrees": 56,
+    "yawDegrees": -20,
+    "pointerParallaxDegrees": 2.5,
+    "focusZoom": 1.1,
+    "dragToRotate": true
+  },
+  "stars": 900,
+  "trailDegrees": 70,
+  "home": {
+    "maxMoons": 6,
+    "moonInnerRadius": 19,
+    "moonGap": 5.5,
+    "moonPeriodSeconds": 12,
+    "planetSize": 9,
+    "beltParticles": 320,
+    "labels": true
+  },
+  "hub": {
+    "maxMoons": 9,
+    "pitchDegrees": 62,
+    "yawDegrees": 24,
+    "planetSize": 30,
+    "moonInnerRadius": 74,
+    "moonGap": 24,
+    "moonPeriodSeconds": 70,
+    "moonSize": 4
+  },
+  "bodies": {
+    "linguistics": { "size": 1, "ring": false },
+    "mathematics": { "size": 1.25, "ring": true },
+    "computing": { "size": 0.9, "ring": false },
+    "music": { "size": 1.1, "ring": false }
+  }
+}

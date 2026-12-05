@@ -1,0 +1,568 @@
+---
+/*
+  Loading intro, home page only, first visit of a session. A short launch
+  sequence in three acts:
+
+  1. Boot: hairlines draw across the screen, the counter runs to 100, the
+     orbits are plotted one by one and a status log reports real numbers
+     from the site (systems, moons).
+  2. Ignition: the orbits collapse into the brand dot and the name rises.
+  3. Hand-off: the screen splits open like shutters while the name flies
+     to the hero heading (#hero-name), so the intro becomes the page.
+
+  Skippable (button or Esc), never shown under reduced motion or without
+  JavaScript, and it never traps anyone: a failsafe ends it after 8 s.
+  Contract with the rest of the page: html[data-intro] is "playing", then
+  "leaving", then "done"; the window event "intro:done" fires as it leaves.
+*/
+import { home, pad } from "../config";
+
+interface Props {
+  systems: number;
+  moons: number;
+}
+const { systems, moons } = Astro.props;
+const { hero } = home;
+const rings = Array.from({ length: Math.max(1, systems) }, (_, i) => i);
+const log = [
+  "Loading ephemeris",
+  `Resolving ${pad(systems)} systems`,
+  `Placing ${pad(moons)} moons`,
+  "Aligning orbits",
+  "Ready",
+];
+---
+
+<script is:inline>
+  // Decide before paint, so the page never flashes before the intro covers it.
+  (function () {
+    var root = document.documentElement;
+    try {
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      if (sessionStorage.getItem("intro-seen")) return;
+      sessionStorage.setItem("intro-seen", "1");
+      root.dataset.intro = "playing";
+    } catch (e) {}
+  })();
+</script>
+
+<div class="intro" data-intro-screen>
+  <div class="shutter shutter-top" aria-hidden="true"></div>
+  <div class="shutter shutter-bottom" aria-hidden="true"></div>
+
+  <div class="hud" aria-hidden="true">
+    <span class="hair hair-x"></span>
+    <span class="hair hair-y"></span>
+    <span class="corner tl"></span>
+    <span class="corner tr"></span>
+    <span class="corner bl"></span>
+    <span class="corner br"></span>
+
+    <div class="hud-top">
+      <span class="label">{hero.kicker}</span>
+      <span class="label mono" data-intro-clock>
+        T−00:03.00
+      </span>
+    </div>
+
+    <ol class="log mono" role="list">
+      {log.map((line, i) => (
+        <li data-log={i}>
+          <span class="log-n">{pad(i + 1)}</span> {line}
+        </li>
+      ))}
+    </ol>
+
+    <div class="stage">
+      <svg class="rings" viewBox="-100 -100 200 200" focusable="false">
+        {rings.map((i) => {
+          const r = 34 + (i * 62) / Math.max(1, rings.length - 1 || 1);
+          return (
+            <g class="ring-g" style={`--i:${i}`}>
+              <circle class="ring" r={r} pathLength="100" vector-effect="non-scaling-stroke" />
+              <g
+                class="ring-body"
+                style={`--spin:${(i * 137.5) % 360}deg; --dur:${(4 + i * 1.6).toFixed(1)}s`}
+              >
+                <circle class="ring-planet" cx={r} cy="0" r="1.8" />
+              </g>
+            </g>
+          );
+        })}
+        <circle class="core" r="1.6"></circle>
+      </svg>
+    </div>
+
+    <div class="hud-bottom">
+      <span class="count mono" data-intro-count>
+        000
+      </span>
+    </div>
+  </div>
+
+  <p class="intro-name stop" aria-hidden="true" data-intro-name>
+    <span class="intro-name-inner" data-intro-name-inner>
+      {hero.name.split("").map((ch, i) => (
+        <span class="ch" style={`--c:${i}`}>
+          <span class="chi">{ch}</span>
+        </span>
+      ))}
+    </span>
+  </p>
+
+  <button class="intro-skip" type="button" data-intro-skip>
+    Skip intro <span aria-hidden="true">→</span>
+  </button>
+</div>
+
+<style>
+  .intro {
+    display: none;
+  }
+
+  :global(html[data-intro="playing"]),
+  :global(html[data-intro="leaving"]) {
+    overflow: hidden;
+  }
+
+  :global(html[data-intro="playing"]) .intro,
+  :global(html[data-intro="leaving"]) .intro {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-intro);
+    display: block;
+    color: var(--text);
+    pointer-events: auto;
+  }
+
+  :global(html[data-intro="leaving"]) .intro {
+    pointer-events: none;
+  }
+
+  /* ---- Shutters: the background, in two halves that part on exit ---------- */
+  .shutter {
+    position: absolute;
+    inset-inline: 0;
+    block-size: 50.5%;
+    background: var(--bg);
+    transition: translate 1150ms var(--ease-in-out);
+  }
+
+  .shutter-top {
+    inset-block-start: 0;
+  }
+
+  .shutter-bottom {
+    inset-block-end: 0;
+  }
+
+  :global(html[data-intro="leaving"]) .shutter-top {
+    translate: 0 -101%;
+  }
+
+  :global(html[data-intro="leaving"]) .shutter-bottom {
+    translate: 0 101%;
+  }
+
+  /* ---- HUD ------------------------------------------------------------------ */
+  .hud {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    padding: var(--space-m) var(--page-margin);
+    transition:
+      opacity 500ms var(--ease-out),
+      filter 500ms var(--ease-out);
+  }
+
+  :global(html[data-intro="leaving"]) .hud,
+  .intro.is-ignited .hud .stage,
+  .intro.is-ignited .log {
+    opacity: 0;
+  }
+
+  .mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hud-top,
+  .hud-bottom {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    gap: var(--space-s);
+  }
+
+  .hud-top .mono {
+    font-size: var(--step--1);
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+  }
+
+  .hair {
+    position: absolute;
+    background: var(--border);
+  }
+
+  .hair-x {
+    inset-inline: 0;
+    inset-block-start: 50%;
+    block-size: 1px;
+    scale: 0 1;
+    animation: draw-x 1200ms var(--ease-in-out) 100ms forwards;
+  }
+
+  .hair-y {
+    inset-block: 0;
+    inset-inline-start: 50%;
+    inline-size: 1px;
+    scale: 1 0;
+    animation: draw-y 1200ms var(--ease-in-out) 250ms forwards;
+  }
+
+  @keyframes draw-x {
+    to {
+      scale: 1 1;
+    }
+  }
+
+  @keyframes draw-y {
+    to {
+      scale: 1 1;
+    }
+  }
+
+  .corner {
+    position: absolute;
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    border: 0 solid var(--text-muted);
+    opacity: 0;
+    animation: fade 600ms var(--ease-out) 500ms forwards;
+  }
+
+  .tl {
+    inset: calc(var(--space-m) + 2.25rem) auto auto var(--page-margin);
+    border-block-start-width: 1px;
+    border-inline-start-width: 1px;
+  }
+
+  .tr {
+    inset: calc(var(--space-m) + 2.25rem) var(--page-margin) auto auto;
+    border-block-start-width: 1px;
+    border-inline-end-width: 1px;
+  }
+
+  .bl {
+    inset: auto auto calc(var(--space-m) + clamp(3.5rem, 11vw, 10rem) + var(--space-s)) var(--page-margin);
+    border-block-end-width: 1px;
+    border-inline-start-width: 1px;
+  }
+
+  .br {
+    inset: auto var(--page-margin) calc(var(--space-m) + clamp(3.5rem, 11vw, 10rem) + var(--space-s)) auto;
+    border-block-end-width: 1px;
+    border-inline-end-width: 1px;
+  }
+
+  @keyframes fade {
+    to {
+      opacity: 1;
+    }
+  }
+
+  /* ---- Status log ------------------------------------------------------------ */
+  .log {
+    position: absolute;
+    inset-inline-start: var(--page-margin);
+    inset-block-start: calc(var(--space-m) + 4rem);
+    display: grid;
+    gap: 0.35em;
+    font-size: var(--step--2);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    transition: opacity 400ms var(--ease-out);
+  }
+
+  .log li {
+    opacity: 0;
+    translate: 0 0.4em;
+    transition:
+      opacity 300ms var(--ease-out),
+      translate 300ms var(--ease-out),
+      color 300ms var(--ease-out);
+  }
+
+  .log li.is-on {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  .log li.is-on:last-child {
+    color: var(--brand-dot);
+  }
+
+  .log-n {
+    color: var(--text-faint, var(--text-muted));
+    opacity: 0.6;
+  }
+
+  /* ---- Orbits ------------------------------------------------------------------- */
+  .stage {
+    position: relative;
+    display: grid;
+    place-items: center;
+    transition:
+      opacity 600ms var(--ease-out),
+      scale 700ms var(--ease-in-out);
+  }
+
+  .intro.is-ignited .stage {
+    scale: 0.02;
+  }
+
+  .rings {
+    inline-size: min(70vmin, 40rem);
+    block-size: min(70vmin, 40rem);
+    overflow: visible;
+  }
+
+  .ring {
+    fill: none;
+    stroke: var(--border-strong);
+    stroke-width: 1;
+    stroke-dasharray: 0 100;
+    rotate: -90deg;
+    animation: plot 1100ms var(--ease-in-out) forwards;
+    animation-delay: calc(450ms + var(--i) * 260ms);
+  }
+
+  @keyframes plot {
+    to {
+      stroke-dasharray: 100 0;
+    }
+  }
+
+  .ring-body {
+    rotate: var(--spin);
+    opacity: 0;
+    animation:
+      fade 300ms var(--ease-out) forwards,
+      orbit var(--dur) linear infinite;
+    animation-delay: calc(1100ms + var(--i) * 260ms), 0s;
+  }
+
+  @keyframes orbit {
+    from {
+      rotate: var(--spin);
+    }
+
+    to {
+      rotate: calc(var(--spin) + 360deg);
+    }
+  }
+
+  .ring-planet {
+    fill: var(--text);
+  }
+
+  .ring-g:first-child .ring-planet {
+    fill: var(--brand-dot);
+  }
+
+  .core {
+    fill: var(--text-muted);
+  }
+
+  /* ---- Counter -------------------------------------------------------------------- */
+  .count {
+    font-size: clamp(3.5rem, 11vw, 10rem);
+    line-height: 0.8;
+    letter-spacing: -0.04em;
+  }
+
+  /* ---- Name ------------------------------------------------------------------------ */
+  .intro-name {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    margin: 0;
+    pointer-events: none;
+    font-family: var(--font-display);
+    font-size: clamp(5rem, 21vw, 22rem);
+    line-height: 0.9;
+    letter-spacing: var(--tracking-display);
+  }
+
+  .intro-name-inner {
+    display: inline-block;
+    visibility: hidden;
+    transform-origin: 0 0;
+    will-change: transform;
+  }
+
+  /* The full stop comes from .stop::after on the paragraph; keep it with the letters. */
+  .intro-name::after {
+    display: none;
+  }
+
+  .intro-name-inner::after {
+    content: ".";
+    color: var(--brand-dot);
+    display: inline-block;
+    scale: 0;
+    transition: scale 500ms cubic-bezier(0.34, 1.56, 0.64, 1) 450ms;
+  }
+
+  .ch {
+    display: inline-block;
+    overflow: clip;
+    overflow-clip-margin: 0.12em;
+    padding-block-end: 0.08em;
+    margin-block-end: -0.08em;
+    vertical-align: top;
+  }
+
+  .chi {
+    display: inline-block;
+    translate: 0 112%;
+    transition: translate 900ms var(--ease-out);
+    transition-delay: calc(var(--c) * 55ms);
+  }
+
+  .intro.is-ignited .intro-name-inner {
+    visibility: visible;
+  }
+
+  .intro.is-ignited .chi {
+    translate: 0 0;
+  }
+
+  .intro.is-ignited .intro-name-inner::after {
+    scale: 1;
+  }
+
+  .intro-name.is-flying .intro-name-inner {
+    transition: transform 1150ms var(--ease-in-out);
+  }
+
+  /* ---- Skip --------------------------------------------------------------------- */
+  .intro-skip {
+    position: absolute;
+    inset: auto var(--page-margin) var(--space-m) auto;
+    min-block-size: var(--target-min);
+    padding-inline: var(--space-s);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-pill);
+    background: var(--bg);
+    font-size: var(--step--1);
+    color: var(--text-muted);
+    transition:
+      color var(--dur-fast) var(--ease-out),
+      border-color var(--dur-fast) var(--ease-out),
+      opacity 300ms var(--ease-out);
+  }
+
+  .intro-skip:hover {
+    color: var(--text);
+    border-color: var(--text);
+  }
+
+  :global(html[data-intro="leaving"]) .intro-skip {
+    opacity: 0;
+  }
+
+  @media (width < 40rem) {
+    .log {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const root = document.documentElement;
+  const screen = document.querySelector<HTMLElement>("[data-intro-screen]");
+
+  if (screen && root.dataset.intro === "playing") {
+    const count = screen.querySelector<HTMLElement>("[data-intro-count]")!;
+    const clock = screen.querySelector<HTMLElement>("[data-intro-clock]")!;
+    const logs = [...screen.querySelectorAll<HTMLElement>("[data-log]")];
+    const name = screen.querySelector<HTMLElement>("[data-intro-name]")!;
+    const inner = screen.querySelector<HTMLElement>("[data-intro-name-inner]")!;
+    const skip = screen.querySelector<HTMLButtonElement>("[data-intro-skip]")!;
+
+    const BOOT = 2600; // ms for the counter to reach 100
+    const HOLD = 1250; // ms to admire the name before the hand-off
+    const begin = performance.now();
+    let fontsReady = false;
+    let stage: "boot" | "ignited" | "leaving" = "boot";
+    document.fonts?.ready.then(() => (fontsReady = true));
+
+    const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+    function ignite() {
+      if (stage !== "boot") return;
+      stage = "ignited";
+      count.textContent = "100";
+      logs.forEach((l) => l.classList.add("is-on"));
+      clock.textContent = "T−00:00.00";
+      screen!.classList.add("is-ignited");
+      window.setTimeout(leave, HOLD);
+    }
+
+    function leave() {
+      if (stage === "leaving") return;
+      if (stage === "boot") {
+        // Skipped during boot: show the name at once, then hand off.
+        screen!.classList.add("is-ignited");
+      }
+      stage = "leaving";
+
+      // Fly the name onto the hero heading, if the page has one in view.
+      const target = document.getElementById("hero-name");
+      const from = inner.getBoundingClientRect();
+      const to = target?.getBoundingClientRect();
+      if (to && to.width > 0 && to.bottom > 0) {
+        const s = to.height / from.height;
+        name.classList.add("is-flying");
+        inner.style.transform = `translate(${to.left - from.left}px, ${to.top - from.top}px) scale(${s})`;
+      } else {
+        inner.style.transition = "opacity 500ms";
+        inner.style.opacity = "0";
+      }
+
+      root.dataset.intro = "leaving";
+      window.dispatchEvent(new Event("intro:done"));
+      window.setTimeout(() => {
+        root.dataset.intro = "done";
+        screen!.remove();
+      }, 1200);
+    }
+
+    function frame(now: number) {
+      if (stage !== "boot") return;
+      // Progress follows time, but waits at 92% until the fonts have arrived.
+      let t = Math.min(1, (now - begin) / BOOT);
+      if (!fontsReady) t = Math.min(t, 0.92);
+      const p = ease(t);
+      count.textContent = String(Math.round(p * 100)).padStart(3, "0");
+      const left = Math.max(0, 3 * (1 - t));
+      clock.textContent = `T−00:0${Math.floor(left)}.${String(Math.floor((left % 1) * 100)).padStart(2, "0")}`;
+      const shown = Math.min(logs.length - 1, Math.floor(t * (logs.length - 1) + 0.15));
+      logs.forEach((l, i) => l.classList.toggle("is-on", i <= shown));
+      if (t >= 1) ignite();
+      else requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+
+    skip.addEventListener("click", leave);
+    window.addEventListener("keydown", (e) => e.key === "Escape" && leave());
+    // Never trap anyone behind the intro.
+    window.setTimeout(leave, 8000);
+  }
+</script>

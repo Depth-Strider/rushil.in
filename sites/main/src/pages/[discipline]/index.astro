@@ -5,23 +5,81 @@
 */
 import PageLayout from "../../layouts/PageLayout.astro";
 import EntryList from "../../components/EntryList.astro";
-import { getAllEntries, getVisibleDisciplines } from "../../lib/entries";
+import SystemPlate from "../../components/SystemPlate.astro";
+import { getAllEntries, getVisibleDisciplines, entryUrl } from "../../lib/entries";
 
 export async function getStaticPaths() {
   const hubs = await getVisibleDisciplines();
-  return hubs.map((d) => ({ params: { discipline: d.id }, props: { d } }));
+  return hubs.map((d) => ({ params: { discipline: d.id }, props: { d, hubs } }));
 }
 
-const { d } = Astro.props;
+const { d, hubs } = Astro.props;
 const entries = (await getAllEntries()).filter((e) => e.data.disciplines.includes(d.id));
+const moons = entries.map((e) => ({ title: e.data.title, href: entryUrl(e) }));
 ---
 
 <PageLayout title={d.name} kicker={`${d.number} Discipline`} lead={d.intro} trail={[{ label: d.name }]}>
-  <div class="hub" style={`--marker:${d.colour}`}>
+  <SystemPlate slot="aside" colour={d.colour} number={d.number} name={d.name} moons={moons} />
+
+  <div class="hub" style={`--marker:${d.colour}`} data-reveal>
     <EntryList
       entries={entries}
       showFormat
       empty={`${d.name} is in progress. The first entries are being written.`}
     />
   </div>
+
+  <nav class="systems" aria-label="Other disciplines">
+    <p class="label">Other systems</p>
+    <ul role="list">
+      {hubs
+        .filter((h) => h.id !== d.id)
+        .map((h) => (
+          <li style={`--marker:${h.colour}`}>
+            <a href={h.href} data-magnetic>
+              <span class="index">{h.number}</span>
+              <span class="sys-dot" aria-hidden="true" />
+              {h.name}
+            </a>
+          </li>
+        ))}
+    </ul>
+  </nav>
 </PageLayout>
+
+<style>
+  .systems {
+    display: grid;
+    gap: var(--space-s);
+    margin-block-start: var(--space-2xl);
+  }
+
+  .systems ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+  }
+
+  .systems a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    min-block-size: var(--target-min);
+    padding-inline: var(--space-s);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-pill);
+    text-decoration: none;
+    transition: border-color var(--dur-fast) var(--ease-out);
+  }
+
+  .systems a:hover {
+    border-color: var(--marker);
+  }
+
+  .sys-dot {
+    inline-size: 0.45rem;
+    block-size: 0.45rem;
+    border-radius: 50%;
+    background: var(--marker);
+  }
+</style>

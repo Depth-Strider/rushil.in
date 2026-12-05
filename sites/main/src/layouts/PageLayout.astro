@@ -20,14 +20,20 @@ const { title, description, kicker, lead, trail } = Astro.props;
     {trail && <Breadcrumbs trail={trail} />}
     <div class="titles">
       {kicker && <p class="label kicker">{kicker}</p>}
-      <h1>
-        <slot name="title">{title}</slot>
-        <span class="dot" aria-hidden="true">
-          .
-        </span>
+      <h1 class="stop" data-split>
+        {title}
       </h1>
-      {lead && <p class="lead">{lead}</p>}
+      {lead && (
+        <p class="lead" data-reveal style="--reveal-delay: 300ms">
+          {lead}
+        </p>
+      )}
     </div>
+    {Astro.slots.has("aside") && (
+      <div class="aside" data-reveal style="--reveal-delay: 200ms">
+        <slot name="aside" />
+      </div>
+    )}
   </div>
   <div class="wrap page-body">
     <slot />
@@ -39,6 +45,34 @@ const { title, description, kicker, lead, trail } = Astro.props;
     padding-block: var(--space-xl) var(--space-2xl);
     display: grid;
     gap: var(--space-xl);
+  }
+
+  @media (width >= 64rem) {
+    .page-head:has(.aside) {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      align-items: end;
+    }
+
+    .page-head:has(.aside) > :global(nav) {
+      grid-column: 1 / -1;
+    }
+
+    .page-head:has(.aside) .titles {
+      grid-column: 1;
+      grid-row: 2;
+    }
+
+    .page-head:has(.aside) .aside {
+      grid-column: 2;
+      grid-row: 2;
+    }
+  }
+
+  .aside {
+    justify-self: end;
+    inline-size: 100%;
+    display: grid;
+    justify-items: end;
   }
 
   .titles {

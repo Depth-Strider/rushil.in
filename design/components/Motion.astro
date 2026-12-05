@@ -1,0 +1,16 @@
+---
+/*
+  Site-wide motion layer: the cursor element, the grain, and the motion script
+  (smooth scroll, reveals, magnetic controls). See design/scripts/motion.ts.
+*/
+---
+
+<div class="cursor" data-cursor-dot aria-hidden="true">
+  <span class="cursor-dot"></span>
+  <span class="cursor-label" data-cursor-label></span>
+</div>
+<div class="grain" aria-hidden="true"></div>
+
+<script>
+  import "../scripts/motion.ts";
+</script>

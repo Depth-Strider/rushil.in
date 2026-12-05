@@ -2,7 +2,7 @@
   "name": "Rushil",
   "url": "https://rushil.in",
   "profileUrl": "https://profile.rushil.in",
-  "description": "Rushil's notebook and portfolio: linguistics, mathematics, computing and music.",
+  "description": "Rushil's notebook and portfolio: linguistics, mathematics, physics, computing, music and more.",
   "locale": "en-GB",
   "email": "hello@rushil.in",
   "social": [{ "label": "GitHub", "url": "https://github.com/Depth-Strider" }],
@@ -14,5 +14,5 @@
     "socialImage": "/brand/monogram-dark.svg"
   },
   "defaultTheme": "dark",
-  "footerNote": "Written by hand in HTML, CSS and JavaScript. No trackers."
+  "footerNote": "Built with Astro. No trackers."
 }

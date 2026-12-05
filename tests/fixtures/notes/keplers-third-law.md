@@ -1,5 +1,5 @@
 ---
-title: Kepler's third law, by hand
+title: Kepler's third law, step by step
 summary: Deriving why the square of an orbital period is proportional to the cube of its radius, starting from Newton's law of gravitation.
 disciplines: [mathematics]
 date: 2026-11-02

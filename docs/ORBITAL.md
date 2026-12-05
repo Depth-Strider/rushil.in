@@ -1,0 +1,62 @@
+# The orbital system
+
+The home page hero and the picture at the top of each discipline page are the same thing:
+a small three-dimensional orrery drawn on a `<canvas>`. No library, no WebGL, no images.
+
+| On the home page | Means        | Selecting it                      |
+| ---------------- | ------------ | --------------------------------- |
+| The sun          | You          | Opens About                       |
+| A planet         | A discipline | Flies into it, then opens its hub |
+| A moon           | An entry     | Opens the entry                   |
+
+On a hub the discipline's planet sits at the centre and each entry is a numbered, labelled moon.
+
+The numbered list beside the orrery is the real menu. The canvas is `aria-hidden`; every link it
+offers is also an ordinary link on the page, so keyboard and screen-reader users lose nothing.
+
+## Files
+
+| File                                                                | What it owns                                                       |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `sites/main/src/config/orbital.json`                                | Every setting: view angles, star count, moon limits, planet looks  |
+| `sites/main/src/config/home.json`                                   | `orbit`: inner and outer radius, period of the outer planet        |
+| `sites/main/src/lib/orbit.ts`                                       | Build time: turns config and entries into a JSON "scene"           |
+| `sites/main/src/scripts/orrery.ts`                                  | The renderer: camera, projection, drawing, pointer, standing still |
+| `sites/main/src/scripts/orbital.ts`                                 | Home page wiring: list rows, readout, leader line, fly-in          |
+| `sites/main/src/scripts/system.ts`                                  | Hub wiring: entry links and moons                                  |
+| `sites/main/src/components/OrbitalIndex.astro`, `SystemPlate.astro` | Markup, lettering and layout                                       |
+| `design/orbit-tokens.css`                                           | Sizes used only by the orbital system                              |
+| `tests/e2e/orbital.spec.ts`                                         | Tests O1 to O8                                                     |
+
+## Recipes
+
+**Add a planet.** Add a discipline to `disciplines.json`. It gets an orbit, a colour and a varied
+default look. Nothing else to do.
+
+**Change how a planet looks.** In `orbital.json` under `bodies`, add or edit an entry keyed by the
+discipline id: `"size"` (0.5 to 2) and `"ring"` (true or false).
+
+**Change the resting view.** `orbital.json` > `view`: `pitchDegrees` (90 is straight down, lower
+is more edge-on) and `yawDegrees`. Hubs have their own pair under `hub`.
+
+**Change speed.** `home.json` > `orbit.outerPeriodSeconds` (the outer planet's year; inner ones
+follow Kepler's third law). Moons: `moonPeriodSeconds` in `orbital.json`.
+
+**Fewer or more stars, dust, trail.** `orbital.json`: `stars`, `home.beltParticles`,
+`trailDegrees`. Set any of them to 0 to remove it.
+
+**Hide the lettering on the home planets.** `orbital.json` > `home.labels: false`. The list and
+the readout still name them.
+
+**Turn dragging off.** `orbital.json` > `view.dragToRotate: false`.
+
+## Behaviour to keep
+
+- Colours are never written in the scripts: the renderer reads the design tokens from the page and
+  re-reads them when the theme changes.
+- Under `prefers-reduced-motion`, or after the footer's "Pause motion" button, nothing moves on its
+  own. The picture is drawn once at today's positions; highlighting, dragging and links still work,
+  and selecting a planet opens its hub at once with no fly-in.
+- The loop stops when the canvas is off screen or the tab is hidden.
+- Without JavaScript a flat SVG of the same system is shown instead.
+- The home entrance waits for the loading intro: it starts on the window event `intro:done`.
