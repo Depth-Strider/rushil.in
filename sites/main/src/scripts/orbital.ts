@@ -200,9 +200,21 @@ export function initOrbital(root: HTMLElement) {
   // ---- Entrance: after the loading intro (if one is playing) has lifted -------------
   const name = root.querySelector<HTMLElement>("[data-split-manual]");
   initReveals(root);
+  // The list reveals as one group, as soon as any of it is on screen, so rows below the
+  // fold arrive with the rest instead of waiting for a scroll.
+  const rows = [...root.querySelectorAll<HTMLElement>(".index-list [data-reveal]")];
+  const list = root.querySelector<HTMLElement>(".index-list ol");
+  const revealList = () => rows.forEach((r) => r.classList.add("is-in"));
   const arrive = () => {
     orrery.begin();
     requestAnimationFrame(() => name?.classList.add("is-in"));
+    if (!list) return;
+    const seen = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      revealList();
+      seen.disconnect();
+    });
+    seen.observe(list);
   };
   if (document.documentElement.dataset.intro === "playing") {
     window.addEventListener("intro:done", arrive, { once: true });

@@ -207,3 +207,13 @@ for (const size of [
     }
   });
 }
+
+test("O12: every row of the list arrives together, even below the fold", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 760 });
+  await page.goto("/");
+  await page.waitForTimeout(2500);
+  const rows = page.locator(".index-list li");
+  const count = await rows.count();
+  for (let i = 0; i < count; i++) await expect(rows.nth(i)).toHaveClass(/is-in/);
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+});
