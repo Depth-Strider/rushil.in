@@ -12,6 +12,7 @@ import "@design/base.css";
 import "@design/motion.css";
 
 import ThemeScript from "@design/components/ThemeScript.astro";
+import OrbitArrival from "../components/OrbitArrival.astro";
 import SkipLink from "@design/components/SkipLink.astro";
 import Header from "@design/components/Header.astro";
 import Footer from "@design/components/Footer.astro";
@@ -52,6 +53,7 @@ const menu = await getMenu(Astro.url.pathname);
     <meta property="og:image" content={new URL(site.brand.socialImage, site.url).href} />
     <meta property="og:locale" content={site.locale.replace("-", "_")} />
     <ThemeScript />
+    <OrbitArrival />
     <slot name="head" />
   </head>
   <body>

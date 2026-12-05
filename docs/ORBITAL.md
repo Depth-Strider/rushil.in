@@ -20,9 +20,18 @@ Selecting a planet and selecting its row in the list run the same transition
 (`sites/main/src/scripts/transition.ts`):
 
 1. The camera centres on the planet and closes in on it.
-2. A disc of the planet's colour grows out of the planet until it fills the screen.
-3. The subject page opens already covered in that colour (a style set before the first paint),
-   and the disc shrinks back into the same planet as the page's own system pulls back from it.
+2. A disc of the planet's colour grows out of the planet until it fills the screen, and the
+   subject's name settles onto the colour. (If the planet is out of sight, as on a phone where the
+   list sits below the system, the disc grows out of the row instead.)
+3. The subject page opens already covered in that colour with the same name on it. This cover is
+   set by `src/components/OrbitArrival.astro` in `<head>`, before the first paint, so it holds on
+   any connection speed. Keep it there: set later, a page that arrives in pieces paints once
+   uncovered and the transition looks like it stops.
+4. The name lifts away, the disc shrinks back into the same planet as the page's own system pulls
+   back from it, and the page's heading rises in as the colour clears.
+
+Timing uses quartic in-out easing (GSAP's `power4.inOut`). Lengths are `FLIGHT_MS` in
+`scripts/orbital.ts` and `ARRIVAL_MS` in `scripts/system.ts`.
 
 The site's usual cross-fade is skipped for this one navigation. Ctrl or Cmd click still opens a
 new tab, and under reduced motion or "Pause motion" the link simply opens.
@@ -49,7 +58,7 @@ body always goes first. On subject pages moons show only their number until lit
 | `design/orbit-transition.css`                                       | The colour disc used by the transition                             |
 | `sites/main/src/components/OrbitalIndex.astro`, `SystemPlate.astro` | Markup, lettering and layout                                       |
 | `design/orbit-tokens.css`                                           | Sizes used only by the orbital system                              |
-| `tests/e2e/orbital.spec.ts`                                         | Tests O1 to O11                                                    |
+| `tests/e2e/orbital.spec.ts`                                         | Tests O1 to O13                                                    |
 
 ## Recipes
 

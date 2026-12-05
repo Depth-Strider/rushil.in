@@ -38,24 +38,6 @@ const C = S / 2;
 const k = (C * 0.82) / (scene.extent * 1.2);
 ---
 
-<script is:inline define:vars={{ id: disciplines[index].id }}>
-  // Arriving from the home page's fly-in: open covered in the planet's colour before the
-  // first paint, and skip the usual cross-fade. src/scripts/system.ts takes it from here.
-  (function () {
-    try {
-      var h = JSON.parse(sessionStorage.getItem("orbit-transition") || "null");
-      if (!h || h.id !== id || Date.now() - h.at > 15000) return;
-      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      var root = document.documentElement;
-      root.style.setProperty("--orbit-iris", h.colour);
-      root.dataset.orbitArrive = id;
-      window.addEventListener("pagereveal", function (e) {
-        if (e.viewTransition) e.viewTransition.skipTransition();
-      });
-    } catch (e) {}
-  })();
-</script>
-
 <div
   class="system-plate"
   aria-hidden="true"

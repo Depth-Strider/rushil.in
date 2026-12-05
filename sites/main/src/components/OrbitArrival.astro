@@ -1,0 +1,34 @@
+---
+/*
+  Part of the planet transition (src/scripts/transition.ts). It sits in <head> so it
+  runs before the first paint, whatever the speed of the connection:
+
+  If the visitor has just flown into a planet on the home page and this is that
+  planet's page, the page opens covered in the planet's colour with its name on it,
+  and the site's usual cross-fade is skipped. src/scripts/system.ts then shrinks the
+  colour back into the planet.
+
+  Before this lived in <head>, a page that arrived in pieces could paint once
+  uncovered, which made the transition stop abruptly on some subjects.
+*/
+import "@design/orbit-tokens.css";
+import "@design/orbit-transition.css";
+---
+
+<script is:inline>
+  (function () {
+    try {
+      var h = JSON.parse(sessionStorage.getItem("orbit-transition") || "null");
+      if (!h || h.href !== location.pathname || Date.now() - h.at > 15000) return;
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      var root = document.documentElement;
+      root.style.setProperty("--orbit-iris", h.colour);
+      root.dataset.orbitLabel = h.label || "";
+      root.dataset.orbitArrive = h.id;
+      root.dataset.orbitEntering = "";
+      window.addEventListener("pagereveal", function (e) {
+        if (e.viewTransition) e.viewTransition.skipTransition();
+      });
+    } catch (e) {}
+  })();
+</script>
