@@ -1,0 +1,8 @@
+# cPanel "Git Version Control" deploy file for rushil.in (branch site-main).
+# "Deploy HEAD Commit" copies the built site into public_html/.
+# Files on the server that are not in the build are left alone (your existing files are not deleted).
+---
+deployment:
+  tasks:
+    - export DEPLOYPATH=$HOME/public_html/
+    - /usr/bin/rsync -a --exclude=.git --exclude=.cpanel.yml ./ $DEPLOYPATH

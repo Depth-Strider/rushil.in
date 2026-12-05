@@ -1,0 +1,55 @@
+# Builds both sites whenever main changes and saves the finished files
+# (index.html and everything else the browser needs) to two branches:
+#
+#   site-main     -> what goes in public_html/ for rushil.in
+#   site-profile  -> what goes in the profile.rushil.in/ folder
+#
+# Those branches are generated: never edit them by hand. Edit main instead.
+# Nothing here uploads to the web server; see docs/DEPLOY.md for that step.
+name: Publish built site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Production build (both sites)
+        run: npm run build
+      - name: Add cPanel deploy instructions
+        run: |
+          cp deploy/cpanel-main.yml sites/main/dist/.cpanel.yml
+          cp deploy/cpanel-profile.yml sites/profile/dist/.cpanel.yml
+      - name: Push built files to the site branches
+        env:
+          SHA: ${{ github.sha }}
+        run: |
+          publish() {
+            dir="$1"; branch="$2"
+            cd "$GITHUB_WORKSPACE/$dir"
+            git init -q -b "$branch"
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            git commit -q -m "Built from main at ${SHA::7}"
+            git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" "$branch"
+          }
+          publish sites/main/dist site-main
+          publish sites/profile/dist site-profile
