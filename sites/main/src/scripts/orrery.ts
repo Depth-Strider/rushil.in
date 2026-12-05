@@ -57,6 +57,8 @@ export interface SceneSpec {
   trail: number;
   /** Dust particles in a belt just outside the outermost orbit (0 for none). */
   belt: number;
+  /** Letter each body with its number and name. */
+  labels: boolean;
   centre: {
     kind: "sun" | "planet";
     size: number;
@@ -810,7 +812,7 @@ export function createOrrery(canvas: HTMLCanvasElement, scene: SceneSpec, opts: 
       clamp((Math.sin(cam.pitch) - 0.2) / 0.25, 0, 1) * (fly ? clamp(1.6 - cam.zoom / fly.zoom, 0, 1) : 1);
     scene.bodies.forEach((b, i) => {
       const at = screen.get(b.id);
-      if (!at || pops[i] < 0.6) return;
+      if (!scene.labels || !at || pops[i] < 0.6) return;
       const isActive = i === activeIndex || hovered?.id === b.id;
       const alpha = upright * Math.min(pops[i], 1) * (isActive ? 1 : anyActive ? 0.3 : 0.8);
       if (alpha <= 0.01) return;

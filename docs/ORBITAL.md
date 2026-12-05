@@ -45,6 +45,9 @@ follow Kepler's third law). Moons: `moonPeriodSeconds` in `orbital.json`.
 **Fewer or more stars, dust, trail.** `orbital.json`: `stars`, `home.beltParticles`,
 `trailDegrees`. Set any of them to 0 to remove it.
 
+**Hide the lettering on the home planets.** `orbital.json` > `home.labels: false`. The list and
+the readout still name them.
+
 **Turn dragging off.** `orbital.json` > `view.dragToRotate: false`.
 
 ## Behaviour to keep

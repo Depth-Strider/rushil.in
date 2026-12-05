@@ -14,7 +14,8 @@
     "moonGap": 5.5,
     "moonPeriodSeconds": 12,
     "planetSize": 9,
-    "beltParticles": 320
+    "beltParticles": 320,
+    "labels": true
   },
   "hub": {
     "maxMoons": 9,

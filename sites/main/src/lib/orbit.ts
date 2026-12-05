@@ -33,6 +33,7 @@ const orbitalSchema = z.object({
     moonPeriodSeconds: z.number().positive(),
     planetSize: z.number().positive(),
     beltParticles: z.number().int().min(0).max(2000),
+    labels: z.boolean(),
   }),
   hub: z.object({
     maxMoons: z.number().int().min(0).max(16),
@@ -141,6 +142,7 @@ export function homeScene(disciplines: HomeDiscipline[]): SceneSpec {
     ...view,
     mode: "home",
     belt: orbital.home.beltParticles,
+    labels: orbital.home.labels,
     extent: outer,
     pitch: rad(orbital.view.pitchDegrees),
     yaw: rad(orbital.view.yawDegrees),
@@ -185,6 +187,7 @@ export function hubScene(d: Discipline, index: number, entries: Entry[]): SceneS
     ...view,
     mode: "hub",
     belt: 0,
+    labels: true,
     extent,
     pitch: rad(h.pitchDegrees),
     yaw: rad(h.yawDegrees),
