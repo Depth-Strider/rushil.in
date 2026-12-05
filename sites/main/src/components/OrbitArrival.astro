@@ -26,6 +26,11 @@ import "@design/orbit-transition.css";
       root.dataset.orbitLabel = h.label || "";
       root.dataset.orbitArrive = h.id;
       root.dataset.orbitEntering = "";
+      // Failsafe: never leave the colour cover up if the page script does not run.
+      setTimeout(function () {
+        delete root.dataset.orbitArrive;
+        delete root.dataset.orbitEntering;
+      }, 4000);
       window.addEventListener("pagereveal", function (e) {
         if (e.viewTransition) e.viewTransition.skipTransition();
       });

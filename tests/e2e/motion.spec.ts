@@ -27,3 +27,14 @@ test("Pause motion button persists", async ({ page }) => {
   await page.reload();
   await expect(page.locator("html")).toHaveClass(/motion-off/);
 });
+
+test("M4: the intro never traps the page, even if scripts fail", async ({ page }) => {
+  // Block every script file and stop the intro's own inline module from finishing.
+  await page.route("**/_astro/*.js", (r) => r.abort());
+  await page.addInitScript(() => {
+    window.addEventListener("DOMContentLoaded", () => document.querySelector("[data-intro-skip]")?.remove());
+  });
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("data-intro", "done", { timeout: 12_000 });
+  await expect(page.locator("[data-intro-screen]")).toBeHidden();
+});
