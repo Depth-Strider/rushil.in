@@ -17,7 +17,9 @@
   Drawing lives in src/scripts/orrery.ts, behaviour in src/scripts/orbital.ts.
 */
 import "@design/orbit-tokens.css";
-import { home } from "../config";
+import { home, copy, fill } from "../config";
+
+const o = copy.orbit;
 import { PLATE as S, CENTRE as C, angleAt, polar, homeScene, orbital } from "../lib/orbit";
 import type { HomeDiscipline } from "../lib/orbit";
 
@@ -75,31 +77,29 @@ const pad = (k: number) => String(k).padStart(2, "0");
       </svg>
 
       <div class="hud hud-system">
-        <span>System · {hero.name}</span>
-        <span>
-          Planets {pad(n)} · Moons {pad(totalMoons)}
-        </span>
-        <span>Epoch {epoch}</span>
+        <span>{fill(o.system, { name: hero.name })}</span>
+        <span>{fill(o.counts, { planets: pad(n), moons: pad(totalMoons) })}</span>
+        <span>{fill(o.epoch, { date: epoch })}</span>
       </div>
 
       <div class="hud hud-view">
         <span>
-          Inc <b data-view-pitch>{orbital.view.pitchDegrees}</b>°
+          {o.inclination} <b data-view-pitch>{orbital.view.pitchDegrees}</b>°
         </span>
         <span>
-          Az <b data-view-yaw>000</b>°
+          {o.azimuth} <b data-view-yaw>000</b>°
         </span>
       </div>
 
       <p class="hud hud-hint">
-        <span class="hint-fine">Drag to turn · Select a body to enter</span>
-        <span class="hint-touch">Swipe to turn · Tap a body to enter</span>
+        <span class="hint-fine">{o.hintPointer}</span>
+        <span class="hint-touch">{o.hintTouch}</span>
       </p>
 
       <div class="hud readout">
         <div class="readout-rest">
-          <span>Kepler III · T² ∝ r³</span>
-          <span>Outer period {orbit.outerPeriodSeconds} s</span>
+          <span>{o.law}</span>
+          <span>{fill(o.outerPeriod, { seconds: orbit.outerPeriodSeconds })}</span>
         </div>
         {bodies.map((b) => (
           <div class="readout-body" data-readout-for={b.id} style={`--marker:${b.colour}`}>
@@ -107,20 +107,18 @@ const pad = (k: number) => String(k).padStart(2, "0");
               <i />
               {b.number} · {b.name}
             </span>
-            <span>
-              Period {b.period.toFixed(1)} s · r {(b.r / C).toFixed(2)}
-            </span>
+            <span>{fill(o.bodyPeriod, { seconds: b.period.toFixed(1), radius: (b.r / C).toFixed(2) })}</span>
             <span>
               {b.moons.length > 0
-                ? `Moons ${pad(b.moons.length)} · latest: ${b.moons[0].title}`
-                : "No moons yet · in progress"}
+                ? fill(o.bodyMoons, { count: pad(b.moons.length), latest: b.moons[0].title })
+                : o.bodyNoMoons}
             </span>
           </div>
         ))}
       </div>
     </div>
 
-    <nav class="index-list" aria-label="Disciplines" id="disciplines">
+    <nav class="index-list" aria-label={o.listLabel} id="disciplines">
       <p class="label list-label" data-reveal style="--reveal-delay: 500ms">
         {hero.listLabel}
       </p>
@@ -134,7 +132,9 @@ const pad = (k: number) => String(k).padStart(2, "0");
                 {b.name}
               </span>
               <span class="row-meta faint">
-                {b.count > 0 ? `${b.count} ${b.count === 1 ? "entry" : "entries"}` : "In progress"}
+                {b.count > 0
+                  ? fill(b.count === 1 ? o.entryOne : o.entryMany, { count: b.count })
+                  : o.inProgress}
               </span>
               <span class="row-arrow" aria-hidden="true">
                 →

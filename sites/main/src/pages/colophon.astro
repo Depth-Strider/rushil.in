@@ -1,32 +1,17 @@
 ---
 import PageLayout from "../layouts/PageLayout.astro";
+import { copy } from "../config";
+
+const t = copy.pages.colophon;
 ---
 
-<PageLayout
-  title="Colophon"
-  kicker="How this site is made"
-  lead="HTML, CSS and JavaScript, built into static files by Astro and served from ordinary shared hosting."
-  trail={[{ label: "Colophon" }]}
->
+<PageLayout title={t.title} kicker={t.kicker} lead={t.lead} trail={[{ label: t.title }]}>
   <div class="prose">
-    <h2>Stack</h2>
-    <p>
-      Pages are Astro components and Markdown files. Styles are plain CSS with custom properties, cascade
-      layers and container queries; there is no CSS framework. The only JavaScript sent to the browser powers
-      the menu, the theme switch and the orbit diagram on the home page.
-    </p>
-    <h2>Type</h2>
-    <p>
-      Display type is Instrument Serif, text is Inter, and code and numbers are JetBrains Mono. All three are
-      open-source (SIL Open Font License) and served from this site, so no font requests go to anyone else.
-    </p>
-    <h2>The orbit diagram</h2>
-    <p>
-      Each discipline is a body on its own orbit. The outer orbit takes two minutes per revolution and the
-      inner ones are faster in the ratio Kepler found for the planets: a period proportional to the radius to
-      the power of three halves. When your pointer enters the diagram, time slows to a stop.
-    </p>
-    <h2>Privacy</h2>
-    <p>No cookies, no analytics, no third-party scripts.</p>
+    {t.sections.map((s) => (
+      <>
+        <h2>{s.heading}</h2>
+        <p>{s.body}</p>
+      </>
+    ))}
   </div>
 </PageLayout>

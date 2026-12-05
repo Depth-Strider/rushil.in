@@ -5,7 +5,7 @@
 */
 import Cover from "./Cover.astro";
 import { entryUrl, formatDate, disciplineById, type Entry } from "../../lib/entries";
-import { pad } from "../../config";
+import { pad, copy } from "../../config";
 
 interface Props {
   number: string;
@@ -19,7 +19,7 @@ const { number, title, entries, more } = Astro.props;
 <section class="notes wrap" aria-labelledby="notes-title" data-hud={title} data-notes>
   <header class="notes-head">
     <p class="label">
-      <span class="n">{number}</span> From the notebook
+      <span class="n">{number}</span> {copy.home.notes.kicker}
     </p>
     <h2 id="notes-title" class="notes-title" data-split>
       {title}
@@ -34,7 +34,7 @@ const { number, title, entries, more } = Astro.props;
       const d = disciplineById(e.data.disciplines[0]);
       return (
         <li class="row" data-reveal style={`--reveal-delay:${i * 80}ms; --c:${d?.colour ?? "var(--text)"}`}>
-          <a class="row-link" href={entryUrl(e)} data-preview={i} data-cursor="Read →">
+          <a class="row-link" href={entryUrl(e)} data-preview={i} data-cursor={copy.home.notes.cursor}>
             <span class="row-n mono">{pad(i + 1)}</span>
             <span class="row-title">{e.data.title}</span>
             <span class="row-d">{d?.name}</span>

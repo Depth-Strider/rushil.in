@@ -10,7 +10,9 @@
   Without JavaScript a flat drawing of the same system is shown.
 */
 import "@design/orbit-tokens.css";
-import { disciplines } from "../config";
+import { disciplines, copy, fill } from "../config";
+
+const h = copy.orbit.hub;
 import { hubScene, orbital } from "../lib/orbit";
 
 interface Props {
@@ -63,17 +65,24 @@ const k = (C * 0.82) / (scene.extent * 1.2);
       ))}
     </svg>
     <span class="hud hud-view">
-      Inc <b data-view-pitch>{orbital.hub.pitchDegrees}</b>° · Az <b data-view-yaw>000</b>°
+      {copy.orbit.inclination} <b data-view-pitch>{orbital.hub.pitchDegrees}</b>° · {copy.orbit.azimuth}{" "}
+      <b data-view-yaw>000</b>°
     </span>
   </div>
   <p class="plate-caption">
     <span>{number}</span>
     <span>{name}</span>
-    <span>{shown > 0 ? `${pad(shown)} ${shown === 1 ? "moon" : "moons"}` : "No moons yet"}</span>
+    <span>{shown > 0 ? fill(shown === 1 ? h.moonOne : h.moonMany, { count: pad(shown) }) : h.noMoons}</span>
   </p>
   <p class="hud hud-hint">
-    <span class="hint-fine">Drag to turn{shown > 0 && " · Select a moon to open"}</span>
-    <span class="hint-touch">Swipe to turn{shown > 0 && " · Tap a moon to open"}</span>
+    <span class="hint-fine">
+      {h.hintPointer}
+      {shown > 0 && h.selectMoon}
+    </span>
+    <span class="hint-touch">
+      {h.hintTouch}
+      {shown > 0 && h.tapMoon}
+    </span>
   </p>
 </div>
 

@@ -3,9 +3,17 @@
   Dark/light switch. The icon is a planet in phase: the lit half turns as the theme changes.
   Saves the choice in localStorage; ThemeScript applies it before paint on the next page.
 */
+import copy from "../copy.json";
 ---
 
-<button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to light theme">
+<button
+  class="theme-toggle"
+  type="button"
+  data-theme-toggle
+  data-to-light={copy.theme.toLight}
+  data-to-dark={copy.theme.toDark}
+  aria-label={copy.theme.toLight}
+>
   <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">
     <circle class="rim" cx="12" cy="12" r="8.5"></circle>
     <path class="lit" d="M12 3.5a8.5 8.5 0 0 1 0 17z"></path>
@@ -64,7 +72,7 @@
   function label() {
     const next = root.dataset.theme === "light" ? "dark" : "light";
     document.querySelectorAll<HTMLButtonElement>("[data-theme-toggle]").forEach((b) => {
-      b.setAttribute("aria-label", `Switch to ${next} theme`);
+      b.setAttribute("aria-label", (next === "light" ? b.dataset.toLight : b.dataset.toDark) ?? "");
     });
   }
 

@@ -8,6 +8,9 @@ import BaseLayout from "./BaseLayout.astro";
 import Breadcrumbs from "../components/Breadcrumbs.astro";
 import DisciplineMarker from "../components/DisciplineMarker.astro";
 import { entryUrl, formatDate, type Entry } from "../lib/entries";
+import { copy } from "../config";
+
+const t = copy.entry;
 
 interface Props {
   entry: Entry;
@@ -27,7 +30,7 @@ const { title, summary, disciplines, date, updated, tags } = entry.data;
       <p class="summary">{summary}</p>
       <dl class="facts">
         <div>
-          <dt class="label">Filed under</dt>
+          <dt class="label">{t.filedUnder}</dt>
           <dd class="markers">
             {disciplines.map((d) => (
               <DisciplineMarker id={d} link />
@@ -35,14 +38,14 @@ const { title, summary, disciplines, date, updated, tags } = entry.data;
           </dd>
         </div>
         <div>
-          <dt class="label">Published</dt>
+          <dt class="label">{t.published}</dt>
           <dd>
             <time datetime={date.toISOString()}>{formatDate(date)}</time>
           </dd>
         </div>
         {updated && (
           <div>
-            <dt class="label">Updated</dt>
+            <dt class="label">{t.updated}</dt>
             <dd>
               <time datetime={updated.toISOString()}>{formatDate(updated)}</time>
             </dd>
@@ -57,7 +60,7 @@ const { title, summary, disciplines, date, updated, tags } = entry.data;
     </div>
 
     {tags.length > 0 && (
-      <ul class="tags" role="list" aria-label="Tags">
+      <ul class="tags" role="list" aria-label={t.tags}>
         {tags.map((t) => (
           <li>{t}</li>
         ))}
@@ -65,10 +68,10 @@ const { title, summary, disciplines, date, updated, tags } = entry.data;
     )}
 
     {(prev || next) && (
-      <nav class="prevnext" aria-label="More entries">
+      <nav class="prevnext" aria-label={t.more}>
         {prev ? (
           <a href={entryUrl(prev)} rel="prev">
-            <span class="label">Newer</span>
+            <span class="label">{t.newer}</span>
             <span class="pn-title">{prev.data.title}</span>
           </a>
         ) : (
@@ -76,7 +79,7 @@ const { title, summary, disciplines, date, updated, tags } = entry.data;
         )}
         {next && (
           <a href={entryUrl(next)} rel="next" class="pn-next">
-            <span class="label">Older</span>
+            <span class="label">{t.older}</span>
             <span class="pn-title">{next.data.title}</span>
           </a>
         )}

@@ -5,13 +5,14 @@
 */
 import DisciplineMarker from "./DisciplineMarker.astro";
 import { entryUrl, entryFormat, formatDate, type Entry } from "../lib/entries";
+import { copy } from "../config";
 
 interface Props {
   entries: Entry[];
   showFormat?: boolean;
   empty?: string;
 }
-const { entries, showFormat = false, empty = "Nothing here yet." } = Astro.props;
+const { entries, showFormat = false, empty = copy.entry.empty } = Astro.props;
 const pad = (n: number) => String(n).padStart(2, "0");
 ---
 

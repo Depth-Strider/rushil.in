@@ -6,14 +6,16 @@
 */
 import PageLayout from "../layouts/PageLayout.astro";
 import about from "../config/about.json";
-import { site, navNumber } from "../config";
+import { site, navNumber, copy } from "../config";
+
+const t = copy.pages.about;
 
 const portrait = about.portrait as { src: string; alt: string } | null;
 ---
 
 <PageLayout
   title={about.title}
-  kicker={`${navNumber("about")} About`}
+  kicker={`${navNumber("about")} ${about.title}`}
   lead={about.lead}
   trail={[{ label: about.title }]}
 >
@@ -23,7 +25,7 @@ const portrait = about.portrait as { src: string; alt: string } | null;
       {about.body.map((p) => (
         <p>{p}</p>
       ))}
-      <h2>Interests</h2>
+      <h2>{t.interests}</h2>
       <ul class="interests" role="list">
         {about.interests.map((i) => (
           <li>{i}</li>
@@ -31,11 +33,11 @@ const portrait = about.portrait as { src: string; alt: string } | null;
       </ul>
       {site.email && (
         <p>
-          The best way to reach me is by email: <a href={`mailto:${site.email}`}>{site.email}</a>.
+          {t.email} <a href={`mailto:${site.email}`}>{site.email}</a>.
         </p>
       )}
       <p>
-        A formal CV lives at <a href={site.profileUrl}>{site.profileUrl.replace("https://", "")}</a>.
+        {t.cv} <a href={site.profileUrl}>{site.profileUrl.replace("https://", "")}</a>.
       </p>
     </div>
   </div>

@@ -10,7 +10,7 @@
   law: T ∝ r^1.5.
 */
 import { z } from "astro/zod";
-import { home } from "../config";
+import { home, copy } from "../config";
 import type { Discipline } from "../config";
 import orbitalJson from "../config/orbital.json";
 import type { SceneSpec, BodySpec } from "../scripts/orrery";
@@ -152,7 +152,7 @@ export function homeScene(disciplines: HomeDiscipline[]): SceneSpec {
       colour: "var(--brand-dot)",
       ring: false,
       href: "/about/",
-      label: "About me",
+      label: copy.orbit.sunLabel,
     },
     bodies,
   };

@@ -1,0 +1,25 @@
+{
+  "$comment": "Interface wording shared by both sites (buttons, labels, screen-reader text). Change words here, never in the components.",
+  "skipLink": "Skip to content",
+  "theme": { "toLight": "Switch to light theme", "toDark": "Switch to dark theme" },
+  "header": { "menu": "Menu", "quickLinks": "Quick links" },
+  "menu": {
+    "dialogLabel": "Site menu",
+    "navLabel": "Main",
+    "close": "Close",
+    "elsewhere": "Elsewhere",
+    "externalCv": "(opens the CV site)"
+  },
+  "footer": {
+    "writeToMe": "Write to me",
+    "copy": "Copy",
+    "copied": "Copied",
+    "navLabel": "Footer",
+    "index": "Index",
+    "elsewhere": "Elsewhere",
+    "site": "Site",
+    "pauseMotion": "Pause motion",
+    "resumeMotion": "Resume motion",
+    "backToTop": "Back to the top"
+  }
+}

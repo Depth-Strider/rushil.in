@@ -58,6 +58,18 @@ or duration in a component; Stylelint will fail.
 **Change the orbital system** (planet looks, view angle, speed, stars). Edit
 `sites/main/src/config/orbital.json`; see `docs/ORBITAL.md`.
 
+**Change any wording.** Interface text lives in three files, never in templates:
+`sites/main/src/config/copy.json` (everything on rushil.in: intro, home labels, page titles and
+leads, entry labels, the orbit readout), `design/copy.json` (shared buttons and labels: menu,
+footer, theme switch, skip link) and the `labels` block of `sites/profile/src/config/cv.json`.
+`{placeholders}` such as `{disciplines}` or `{count}` are filled in by the site.
+
+**Replace the whole design.** Content and settings never live in components, so a new facade
+only has to read the same sources: entries through `src/lib/entries.ts`, settings and wording
+through `src/config/index.ts` (`site`, `navigation`, `home`, `disciplines`, `copy`), the orbit
+through `src/lib/orbit.ts`. Swap the components, layouts and `design/` CSS; leave `src/config/`,
+`src/content/` and `src/lib/` as they are.
+
 **Reorder or rename the menu.** Edit `navigation.json`. Numbers are generated from order.
 
 **Change home page sections.** Edit `home.json` (`sections` order, titles, limits) and `hero` copy.
@@ -69,6 +81,7 @@ in `src/pages/`, add it to `routedCollections` in `src/lib/entries.ts`.
 ## Rules
 
 - No raw colours, sizes or durations outside `design/tokens.css`.
+- No visible text in templates: every word comes from a config or copy file, or from content.
 - No new runtime dependencies without a reason; everything must be free (zero budget).
 - Every interactive element needs hover, focus-visible and active states; touch targets at least 44 px.
 - Respect `prefers-reduced-motion`. Nothing autoplays or loops forever except the slow orbits.

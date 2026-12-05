@@ -1,0 +1,137 @@
+{
+  "$comment": "Every piece of wording on rushil.in that is not an entry or a setting. Change words here, never in a template. {placeholders} are filled in by the site: {disciplines} becomes the list of subjects, {systems} and {moons} become counts.",
+  "intro": {
+    "status": [
+      "Loading ephemeris",
+      "Resolving {systems} systems",
+      "Placing {moons} moons",
+      "Aligning orbits",
+      "Ready"
+    ],
+    "skip": "Skip intro"
+  },
+  "home": {
+    "interestsLabel": "Interests",
+    "statementLabel": "Statement",
+    "aboutLink": "About me",
+    "statsLabel": "In numbers",
+    "stats": {
+      "disciplines": "Disciplines",
+      "projects": "Projects",
+      "notes": "Notes",
+      "since": "Since"
+    },
+    "work": {
+      "kicker": "Index of work",
+      "selected": "selected",
+      "all": "All work",
+      "cursor": "View →",
+      "endCursor": "Open →"
+    },
+    "notes": {
+      "kicker": "From the notebook",
+      "all": "All notes",
+      "cursor": "Read →"
+    },
+    "hudIndex": "Index"
+  },
+  "pages": {
+    "work": {
+      "title": "Work",
+      "kicker": "Index",
+      "lead": "Projects across {disciplines}, newest first.",
+      "empty": "The first projects are on their way."
+    },
+    "notes": {
+      "title": "Notes",
+      "kicker": "Index",
+      "lead": "Shorter writing: worked problems, word histories and things learned along the way.",
+      "empty": "The first notes are on their way."
+    },
+    "discipline": {
+      "kicker": "Discipline",
+      "others": "Other systems",
+      "othersLabel": "Other disciplines",
+      "empty": "{name} is in progress. The first entries are being written."
+    },
+    "about": {
+      "interests": "Interests",
+      "email": "The best way to reach me is by email:",
+      "cv": "A formal CV lives at"
+    },
+    "notFound": {
+      "title": "Off the chart",
+      "kicker": "404",
+      "lead": "There's nothing at this address. It may have moved, or the link may have a typo.",
+      "navLabel": "Where to go instead",
+      "home": "Home",
+      "work": "Work",
+      "notes": "Notes"
+    },
+    "colophon": {
+      "title": "Colophon",
+      "kicker": "How this site is made",
+      "lead": "HTML, CSS and JavaScript, built into static files by Astro and served from ordinary shared hosting.",
+      "sections": [
+        {
+          "heading": "Stack",
+          "body": "Pages are Astro components and Markdown files. Styles are plain CSS with custom properties, cascade layers and container queries; there is no CSS framework."
+        },
+        {
+          "heading": "Type",
+          "body": "Display type is Instrument Serif, text is Inter, and code and numbers are JetBrains Mono. All three are open-source (SIL Open Font License) and served from this site, so no font requests go to anyone else."
+        },
+        {
+          "heading": "The orbit diagram",
+          "body": "Each discipline is a planet and each entry a moon. Orbit periods follow Kepler's third law: the period grows with the radius to the power of three halves."
+        },
+        {
+          "heading": "Privacy",
+          "body": "No cookies, no analytics, no third-party scripts."
+        }
+      ]
+    }
+  },
+  "entry": {
+    "filedUnder": "Filed under",
+    "published": "Published",
+    "updated": "Updated",
+    "tags": "Tags",
+    "more": "More entries",
+    "newer": "Newer",
+    "older": "Older",
+    "role": "Role",
+    "madeWith": "Made with",
+    "empty": "Nothing here yet."
+  },
+  "breadcrumb": "Breadcrumb",
+  "breadcrumbHome": "Home",
+  "orbit": {
+    "system": "System · {name}",
+    "counts": "Planets {planets} · Moons {moons}",
+    "epoch": "Epoch {date}",
+    "inclination": "Inc",
+    "azimuth": "Az",
+    "hintPointer": "Drag to turn · Select a body to enter",
+    "hintTouch": "Swipe to turn · Tap a body to enter",
+    "law": "Kepler III · T² ∝ r³",
+    "outerPeriod": "Outer period {seconds} s",
+    "bodyPeriod": "Period {seconds} s · r {radius}",
+    "bodyMoons": "Moons {count} · latest: {latest}",
+    "bodyNoMoons": "No moons yet · in progress",
+    "listLabel": "Disciplines",
+    "entryOne": "{count} entry",
+    "entryMany": "{count} entries",
+    "inProgress": "In progress",
+    "sunLabel": "About me",
+    "hub": {
+      "moonOne": "{count} moon",
+      "moonMany": "{count} moons",
+      "noMoons": "No moons yet",
+      "hintPointer": "Drag to turn",
+      "hintTouch": "Swipe to turn",
+      "selectMoon": " · Select a moon to open",
+      "tapMoon": " · Tap a moon to open"
+    }
+  }
+}

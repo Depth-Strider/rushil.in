@@ -8,7 +8,7 @@ import Manifesto from "../components/home/Manifesto.astro";
 import WorkReel from "../components/home/WorkReel.astro";
 import NotesIndex from "../components/home/NotesIndex.astro";
 import ScrollHud from "../components/home/ScrollHud.astro";
-import { home, pad } from "../config";
+import { home, pad, copy } from "../config";
 import about from "../config/about.json";
 import { getAllEntries, getEntries, getVisibleDisciplines, entryUrl } from "../lib/entries";
 
@@ -31,10 +31,10 @@ const sections = home.sections
       return {
         ...s,
         entries: (featured.length ? featured : work).slice(0, s.limit),
-        more: { label: "All work", href: "/work/" },
+        more: { label: copy.home.work.all, href: "/work/" },
       };
     }
-    return { ...s, entries: notes.slice(0, s.limit), more: { label: "All notes", href: "/notes/" } };
+    return { ...s, entries: notes.slice(0, s.limit), more: { label: copy.home.notes.all, href: "/notes/" } };
   })
   .filter((s) => s.entries.length > 0);
 
@@ -42,27 +42,32 @@ const firstYear = all.length
   ? Math.min(...all.map((e) => e.data.date.getFullYear()))
   : new Date().getFullYear();
 const stats = [
-  { value: hubs.length, label: "Disciplines" },
-  { value: work.length, label: "Projects" },
-  { value: notes.length, label: "Notes" },
-  { value: firstYear, label: "Since", pad: 4 },
+  { value: hubs.length, label: copy.home.stats.disciplines },
+  { value: work.length, label: copy.home.stats.projects },
+  { value: notes.length, label: copy.home.stats.notes },
+  { value: firstYear, label: copy.home.stats.since, pad: 4 },
 ];
 ---
 
 <BaseLayout isHome>
   <Intro slot="intro" systems={hubs.length} moons={moons} />
 
-  <div data-hud="Index">
+  <div data-hud={copy.home.hudIndex}>
     <OrbitalIndex disciplines={hubs} />
   </div>
 
-  <div data-hud="Interests">
-    <Marquee items={about.interests} label="Interests" />
+  <div data-hud={copy.home.interestsLabel}>
+    <Marquee items={about.interests} label={copy.home.interestsLabel} />
   </div>
 
-  <Manifesto number="00" label="Statement" text={about.lead} more={{ label: "About me", href: "/about/" }} />
+  <Manifesto
+    number="00"
+    label={copy.home.statementLabel}
+    text={about.lead}
+    more={{ label: copy.home.aboutLink, href: "/about/" }}
+  />
 
-  <section class="wrap" aria-label="In numbers" data-hud="In numbers">
+  <section class="wrap" aria-label={copy.home.statsLabel} data-hud={copy.home.statsLabel}>
     <Stats stats={stats} />
   </section>
 

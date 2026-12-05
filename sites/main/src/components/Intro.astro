@@ -15,7 +15,7 @@
   Contract with the rest of the page: html[data-intro] is "playing", then
   "leaving", then "done"; the window event "intro:done" fires as it leaves.
 */
-import { home, pad } from "../config";
+import { home, pad, copy, fill } from "../config";
 
 interface Props {
   systems: number;
@@ -24,13 +24,7 @@ interface Props {
 const { systems, moons } = Astro.props;
 const { hero } = home;
 const rings = Array.from({ length: Math.max(1, systems) }, (_, i) => i);
-const log = [
-  "Loading ephemeris",
-  `Resolving ${pad(systems)} systems`,
-  `Placing ${pad(moons)} moons`,
-  "Aligning orbits",
-  "Ready",
-];
+const log = copy.intro.status.map((line) => fill(line, { systems: pad(systems), moons: pad(moons) }));
 ---
 
 <script is:inline>
@@ -111,7 +105,7 @@ const log = [
   </p>
 
   <button class="intro-skip" type="button" data-intro-skip>
-    Skip intro <span aria-hidden="true">→</span>
+    {copy.intro.skip} <span aria-hidden="true">→</span>
   </button>
 </div>
 

@@ -2,6 +2,7 @@
 import { render } from "astro:content";
 import EntryLayout from "../../layouts/EntryLayout.astro";
 import { getEntries } from "../../lib/entries";
+import { copy } from "../../config";
 
 export async function getStaticPaths() {
   const entries = await getEntries("work");
@@ -19,12 +20,12 @@ const d = entry.data as typeof entry.data & { role: string; year: number; stack:
 <EntryLayout entry={entry} prev={prev} next={next} trail={[{ label: "Work", href: "/work/" }]}>
   <Fragment slot="meta">
     <div>
-      <dt class="label">Role</dt>
+      <dt class="label">{copy.entry.role}</dt>
       <dd>{d.role}</dd>
     </div>
     {d.stack.length > 0 && (
       <div>
-        <dt class="label">Made with</dt>
+        <dt class="label">{copy.entry.madeWith}</dt>
         <dd>{d.stack.join(", ")}</dd>
       </div>
     )}
