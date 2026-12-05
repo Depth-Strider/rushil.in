@@ -7,7 +7,7 @@ Every entry is one Markdown file. The file name becomes the URL:
 
 ```yaml
 ---
-title: Kepler's third law, by hand # required
+title: Kepler's third law, step by step # required
 summary: One or two sentences, max 160 characters. # required
 disciplines: [mathematics] # required, ids from src/config/disciplines.json
 date: 2026-11-02 # required

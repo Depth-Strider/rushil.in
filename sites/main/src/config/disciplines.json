@@ -10,8 +10,15 @@
     {
       "id": "mathematics",
       "name": "Mathematics",
-      "intro": "Proofs worked through by hand, and the physics and orbital mechanics they make possible.",
+      "intro": "Proofs and problems worked through step by step.",
       "colourSlot": 2,
+      "showWhenEmpty": true
+    },
+    {
+      "id": "physics",
+      "name": "Physics",
+      "intro": "Mechanics, orbits and spaceflight: the physics behind how things move.",
+      "colourSlot": 5,
       "showWhenEmpty": true
     },
     {
@@ -26,6 +33,13 @@
       "name": "Music",
       "intro": "Piano recordings with programme notes.",
       "colourSlot": 4,
+      "showWhenEmpty": true
+    },
+    {
+      "id": "misc",
+      "name": "Misc",
+      "intro": "Everything that doesn't fit the other systems.",
+      "colourSlot": 6,
       "showWhenEmpty": true
     }
   ]

@@ -1,7 +1,7 @@
 # rushil.in
 
 Source for [rushil.in](https://rushil.in) and [profile.rushil.in](https://profile.rushil.in):
-two static sites built with [Astro](https://astro.build) from hand-written HTML, CSS and
+two static sites built with [Astro](https://astro.build) from HTML, CSS and
 JavaScript, sharing one design system.
 
 ## Quick start
