@@ -9,4 +9,6 @@ deployment:
   tasks:
     - export SOURCE=$HOME/repositories/rushil-site/
     - export DEPLOYPATH=$HOME/public_html/
-    - /usr/bin/rsync -a --exclude=.git --exclude=.cpanel.yml $SOURCE $DEPLOYPATH
+    # --chmod gives every folder 755 and every file 644, which the web server needs to read
+    # them (a checkout can arrive as 700 or 775, and the host then answers 403 Forbidden).
+    - /usr/bin/rsync -a --chmod=D755,F644 --exclude=.git --exclude=.cpanel.yml $SOURCE $DEPLOYPATH
