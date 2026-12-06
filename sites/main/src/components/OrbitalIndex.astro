@@ -366,6 +366,62 @@ const bodies = scene.bodies.map((b, i) => ({
     outline-offset: -2px;
   }
 
+  /* ---- Phone: a plain index, one subject to a line ----------------------------- */
+  @media (width < 40rem) {
+    .layout {
+      padding-block: var(--space-m) var(--space-l);
+    }
+
+    .stage {
+      aspect-ratio: var(--orbit-stage-phone-ratio);
+      margin-block: var(--space-s) var(--space-2xs);
+    }
+
+    /* Tapping a planet is self-explanatory on a phone. */
+    .hud-hint {
+      display: none;
+    }
+
+    ol {
+      grid-template-columns: none;
+    }
+
+    li:nth-child(odd) {
+      border-inline-end: 0;
+    }
+
+    .row {
+      grid-template-columns: 2.25rem minmax(0, 1fr) auto;
+      grid-template-areas: "index name meta";
+      align-items: baseline;
+      gap: var(--space-2xs);
+      min-block-size: var(--hero-row-phone);
+      padding: var(--space-s) 0;
+    }
+
+    .row-top {
+      display: contents;
+    }
+
+    .row .index {
+      grid-area: index;
+    }
+
+    .row-meta {
+      grid-area: meta;
+    }
+
+    .row-name {
+      grid-area: name;
+      font-size: var(--step-3);
+    }
+
+    .row::before,
+    .row::after {
+      inset-inline: calc(var(--page-margin) * -1);
+    }
+  }
+
   /* ---- Tablet: three cells to a row --------------------------------------------- */
   @media (width >= 40rem) {
     .layout {

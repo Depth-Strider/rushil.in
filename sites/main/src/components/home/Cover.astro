@@ -80,6 +80,15 @@ const dec = ((rand() - 0.5) * 180).toFixed(1);
 </svg>
 
 <style>
+  /* Phones: just the orbits and the body, without the chart lettering, grid and ticks. */
+  @media (width < 40rem) {
+    .cover .mono,
+    .cover .ticks,
+    .cover .grid {
+      display: none;
+    }
+  }
+
   .cover {
     display: block;
     inline-size: 100%;

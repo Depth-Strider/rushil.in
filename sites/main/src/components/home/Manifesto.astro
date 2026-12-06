@@ -30,6 +30,12 @@ const { number, label, text, more } = Astro.props;
     padding-block: var(--space-3xl) var(--space-2xl);
   }
 
+  @media (width < 40rem) {
+    .manifesto {
+      padding-block-start: var(--space-2xl);
+    }
+  }
+
   @media (width >= 64rem) {
     .manifesto {
       grid-template-columns: 3fr 9fr;
