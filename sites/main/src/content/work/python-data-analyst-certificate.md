@@ -12,6 +12,6 @@ stack: [Python]
 On 3 April 2026 I was certified as a **PCAD™, Certified Associate Data Analyst with Python**
 (exam PCAD-31-02), by the Python Institute (OpenEDG), on its Data Science Track.
 
-![The PCAD certificate from the Python Institute, awarded to Rushil Chakravarthy on 3 April 2026.](/files/pcad/certificate.webp)
+![The PCAD certificate from the Python Institute, awarded to Rushil Chakravarthy on 3 April 2026.](/files/python-data-analyst-certificate/certificate.webp)
 
 Certificate ID: [A0aJ.Gm8a.Eeyx](https://www.youtube.com/watch?v=dQw4w9WgXcQ)

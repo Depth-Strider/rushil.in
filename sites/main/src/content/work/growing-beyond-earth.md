@@ -20,4 +20,4 @@ As head researcher, I led our project to test _Salicornia bigelovii_ as a cultiv
 in space. The test was successful. I presented the project to the NASA board, and NASA is now
 testing the idea internally.
 
-![Rushil holding a tray of young Salicornia plants in the school lab, with a scale and salt on the bench in front.](/files/gbe/salicornia-lab.webp)
+![Rushil holding a tray of young Salicornia plants in the school lab, with a scale and salt on the bench in front.](/files/growing-beyond-earth/salicornia-lab.webp)

@@ -20,9 +20,10 @@ sites/main/             rushil.in (Astro, static output)
   src/layouts/          BaseLayout > PageLayout / EntryLayout
   src/lib/              entries.ts (what is published, hub visibility), nav.ts (menu + footer)
   src/scripts/          orbital.ts (home diagram behaviour)
-  public/               .htaccess, robots.txt, brand/ (wordmark + favicon)
+  public/               .htaccess, robots.txt, brand/ (wordmark + favicon), files/ (photos, PDFs)
 sites/profile/          profile.rushil.in (web CV). Content in src/config/cv.json
 tests/e2e/              Playwright + axe tests
+tools/add-media.py      Photos and PDFs for an entry, in one command
 tests/fixtures/         Sample entries; included in `npm run dev`, never in production builds
 docs/                   DEPLOY.md, TESTING.md, ADDING-CONTENT.md
 ```
@@ -42,6 +43,18 @@ docs/                   DEPLOY.md, TESTING.md, ADDING-CONTENT.md
 
 **Add an entry.** Create `sites/main/src/content/<collection>/<slug>.md` with the frontmatter in
 `docs/ADDING-CONTENT.md`. Nothing else changes; it appears in its index, hubs and home page.
+Copy a real entry as a starting point: `src/content/work/growing-beyond-earth.md` (text and a
+photo), `global-temperatures-and-spaceflight.md` (maths and a PDF reader),
+`python-data-analyst-certificate.md` (a certificate). `draft: true` keeps it off the live site.
+
+**Add a photo or a PDF to an entry.** One command does the resizing, privacy clean-up and page
+rendering, and prints what to paste into the entry:
+`python3 tools/add-media.py <entry-slug> <photo.jpg|paper.pdf> ...`. A PDF gets the on-page reader
+via the printed `paper:` block. Formulas: set `math: true` and write `$...$` or `$$...$$`.
+Buttons under the title: `links: [{ label, href }]`.
+
+**Add or change a CV line.** Edit `sites/profile/src/config/cv.json` (`sections[].items[]`: `title`,
+`subtitle`, `dates`, `points`). Keep private details out: the repository is public.
 
 **Add a discipline.** Add one object to `sites/main/src/config/disciplines.json`
 (`id`, `name`, `intro`, `colourSlot` 1 to 8, `showWhenEmpty`). Tag entries with the id. The hub,

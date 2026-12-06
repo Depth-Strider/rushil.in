@@ -28,27 +28,17 @@ paper: # optional, a PDF to read on the page (see below)
 
 ## Images
 
-Put the file in `sites/main/public/files/<entry-slug>/` and write
-`![What the picture shows](/files/<entry-slug>/photo.webp)` in the body. Use WebP, about 1000 to
-1400 px wide, and strip location data. Never publish photos of other people's children or private
+Run `python3 tools/add-media.py <entry-slug> <photo>` and paste the line it prints into the body,
+then write the alt text. It resizes, trims phone black bars, removes location data and saves WebP
+in `sites/main/public/files/<entry-slug>/`. Never publish photos of other people's children or private
 details: the repository is public.
 
 ## A PDF to read on the page
 
-1. Put the PDF at `sites/main/public/files/<name>.pdf`.
-2. Render its pages next to it (needs `pdftoppm` from poppler, and Python with Pillow):
-
-   ```sh
-   mkdir -p /tmp/pages sites/main/public/files/<name>
-   pdftoppm -r 144 -png sites/main/public/files/<name>.pdf /tmp/pages/p
-   python3 -c "
-   import glob; from PIL import Image
-   for i, f in enumerate(sorted(glob.glob('/tmp/pages/p-*.png')), 1):
-       Image.open(f).convert('RGB').save(f'sites/main/public/files/<name>/page-{i:02d}.webp', quality=78, method=6)"
-   ```
-
-3. Add `paper: { pdf: /files/<name>.pdf, pages: <count> }` to the entry. The reader shows the pages
-   in a sideways row, tinted to the theme, with a download button.
+Run `python3 tools/add-media.py <entry-slug> <paper.pdf>`. It copies the PDF to
+`sites/main/public/files/<entry-slug>.pdf`, renders every page next to it, and prints a `paper:`
+block for the entry's frontmatter. The reader shows the pages in a sideways row, tinted to the
+theme, with a download button. Needs `pdftoppm` (poppler) and Python with Pillow.
 
 ## Extra fields per collection
 
