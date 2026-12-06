@@ -101,7 +101,8 @@
     "older": "Older",
     "role": "Role",
     "madeWith": "Made with",
-    "empty": "Nothing here yet."
+    "empty": "Nothing here yet.",
+    "links": "Links and files"
   },
   "breadcrumb": "Breadcrumb",
   "breadcrumbHome": "Home",

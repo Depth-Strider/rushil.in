@@ -29,6 +29,7 @@ ErrorDocument 404 /404.html
   AddType font/woff .woff
   AddType audio/ogg .ogg .opus
   AddType audio/mpeg .mp3
+  AddType application/pdf .pdf
   AddType application/xml .xml
   AddType text/plain .txt .py
   AddCharset utf-8 .html .css .js .mjs .json .svg .xml .txt .py

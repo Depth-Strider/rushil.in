@@ -42,6 +42,11 @@ const core = z.object({
   featured: z.boolean().default(false),
   draft: z.boolean().default(false),
   slug: z.string().optional(),
+  // Extra links shown under the entry's title: a PDF, a live page, source code, a certificate check.
+  // `href` is a full URL or a path on this site, e.g. /files/paper.pdf (put the file in public/files/).
+  links: z.array(z.object({ label: z.string().min(1), href: z.string().min(1) })).default([]),
+  // Turn on maths: $inline$ and $$display$$ LaTeX in the body are rendered with KaTeX at build time.
+  math: z.boolean().default(false),
 });
 
 const related = z
@@ -64,7 +69,6 @@ const work = defineCollection({
       role: z.string(),
       year: z.number().int(),
       stack: z.array(z.string()).default([]),
-      links: z.object({ live: z.string().url().optional(), source: z.string().url().optional() }).default({}),
       cover: z.object({ src: image(), alt: z.string().min(1) }).optional(),
     }),
 });
@@ -74,7 +78,6 @@ const notes = defineCollection({
   schema: core.extend({
     related,
     toc: z.boolean().default(false),
-    math: z.boolean().default(false),
   }),
 });
 

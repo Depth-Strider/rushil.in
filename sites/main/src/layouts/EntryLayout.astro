@@ -9,6 +9,8 @@ import Breadcrumbs from "../components/Breadcrumbs.astro";
 import DisciplineMarker from "../components/DisciplineMarker.astro";
 import { entryUrl, formatDate, type Entry } from "../lib/entries";
 import { copy } from "../config";
+// KaTeX styles for entries with maths. Its fonts only download on pages that use them.
+import "katex/dist/katex.min.css";
 
 const t = copy.entry;
 
@@ -19,7 +21,8 @@ interface Props {
   next?: Entry;
 }
 const { entry, trail, prev, next } = Astro.props;
-const { title, summary, disciplines, date, updated, tags } = entry.data;
+const { title, summary, disciplines, date, updated, tags, links } = entry.data;
+const isExternal = (href: string) => /^https?:\/\//.test(href);
 ---
 
 <BaseLayout title={title} description={summary}>
@@ -53,6 +56,18 @@ const { title, summary, disciplines, date, updated, tags } = entry.data;
         )}
         <slot name="meta" />
       </dl>
+      {links.length > 0 && (
+        <ul class="links" role="list" aria-label={t.links}>
+          {links.map((l) => (
+            <li>
+              <a href={l.href} {...(isExternal(l.href) ? { rel: "noopener", target: "_blank" } : {})}>
+                {l.label}
+                <span aria-hidden="true">{isExternal(l.href) ? "↗" : "↓"}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
     </header>
 
     <div class="prose body">
@@ -126,6 +141,37 @@ const { title, summary, disciplines, date, updated, tags } = entry.data;
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-s);
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    padding: 0;
+    list-style: none;
+  }
+
+  .links a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    min-height: var(--target-min);
+    padding-inline: var(--space-s);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-pill);
+    text-decoration: none;
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+
+  .links a:hover {
+    background: var(--text);
+    color: var(--bg);
+  }
+
+  .links a:active {
+    transform: translateY(1px);
   }
 
   .body {
