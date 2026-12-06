@@ -230,6 +230,51 @@
   .prose > h3 {
     margin-top: var(--space-l);
   }
+
+  /* Tables in entries: ruled rows, numbers aligned, scroll sideways on small screens. */
+  .prose table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    border-collapse: collapse;
+    font-size: var(--step--1);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .prose th,
+  .prose td {
+    padding: var(--space-2xs) var(--space-m) var(--space-2xs) 0;
+    border-block-end: var(--rule);
+    text-align: start;
+    white-space: nowrap;
+  }
+
+  .prose th {
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+
+  /* Photos and figures in entries. */
+  .prose img {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    max-height: min(85svh, 56rem);
+    height: auto;
+  }
+
+  .prose figcaption {
+    display: block;
+    margin-top: var(--space-2xs);
+    font-size: var(--step--1);
+    color: var(--text-muted);
+  }
+
+  /* Long formulas scroll instead of overflowing on phones. */
+  .prose .katex-display {
+    overflow: auto hidden;
+    padding-block: var(--space-3xs);
+  }
 }
 
 @layer utilities {

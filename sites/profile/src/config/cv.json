@@ -38,15 +38,30 @@
           "points": []
         },
         {
-          "title": "Growing Beyond Earth",
-          "subtitle": "Worked on the programme with NASA",
-          "dates": "",
+          "title": "Global temperatures and investment in spaceflight",
+          "subtitle": "Mathematics paper on correlation and regression",
+          "dates": "2025",
           "points": []
         },
         {
-          "title": "Data Analyst with Python",
-          "subtitle": "Certificate from the Python Institute",
-          "dates": "",
+          "title": "Growing Beyond Earth",
+          "subtitle": "Head researcher, in the programme with NASA",
+          "dates": "2025 – present",
+          "points": [
+            "Led our project testing Salicornia bigelovii as a crop for growing in space; the test was successful.",
+            "Presented the project to the NASA board; NASA is now testing the idea internally."
+          ]
+        },
+        {
+          "title": "Certified Associate Data Analyst with Python (PCAD)",
+          "subtitle": "Certification from the Python Institute, Data Science Track",
+          "dates": "2026",
+          "points": []
+        },
+        {
+          "title": "Science club",
+          "subtitle": "Started and run my own science club",
+          "dates": "2025 – present",
           "points": []
         }
       ]

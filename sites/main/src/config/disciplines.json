@@ -15,9 +15,9 @@
       "showWhenEmpty": true
     },
     {
-      "id": "physics",
-      "name": "Physics",
-      "intro": "Mechanics, orbits and spaceflight: the physics behind how things move.",
+      "id": "science",
+      "name": "Science",
+      "intro": "Physics, spaceflight and space biology: experiments, research and the science behind how things work.",
       "colourSlot": 5,
       "showWhenEmpty": true
     },
