@@ -265,3 +265,18 @@ for (const via of ["planet", "row"]) {
     }
   });
 }
+
+test("O14: selecting the sun flies in and opens About out of its colour", async ({ page }) => {
+  await page.goto("/");
+  await page.waitForTimeout(2500);
+  const at = (await spot(page, "[data-orbital]", "centre"))!;
+  await page.mouse.move(at.x, at.y);
+  await page.waitForTimeout(300);
+  await page.mouse.click(at.x, at.y);
+  await page.waitForTimeout(400);
+  expect(await page.locator(".orbit-iris").count()).toBe(1);
+  await expect(page).toHaveURL(/\/about\/$/);
+  await page.waitForTimeout(1600);
+  expect(await page.locator(".orbit-iris").count()).toBe(0);
+  await expect(page.locator("html")).not.toHaveAttribute("data-orbit-arrive");
+});

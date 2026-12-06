@@ -12,22 +12,13 @@
     --orbit-stage-phone-ratio: 1 / 0.86;
     --orbit-stage-tablet-ratio: 1 / 0.62;
 
-    /* Home hero: the name is sized by the screen's width and height, whichever is tighter. */
-    --hero-name-size: clamp(5.5rem, min(29vw, 36svh), 20rem);
-    --hero-name-leading: 0.8;
-    --hero-name-tracking: -0.035em;
-    --hero-name-sink: -0.045em; /* sets the baseline just above the dock's rule */
+    /* Home hero: the opening sentence. */
+    --hero-statement-size: clamp(2.25rem, min(1.2rem + 3.6vw, 8.5svh), 4.75rem);
+    --hero-statement-leading: 1.02;
+    --hero-statement-measure: 15ch;
     --hero-header-space: 5rem; /* height of the site header above the hero */
     --hero-cell-min: 5.5rem; /* least height of a dock cell */
     --orbit-system-max: 32rem; /* hub system plate */
     --z-orbit-iris: 125; /* above the page and the intro, below the cursor */
-  }
-}
-
-@layer tokens {
-  @media (width >= 64rem) {
-    :root {
-      --hero-name-size: clamp(5.5rem, min(21vw, 36svh), 20rem);
-    }
   }
 }

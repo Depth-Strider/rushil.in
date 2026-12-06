@@ -271,6 +271,7 @@ export function createOrrery(canvas: HTMLCanvasElement, scene: SceneSpec, opts: 
   let activeIndex = -1;
   let focus = false;
   let hovered: Hit | null = null;
+  const origin0 = [0, 0, 0];
   let fly: {
     index: number;
     t0: number;
@@ -390,7 +391,7 @@ export function createOrrery(canvas: HTMLCanvasElement, scene: SceneSpec, opts: 
       // Centre the planet first, then close in on it: a dolly that ends with the planet
       // large in the middle of the stage, where the page transition takes over.
       const t = clamp((now - fly.t0) / fly.ms, 0, 1);
-      const p = world[fly.index];
+      const p = fly.index < 0 ? origin0 : world[fly.index];
       const centre = easeInOut(clamp(t / 0.7, 0, 1));
       cam.tx = lerp(fly.from[0], p[0], centre);
       cam.ty = lerp(fly.from[1], p[1], centre);
@@ -1124,8 +1125,9 @@ export function createOrrery(canvas: HTMLCanvasElement, scene: SceneSpec, opts: 
       invalidate();
     },
     flyTo(id, ms, done) {
-      const index = indexOf(id);
-      if (index < 0 || still()) return done();
+      // "centre" flies into the sun (index -1), anything else into that body.
+      const index = id === "centre" ? -1 : indexOf(id);
+      if ((index < 0 && id !== "centre") || still()) return done();
       fly = {
         index,
         t0: performance.now(),

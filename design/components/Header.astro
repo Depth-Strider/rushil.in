@@ -5,9 +5,6 @@
 
   The quick links are always on show: beside the wordmark on wide screens, as a second
   row under it on phones and tablets. The Menu button opens the full menu.
-
-  `brandAfter` (a CSS selector) keeps the wordmark out of the header while that element
-  is on screen, so a page that already shows the name large does not show it twice.
 */
 import copy from "../copy.json";
 import Wordmark from "./Wordmark.astro";
@@ -20,21 +17,15 @@ interface Props {
   siteName: string;
   items: MenuItem[];
   aside?: { label: string; href?: string; mail?: string }[];
-  brandAfter?: string;
 }
-const { homeHref, brand, siteName, items, aside, brandAfter } = Astro.props;
+const { homeHref, brand, siteName, items, aside } = Astro.props;
 const menuId = "site-menu";
 const isHome = Astro.url.pathname === "/";
 ---
 
-<header
-  class:list={["site-header", brandAfter && "brand-away"]}
-  id="top"
-  data-autohide
-  data-brand-after={brandAfter}
->
+<header class="site-header" id="top" data-autohide>
   <div class="wrap bar">
-    <a class="home" href={homeHref} aria-current={isHome ? "page" : undefined}>
+    <a class="home" href={homeHref} aria-current={isHome ? "page" : undefined} data-intro-target>
       <Wordmark
         src={brand.wordmark}
         srcLight={brand.wordmarkLight || undefined}
@@ -114,18 +105,6 @@ const isHome = Astro.url.pathname === "/";
     align-items: center;
     justify-content: space-between;
     min-block-size: 5rem;
-  }
-
-  /* The wordmark waits while the page itself is showing the name (see brandAfter). */
-  .bar > .home {
-    transition:
-      opacity var(--dur-slow) var(--ease-out),
-      visibility var(--dur-slow);
-  }
-
-  :global(html.js) .brand-away .bar > .home {
-    opacity: 0;
-    visibility: hidden;
   }
 
   .home {
@@ -245,16 +224,3 @@ const isHome = Astro.url.pathname === "/";
     block-size: 0.6rem;
   }
 </style>
-
-<script>
-  // brandAfter: show the wordmark only once the element it names has scrolled away.
-  const header = document.querySelector<HTMLElement>("[data-brand-after]");
-  const target = header?.dataset.brandAfter ? document.querySelector(header.dataset.brandAfter) : null;
-  if (header && target) {
-    new IntersectionObserver(([entry]) => header.classList.toggle("brand-away", entry.isIntersecting), {
-      rootMargin: "-80px 0px 0px 0px",
-    }).observe(target);
-  } else {
-    header?.classList.remove("brand-away");
-  }
-</script>

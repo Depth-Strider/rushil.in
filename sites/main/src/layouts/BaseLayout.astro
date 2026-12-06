@@ -59,14 +59,7 @@ const menu = await getMenu(Astro.url.pathname);
   <body>
     <slot name="intro" />
     <SkipLink />
-    <Header
-      homeHref="/"
-      brand={site.brand}
-      siteName={site.name}
-      items={menu.items}
-      aside={menu.aside}
-      brandAfter={isHome ? "#hero-name" : undefined}
-    />
+    <Header homeHref="/" brand={site.brand} siteName={site.name} items={menu.items} aside={menu.aside} />
     <main id="main" tabindex="-1">
       <slot />
     </main>

@@ -5,7 +5,8 @@
     a planet (or one of its moons) lights its row.
   - Selecting a planet, or its row in the list, runs the same transition: the camera
     flies into the planet and its colour fills the screen, then the hub opens out of
-    that colour (see transition.ts). A moon opens its entry, the sun opens About.
+    that colour (see transition.ts). A moon opens its entry; the sun flies
+    in the same way and opens About.
   - The entrance waits for the loading intro ("intro:done") when one is playing.
   - Reduced motion, or the footer's "Pause motion": everything stands still at today's
     positions; highlighting and links still work.
@@ -70,8 +71,8 @@ export function initOrbital(root: HTMLElement) {
     onSelect(target: Target, e) {
       if (!target.href) return;
       const href = target.href;
-      if (target.kind !== "body" || e.metaKey || e.ctrlKey) return open(href, e);
-      enter(target.id, href);
+      if (target.kind === "moon" || e.metaKey || e.ctrlKey) return open(href, e);
+      enter(target.id, href, target.label);
     },
     onView(_pitch, yaw) {
       // For the end-to-end tests: the bearing of the view, in whole degrees.
@@ -130,16 +131,17 @@ export function initOrbital(root: HTMLElement) {
     return { x: c.left + at.x, y: c.top + at.y, r: at.r };
   }
 
-  function enter(id: string, href: string) {
+  /** Fly into a planet (or the sun, id "centre") and open its page out of its colour. */
+  function enter(id: string, href: string, title?: string) {
     if (flying) return;
     if (!motionAllowed()) return open(href);
     flying = true;
     prefetch(href);
     rowId = null;
-    show(id, false);
+    show(id === "centre" ? null : id, false);
     root.classList.add("is-flying");
     const colour = orrery.colourOf(id);
-    const label = scene.bodies.find((b) => b.id === id)?.name ?? "";
+    const label = scene.bodies.find((b) => b.id === id)?.name ?? title ?? "";
     remember({ id, colour, href: new URL(href, location.href).pathname, label });
     orrery.flyTo(id, FLIGHT_MS, () => {});
     // If the planet is out of sight (on a phone the list sits below the system), the

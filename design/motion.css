@@ -95,16 +95,10 @@
     translate: 0 1.5rem;
   }
 
-  /* The intro flies its name onto the hero heading: hide the real one until it
-     lands, then show it fully set, with no second reveal. */
-  html[data-intro="playing"] #hero-name,
-  html[data-intro="leaving"] #hero-name {
+  /* The intro flies its name onto the header's wordmark: hide the real one until it lands. */
+  html[data-intro="playing"] [data-intro-target],
+  html[data-intro="leaving"] [data-intro-target] {
     visibility: hidden;
-  }
-
-  html[data-intro] #hero-name .wi {
-    transition: none;
-    translate: 0 0;
   }
 
   /* ---- Scroll-lit statements (data-highlight) --------------------------- */
