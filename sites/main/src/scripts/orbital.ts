@@ -30,7 +30,7 @@ export function initOrbital(root: HTMLElement) {
   const stage = root.querySelector<HTMLElement>("[data-stage]")!;
   const scene = JSON.parse(root.querySelector("[data-scene]")!.textContent!) as SceneSpec;
 
-  const hud = root.querySelectorAll<HTMLElement>(".hud");
+  const hud = root.querySelectorAll<HTMLElement>(".hud, [data-keep-clear]");
   const parts = scene.bodies.map((b) => ({
     id: b.id,
     href: b.href,
@@ -52,7 +52,7 @@ export function initOrbital(root: HTMLElement) {
       return -r.top / (r.height * 0.85);
     },
     obstacles() {
-      // The corner lettering of the stage, which the canvas labels must keep clear of.
+      // The hint, the lede and the name, which the canvas labels must keep clear of.
       const c = canvas.getBoundingClientRect();
       return [...hud].map((el): Box => {
         const r = el.getBoundingClientRect();

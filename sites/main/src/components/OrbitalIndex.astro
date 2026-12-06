@@ -1,7 +1,7 @@
 ---
 /*
-  The home page hero: a numbered discipline list (the real navigation) beside a
-  three-dimensional orrery drawn on a canvas.
+  The home page hero: the name, a three-dimensional orrery drawn on a canvas, and a
+  dock of numbered disciplines (the real navigation) along the foot of the screen.
 
   The orrery is the site map:
   - the sun is you (it opens About),
@@ -9,7 +9,7 @@
   - each moon is an entry in that discipline (it opens the entry),
   - pointing at a planet or its row lights both.
 
-  Everything comes from data: a fifth discipline adds a fifth row and planet, a new
+  Everything comes from data: a fifth discipline adds a fifth cell and planet, a new
   entry adds a moon, and each planet's look is set in src/config/orbital.json.
 
   The canvas is hidden from screen readers: the list and the pages say everything it
@@ -49,13 +49,15 @@ const bodies = scene.bodies.map((b, i) => ({
   <script type="application/json" data-scene set:html={sceneJson} />
   <div class="wrap layout">
     <div class="intro-copy">
-      <p class="label kicker" data-reveal style="--reveal-delay: 100ms">
-        {hero.kicker}
-      </p>
-      <h1 id="hero-name" class="name stop" data-split data-split-manual>
+      <div class="lede" data-keep-clear>
+        <p class="label kicker" data-reveal style="--reveal-delay: 100ms">
+          {hero.kicker}
+        </p>
+        <p class="tagline" set:html={tagline} data-reveal style="--reveal-delay: 450ms" />
+      </div>
+      <h1 id="hero-name" class="name stop" data-split data-split-manual data-keep-clear>
         {hero.name}
       </h1>
-      <p class="tagline" set:html={tagline} data-reveal style="--reveal-delay: 450ms" />
     </div>
 
     <div class="stage" data-stage aria-hidden="true">
@@ -83,20 +85,22 @@ const bodies = scene.bodies.map((b, i) => ({
       <p class="label list-label" data-reveal style="--reveal-delay: 500ms">
         {hero.listLabel}
       </p>
-      <ol role="list">
+      <ol role="list" style={`--cells:${bodies.length}`}>
         {bodies.map((b) => (
           <li style={`--marker:${b.colour}; --reveal-delay:${600 + b.i * 80}ms`} data-reveal>
             <a class="row" href={b.href} data-row={b.id}>
-              <span class="index">{b.number}</span>
+              <span class="row-top">
+                <span class="index">{b.number}</span>
+                {b.count > 0 && (
+                  <span class="row-meta">
+                    {fill(b.count === 1 ? o.entryOne : o.entryMany, { count: b.count })}
+                  </span>
+                )}
+              </span>
               <span class="row-name">
                 <span class="row-dot" aria-hidden="true" />
                 {b.name}
               </span>
-              {b.count > 0 && (
-                <span class="row-meta faint">
-                  {fill(b.count === 1 ? o.entryOne : o.entryMany, { count: b.count })}
-                </span>
-              )}
             </a>
           </li>
         ))}
@@ -106,6 +110,10 @@ const bodies = scene.bodies.map((b, i) => ({
 </section>
 
 <style>
+  /*
+    One screen, three parts: the lede and the name down the left edge, the system
+    filling the right and running off it, and the disciplines as a dock along the foot.
+  */
   .orbital {
     position: relative;
     overflow: clip;
@@ -135,39 +143,33 @@ const bodies = scene.bodies.map((b, i) => ({
     display: grid;
     grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
     grid-template-areas:
-      "intro intro intro intro"
+      "copy copy copy copy"
       "stage stage stage stage"
       "list list list list";
     column-gap: var(--grid-gutter);
-    padding-block: var(--space-xl) var(--space-2xl);
-    pointer-events: none; /* let the pointer through to the canvas between the columns */
-  }
-
-  .intro-copy,
-  .index-list {
-    pointer-events: auto;
+    padding-block: var(--space-l) var(--space-xl);
+    pointer-events: none; /* let the pointer through to the canvas around the text */
   }
 
   .intro-copy {
-    grid-area: intro;
+    grid-area: copy;
     display: grid;
-    gap: var(--space-s);
-    align-content: start;
-    justify-self: start;
+    gap: var(--space-m);
+    align-content: space-between;
+    justify-items: start;
   }
 
-  .name {
-    font-size: var(--step-display);
-    line-height: var(--leading-tight);
-    letter-spacing: var(--tracking-display);
-    margin-inline-start: -0.05em; /* optical: pull the R's stem onto the grid edge */
+  .lede {
+    display: grid;
+    gap: var(--space-s);
   }
 
   .tagline {
     font-size: var(--step-1);
     line-height: var(--leading-snug);
     color: var(--text-muted);
-    max-width: 26ch;
+    max-inline-size: 24ch;
+    text-wrap: balance;
   }
 
   .tagline :global(em) {
@@ -176,12 +178,21 @@ const bodies = scene.bodies.map((b, i) => ({
     color: var(--text);
   }
 
-  /* ---- The stage: where the system sits, and its instrument lettering ---------- */
+  /* The name is the largest thing on the site, and sits on the dock's top rule. */
+  .name {
+    font-size: var(--hero-name-size);
+    line-height: var(--hero-name-leading);
+    letter-spacing: var(--hero-name-tracking);
+    margin-inline-start: -0.02em; /* optical: pull the R's stem onto the grid edge */
+    white-space: nowrap;
+  }
+
+  /* ---- The stage: where the system sits ---------------------------------------- */
   .stage {
     grid-area: stage;
     position: relative;
     aspect-ratio: var(--orbit-stage-phone-ratio);
-    margin-block: var(--space-m);
+    margin-block: var(--space-s);
     margin-inline: calc(var(--page-margin) * -1);
   }
 
@@ -228,138 +239,249 @@ const bodies = scene.bodies.map((b, i) => ({
     color: var(--text-faint);
   }
 
+  :global(html:not(.js)) .hud {
+    display: none;
+  }
+
   .hud-hint {
     inset-block-end: 0;
-    inset-inline-start: 0;
+    inset-inline-end: 0;
+    text-align: end;
   }
 
   .hint-fine {
     display: none;
   }
 
-  /* ---- The list ------------------------------------------------------------ */
+  /* ---- The dock: one cell per discipline ---------------------------------------- */
   .index-list {
     grid-area: list;
-    align-self: end;
     position: relative;
     z-index: 1;
+    pointer-events: auto;
   }
 
+  /* The dock needs no heading on screen: the numbered cells say what they are. */
   .list-label {
-    margin-block-end: var(--space-xs);
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   ol {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     border-block-start: var(--rule);
   }
 
   li {
+    container-type: inline-size;
     border-block-end: var(--rule);
+  }
+
+  li:nth-child(odd) {
+    border-inline-end: var(--rule);
   }
 
   .row {
     position: relative;
     isolation: isolate;
     display: grid;
-    grid-template-columns: 2.5rem 1fr auto;
-    align-items: center;
-    gap: var(--space-s);
-    min-block-size: 3.5rem;
-    padding-block: var(--space-2xs);
+    align-content: space-between;
+    gap: var(--space-m);
+    block-size: 100%;
+    min-block-size: var(--hero-cell-min);
+    padding: var(--space-xs) var(--space-s) var(--space-s);
     text-decoration: none;
   }
 
-  /* A surface wipes up under the row on hover. */
-  .row::before {
+  /* A surface wipes up under the cell, and its top rule takes the planet's colour. */
+  .row::before,
+  .row::after {
     content: "";
     position: absolute;
     inset: 0;
     z-index: -1;
+    transition: scale var(--dur-slow) var(--ease-out);
+  }
+
+  .row::before {
     background: var(--surface);
     scale: 1 0;
     transform-origin: bottom;
-    transition: scale var(--dur-base) var(--ease-out);
+  }
+
+  .row::after {
+    inset-block: calc(var(--hairline) * -1) auto;
+    block-size: calc(var(--hairline) * 2);
+    background: var(--marker);
+    scale: 0 1;
+    transform-origin: left;
   }
 
   .row:hover::before,
   .row:focus-visible::before,
-  .row.is-active::before {
+  .row.is-active::before,
+  .row:hover::after,
+  .row:focus-visible::after,
+  .row.is-active::after {
     scale: 1 1;
   }
 
+  .row-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-2xs);
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--text-faint);
+    white-space: nowrap;
+  }
+
   .row .index {
-    padding-inline-start: var(--space-3xs);
+    transition: color var(--dur-fast) var(--ease-out);
   }
 
   .row-name {
     display: inline-flex;
     align-items: center;
     font-family: var(--font-display);
-    font-size: var(--step-3);
-    line-height: 1.1;
+    font-size: clamp(1.375rem, 16.5cqi, 2.5rem);
+    line-height: 1;
     letter-spacing: -0.01em;
-    transition: translate var(--dur-base) var(--ease-out);
+    white-space: nowrap;
   }
 
   .row-dot {
+    flex: none;
     inline-size: 0;
-    block-size: 0.45rem;
+    block-size: 0.2em;
     border-radius: 50%;
     background: var(--marker);
-    margin-inline-end: 0;
     transition:
-      inline-size var(--dur-fast) var(--ease-out),
-      margin var(--dur-fast) var(--ease-out);
-  }
-
-  .row-meta {
-    font-size: var(--step--1);
-  }
-
-  .row:hover .row-name,
-  .row:focus-visible .row-name,
-  .row.is-active .row-name {
-    translate: 0.5rem 0;
+      inline-size var(--dur-base) var(--ease-out),
+      margin var(--dur-base) var(--ease-out);
   }
 
   .row:hover .row-dot,
   .row:focus-visible .row-dot,
   .row.is-active .row-dot {
-    inline-size: 0.45rem;
-    margin-inline-end: 0.6rem;
+    inline-size: 0.2em;
+    margin-inline-end: 0.22em;
+  }
+
+  .row:hover .index,
+  .row:focus-visible .index,
+  .row.is-active .index {
+    color: var(--text);
   }
 
   .row:focus-visible {
     outline-offset: -2px;
   }
 
-  /* ---- Tablet and up: list beside the system -------------------------------- */
+  /* ---- Tablet: three cells to a row --------------------------------------------- */
   @media (width >= 40rem) {
     .layout {
       grid-template-areas:
-        "intro intro intro stage stage stage stage stage"
-        "list list list stage stage stage stage stage";
-      grid-template-rows: auto 1fr;
-      min-block-size: calc(100svh - 5rem);
-      row-gap: var(--space-xl);
+        "copy copy copy copy copy copy copy copy"
+        "stage stage stage stage stage stage stage stage"
+        "list list list list list list list list";
     }
 
     .stage {
+      aspect-ratio: var(--orbit-stage-tablet-ratio);
+    }
+
+    ol {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    li:nth-child(odd) {
+      border-inline-end: 0;
+    }
+
+    li:not(:nth-child(3n)) {
+      border-inline-end: var(--rule);
+    }
+  }
+
+  /* ---- Desktop: one screen, the dock along its foot ----------------------------- */
+  @media (width >= 64rem) {
+    .layout {
+      grid-template-areas:
+        "copy copy copy copy copy stage stage stage stage stage stage stage"
+        "list list list list list list list list list list list list";
+      grid-template-rows: 1fr auto;
+      min-block-size: calc(100svh - var(--hero-header-space));
+      padding-block: var(--space-m) 0;
+    }
+
+    /* The name overlaps the system: both share the row, the text on top. */
+    .intro-copy {
+      grid-area: 1 / 1 / 2 / -1;
+      z-index: 1;
+    }
+
+    /* The system runs under the header and off the right edge of the page. */
+    .stage {
+      grid-area: 1 / 4 / 2 / -1;
       aspect-ratio: auto;
       min-block-size: var(--orbit-stage-min);
-      margin: 0;
+      margin-block: calc(var(--hero-header-space) * -0.5) 0;
+      margin-inline: 0 calc(var(--page-margin) * -1.5);
     }
 
     .hud {
       padding-inline: 0;
     }
-  }
 
-  @media (width >= 64rem) {
-    .layout {
-      grid-template-areas:
-        "intro intro intro intro stage stage stage stage stage stage stage stage"
-        "list list list list stage stage stage stage stage stage stage stage";
+    /* The hint sits top right, level with the kicker, clear of the orbits. */
+    .hud-hint {
+      inset-block: calc(var(--hero-header-space) * 0.5) auto;
+      inset-inline-end: calc(var(--page-margin) * 1.5);
+    }
+
+    .name {
+      margin-block-end: var(--hero-name-sink);
+    }
+
+    /* One row of cells. The system stops at the dock's rule instead of showing through it. */
+    ol {
+      grid-template-columns: none;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+      background: var(--bg);
+    }
+
+    li,
+    li:not(:nth-child(3n)) {
+      border-block-end: 0;
+      border-inline-end: 0;
+    }
+
+    li + li {
+      border-inline-start: var(--rule);
+    }
+
+    /* The first cell's text stands on the page margin, under the name. */
+    li:first-child .row {
+      padding-inline-start: 0;
+    }
+
+    li:first-child .row::before,
+    li:first-child .row::after {
+      inset-inline-start: calc(var(--space-s) * -1);
+    }
+
+    .row {
+      padding-block-end: var(--space-m);
     }
   }
 

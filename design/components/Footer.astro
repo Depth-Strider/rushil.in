@@ -24,61 +24,63 @@ const year = new Date().getFullYear();
 
 <footer class="site-footer">
   <div class="wrap">
-    {email && (
-      <div class="contact">
-        <p class="label">{copy.footer.writeToMe}</p>
-        <div class="email-row">
-          <a class="email" href={`mailto:${email}`}>
-            {email}
-          </a>
-          <button class="copy" type="button" data-copy={email}>
-            <span data-copy-label data-copy={copy.footer.copy} data-copied={copy.footer.copied}>
-              {copy.footer.copy}
-            </span>
-          </button>
-          <span class="visually-hidden" aria-live="polite" data-copy-status />
+    <div class="top">
+      {email && (
+        <div class="contact">
+          <p class="label">{copy.footer.writeToMe}</p>
+          <div class="email-row">
+            <a class="email" href={`mailto:${email}`}>
+              {email}
+            </a>
+            <button class="copy" type="button" data-copy={email}>
+              <span data-copy-label data-copy={copy.footer.copy} data-copied={copy.footer.copied}>
+                {copy.footer.copy}
+              </span>
+            </button>
+            <span class="visually-hidden" aria-live="polite" data-copy-status />
+          </div>
         </div>
-      </div>
-    )}
+      )}
 
-    <div class="columns">
-      <nav aria-label={copy.footer.navLabel}>
-        <p class="label">{copy.footer.index}</p>
-        <ol role="list">
-          {links.map((l, i) => (
-            <li>
-              <span class="index">{pad(i + 1)}</span>
-              <a href={l.href}>{l.label}</a>
-              {l.external && <span aria-hidden="true"> ↗</span>}
-            </li>
-          ))}
-        </ol>
-      </nav>
-
-      {social.length > 0 && (
-        <div>
-          <p class="label">{copy.footer.elsewhere}</p>
-          <ul role="list">
-            {social.map((s) => (
+      <div class="columns">
+        <nav aria-label={copy.footer.navLabel}>
+          <p class="label">{copy.footer.index}</p>
+          <ol role="list">
+            {links.map((l, i) => (
               <li>
-                <a href={s.url} rel="me noopener">
-                  {s.label}
-                </a>
+                <span class="index">{pad(i + 1)}</span>
+                <a href={l.href}>{l.label}</a>
+                {l.external && <span aria-hidden="true"> ↗</span>}
+              </li>
+            ))}
+          </ol>
+        </nav>
+
+        {social.length > 0 && (
+          <div>
+            <p class="label">{copy.footer.elsewhere}</p>
+            <ul role="list">
+              {social.map((s) => (
+                <li>
+                  <a href={s.url} rel="me noopener">
+                    {s.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        <div>
+          <p class="label">{copy.footer.site}</p>
+          <ul role="list">
+            {extras.map((l) => (
+              <li>
+                <a href={l.href}>{l.label}</a>
               </li>
             ))}
           </ul>
         </div>
-      )}
-
-      <div>
-        <p class="label">{copy.footer.site}</p>
-        <ul role="list">
-          {extras.map((l) => (
-            <li>
-              <a href={l.href}>{l.label}</a>
-            </li>
-          ))}
-        </ul>
       </div>
     </div>
 
@@ -118,10 +120,22 @@ const year = new Date().getFullYear();
     font-size: var(--step--1);
   }
 
+  /* Contact beside the link columns on wide screens, above them elsewhere. */
+  .top {
+    display: grid;
+    gap: var(--space-2xl) var(--grid-gutter);
+  }
+
+  @media (width >= 64rem) {
+    .top {
+      grid-template-columns: 7fr 5fr;
+    }
+  }
+
   .contact {
     display: grid;
     gap: var(--space-2xs);
-    margin-block-end: var(--space-2xl);
+    align-content: start;
   }
 
   .email-row {
@@ -133,7 +147,7 @@ const year = new Date().getFullYear();
 
   .email {
     font-family: var(--font-display);
-    font-size: var(--step-4);
+    font-size: min(var(--step-4), 7.4vw); /* the whole address stays on one line on a phone */
     letter-spacing: var(--tracking-display);
     line-height: 1.1;
     text-decoration-thickness: 1px;
@@ -163,8 +177,9 @@ const year = new Date().getFullYear();
 
   .columns {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
     gap: var(--space-l) var(--grid-gutter);
+    align-content: start;
   }
 
   .columns .label {
