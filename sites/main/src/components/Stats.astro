@@ -18,26 +18,47 @@ const { stats } = Astro.props;
 </dl>
 
 <style>
+  /* A framed band of figures: lit top edge, hairline dividers, large ink-graded numbers. */
   .stats {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
-    border-block-start: var(--rule);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border: var(--rule);
+    border-radius: var(--radius-panel);
+    background: var(--sheen), var(--surface);
+    box-shadow: var(--edge-light), var(--shadow-float);
+    overflow: hidden;
+  }
+
+  @media (width >= 48rem) {
+    .stats {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
   }
 
   .stat {
-    display: grid;
-    gap: var(--space-s);
-    padding-block: var(--space-m);
-    padding-inline-end: var(--space-m);
-    border-block-end: var(--rule);
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    gap: var(--space-xs);
+    padding: var(--space-l) var(--space-m);
+    box-shadow:
+      calc(var(--hairline) * -1) 0 0 var(--border),
+      0 calc(var(--hairline) * -1) 0 var(--border);
   }
 
   .value {
     font-family: var(--font-display);
-    font-size: var(--step-5);
-    line-height: 1;
+    font-size: var(--step-display);
+    line-height: 0.9;
     letter-spacing: var(--tracking-display);
     font-variant-numeric: tabular-nums;
+    background: var(--ink-gradient);
+    background-clip: text;
+    color: transparent;
+  }
+
+  .label {
+    font-size: var(--step--2);
   }
 </style>
 

@@ -84,11 +84,15 @@ const isHome = Astro.url.pathname === "/";
     border-block-end: 1px solid transparent;
     transition:
       translate var(--dur-slow) var(--ease-in-out),
+      background-color var(--dur-base) var(--ease-out),
       border-color var(--dur-base) var(--ease-out);
   }
 
+  /* Once the page moves, the bar turns to frosted glass over the content. */
   .site-header.is-scrolled {
     border-block-end-color: var(--border);
+    background: var(--glass);
+    backdrop-filter: var(--glass-blur);
   }
 
   .site-header.is-hidden {

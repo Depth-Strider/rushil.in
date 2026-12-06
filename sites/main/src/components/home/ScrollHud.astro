@@ -21,10 +21,12 @@
     .hud {
       position: fixed;
       inset: auto var(--page-margin) var(--space-m) auto;
-      padding: var(--space-3xs) var(--space-xs);
+      padding: var(--space-2xs) var(--space-s);
       border: var(--rule);
       border-radius: var(--radius-pill);
-      background: var(--bg);
+      background: var(--glass);
+      backdrop-filter: var(--glass-blur);
+      box-shadow: var(--edge-light), var(--shadow-float);
       z-index: var(--z-grain);
       display: flex;
       align-items: center;
@@ -47,15 +49,16 @@
   .bar {
     position: relative;
     inline-size: 4rem;
-    block-size: 1px;
-    background: var(--border-strong);
+    block-size: 2px;
+    border-radius: var(--radius-pill);
+    background: var(--border);
     overflow: hidden;
   }
 
   .fill {
     position: absolute;
     inset: 0;
-    background: var(--text);
+    background: var(--accent);
     transform-origin: left;
     scale: var(--p, 0) 1;
   }
