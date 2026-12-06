@@ -7,6 +7,7 @@
 import BaseLayout from "./BaseLayout.astro";
 import Breadcrumbs from "../components/Breadcrumbs.astro";
 import DisciplineMarker from "../components/DisciplineMarker.astro";
+import PaperReader from "../components/PaperReader.astro";
 import { entryUrl, formatDate, type Entry } from "../lib/entries";
 import { copy } from "../config";
 // KaTeX styles for entries with maths. Its fonts only download on pages that use them.
@@ -21,7 +22,7 @@ interface Props {
   next?: Entry;
 }
 const { entry, trail, prev, next } = Astro.props;
-const { title, summary, disciplines, date, updated, tags, links } = entry.data;
+const { title, summary, disciplines, date, updated, tags, links, paper } = entry.data;
 const isExternal = (href: string) => /^https?:\/\//.test(href);
 ---
 
@@ -73,6 +74,8 @@ const isExternal = (href: string) => /^https?:\/\//.test(href);
     <div class="prose body">
       <slot />
     </div>
+
+    {paper && <PaperReader pdf={paper.pdf} pages={paper.pages} title={title} />}
 
     {tags.length > 0 && (
       <ul class="tags" role="list" aria-label={t.tags}>

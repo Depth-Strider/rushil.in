@@ -47,6 +47,9 @@ const core = z.object({
   links: z.array(z.object({ label: z.string().min(1), href: z.string().min(1) })).default([]),
   // Turn on maths: $inline$ and $$display$$ LaTeX in the body are rendered with KaTeX at build time.
   math: z.boolean().default(false),
+  // A PDF to read on the page. Page images live next to it: /files/paper.pdf ->
+  // /files/paper/page-01.webp, page-02.webp ... (see docs/ADDING-CONTENT.md).
+  paper: z.object({ pdf: z.string().min(1), pages: z.number().int().min(1) }).optional(),
 });
 
 const related = z

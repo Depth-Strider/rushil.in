@@ -1,6 +1,6 @@
 ---
 title: Global temperatures and investment in spaceflight
-summary: A statistical study asking whether rising global temperatures go along with more investment in spaceflight, using Pearson's correlation and regression.
+summary: A school mathematics study asking whether rising global temperatures go along with more investment in spaceflight, using Pearson's correlation and regression.
 disciplines: [mathematics]
 date: 2025-04-08
 tags: [statistics, correlation, regression, spaceflight, climate]
@@ -10,8 +10,11 @@ role: Author
 year: 2025
 stack: [Pearson's r, Linear regression, Min-max normalisation]
 links:
-  - label: Read the full paper (PDF)
-    href: /files/global-temperatures-and-spaceflight.pdf
+  - label: Read the paper
+    href: "#reader-title"
+paper:
+  pdf: /files/global-temperatures-and-spaceflight.pdf
+  pages: 15
 ---
 
 As climate change speeds up, the idea of humans living beyond Earth gets talked about more and
@@ -69,4 +72,4 @@ regression slopes have no real-world meaning. A stronger follow-up would use exa
 counts, include private companies such as SpaceX, and use multivariate analysis.
 
 Sources include NOAA Climate.gov, Our World in Data (CSIS Aerospace Security Project), NASA and
-UNHCR. The full list is in the PDF.
+UNHCR. The full list is at the end of the paper below.

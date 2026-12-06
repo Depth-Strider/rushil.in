@@ -102,7 +102,17 @@
     "role": "Role",
     "madeWith": "Made with",
     "empty": "Nothing here yet.",
-    "links": "Links and files"
+    "links": "Links and files",
+    "reader": {
+      "title": "Read the paper",
+      "original": "Original colours",
+      "download": "Download PDF",
+      "pageOf": "{n} / {count}",
+      "pageAlt": "Page {n} of {count} of the paper “{title}”",
+      "previous": "Previous page",
+      "next": "Next page",
+      "open": "Open this page full size"
+    }
   },
   "breadcrumb": "Breadcrumb",
   "breadcrumbHome": "Home",

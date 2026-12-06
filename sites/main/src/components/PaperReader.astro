@@ -1,0 +1,259 @@
+---
+/*
+  Reads a PDF on the page, without leaving the site. The pages are pre-rendered images
+  (see docs/ADDING-CONTENT.md, "A PDF to read on the page"), so it works on every phone.
+
+  On the dark theme the pages are inverted and blended into the background, so the paper
+  reads as light ink on the site's own dark colour; on the light theme the white of the
+  paper blends into the warm paper colour. "Original colours" shows the pages untouched.
+*/
+import { copy } from "../config";
+
+interface Props {
+  pdf: string;
+  pages: number;
+  title: string;
+}
+const { pdf, pages, title } = Astro.props;
+const t = copy.entry.reader;
+const base = pdf.replace(/\.pdf$/, "");
+const list = Array.from({ length: pages }, (_, i) => ({
+  n: i + 1,
+  src: `${base}/page-${String(i + 1).padStart(2, "0")}.webp`,
+}));
+const fill = (s: string, n: number) => s.replace("{n}", String(n)).replace("{count}", String(pages));
+---
+
+<section class="reader" aria-labelledby="reader-title" data-reader>
+  <div class="reader-head">
+    <div class="reader-title">
+      <h2 id="reader-title" class="label">
+        {t.title}
+      </h2>
+      <span class="count label" aria-live="polite" data-reader-count>
+        {fill(t.pageOf, 1)}
+      </span>
+    </div>
+    <div class="reader-tools">
+      <button type="button" class="tool arrow" aria-label={t.previous} data-reader-prev>
+        <span aria-hidden="true">←</span>
+      </button>
+      <button type="button" class="tool arrow" aria-label={t.next} data-reader-next>
+        <span aria-hidden="true">→</span>
+      </button>
+      <button type="button" class="tool" aria-pressed="false" data-reader-original>
+        {t.original}
+      </button>
+      <a class="tool" href={pdf} download>
+        {t.download} <span aria-hidden="true">↓</span>
+      </a>
+    </div>
+  </div>
+
+  <ol class="pages" role="list" tabindex="0" aria-label={t.title} data-reader-track data-lenis-prevent>
+    {list.map((p) => (
+      <li class="page">
+        <a class="sheet" href={`${pdf}#page=${p.n}`} target="_blank" rel="noopener" title={t.open}>
+          <img
+            src={p.src}
+            alt={fill(t.pageAlt, p.n).replace("{title}", title)}
+            width="1191"
+            height="1684"
+            loading={p.n === 1 ? "eager" : "lazy"}
+            decoding="async"
+          />
+        </a>
+        <span class="page-n label" aria-hidden="true">
+          {fill(t.pageOf, p.n)}
+        </span>
+      </li>
+    ))}
+  </ol>
+</section>
+
+<script>
+  for (const reader of document.querySelectorAll<HTMLElement>("[data-reader]")) {
+    const button = reader.querySelector<HTMLButtonElement>("[data-reader-original]");
+    button?.addEventListener("click", () => {
+      const on = button.getAttribute("aria-pressed") !== "true";
+      button.setAttribute("aria-pressed", String(on));
+      reader.classList.toggle("is-original", on);
+    });
+
+    // A sideways row of pages: swipe, scroll, arrow keys or the buttons move one page.
+    const track = reader.querySelector<HTMLElement>("[data-reader-track]")!;
+    const pages = [...track.children] as HTMLElement[];
+    const count = reader.querySelector<HTMLElement>("[data-reader-count]")!;
+    const template = count.textContent!.replace(/^\s*1/, "{n}");
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const current = () => {
+      const left = track.scrollLeft;
+      let best = 0;
+      pages.forEach((p, i) => {
+        if (
+          Math.abs(p.offsetLeft - track.offsetLeft - left) <
+          Math.abs(pages[best].offsetLeft - track.offsetLeft - left)
+        )
+          best = i;
+      });
+      return best;
+    };
+    const go = (i: number) => {
+      const p = pages[Math.max(0, Math.min(pages.length - 1, i))];
+      track.scrollTo({ left: p.offsetLeft - track.offsetLeft, behavior: reduce ? "auto" : "smooth" });
+    };
+    reader.querySelector("[data-reader-prev]")?.addEventListener("click", () => go(current() - 1));
+    reader.querySelector("[data-reader-next]")?.addEventListener("click", () => go(current() + 1));
+    track.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") (e.preventDefault(), go(current() + 1));
+      if (e.key === "ArrowLeft") (e.preventDefault(), go(current() - 1));
+    });
+    let frame = 0;
+    track.addEventListener("scroll", () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(
+        () => (count.textContent = template.replace("{n}", String(current() + 1))),
+      );
+    });
+  }
+</script>
+
+<style>
+  .reader {
+    display: grid;
+    gap: var(--space-m);
+    padding-block: var(--space-l) var(--space-2xl);
+    border-block-start: var(--rule);
+  }
+
+  .reader-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-s);
+  }
+
+  .reader-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+  }
+
+  .tool {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    min-height: var(--target-min);
+    padding-inline: var(--space-s);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-pill);
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: var(--step--1);
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+
+  .tool:hover,
+  .tool[aria-pressed="true"] {
+    background: var(--text);
+    color: var(--bg);
+  }
+
+  .tool:active {
+    transform: translateY(1px);
+  }
+
+  .reader-title {
+    display: flex;
+    gap: var(--space-s);
+    align-items: baseline;
+  }
+
+  .count {
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .arrow {
+    justify-content: center;
+    width: var(--target-min);
+    padding: 0;
+  }
+
+  /* One page tall enough to read, side by side; two or more fit across a wide screen. */
+  .pages {
+    --page-h: min(82svh, 62rem);
+
+    display: flex;
+    gap: var(--space-m);
+    margin: 0;
+    padding: 0 0 var(--space-s);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+    list-style: none;
+  }
+
+  .pages:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-offset);
+  }
+
+  .page {
+    flex: none;
+    display: grid;
+    gap: var(--space-2xs);
+    width: min(calc(var(--page-h) * 0.7071), 86vw);
+    scroll-snap-align: start;
+  }
+
+  .page img {
+    display: block;
+    width: 100%;
+    height: auto;
+    mix-blend-mode: multiply;
+  }
+
+  .sheet {
+    display: block;
+    border: var(--rule);
+    cursor: zoom-in;
+    transition: border-color var(--dur-fast) var(--ease-out);
+  }
+
+  .sheet:hover {
+    border-color: var(--border-strong);
+  }
+
+  .sheet:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-offset);
+  }
+
+  :global(html[data-theme="dark"]) .page img {
+    filter: invert(1) hue-rotate(180deg);
+    mix-blend-mode: screen;
+  }
+
+  .reader.is-original .page img {
+    filter: none;
+    mix-blend-mode: normal;
+  }
+
+  .page-n {
+    justify-self: end;
+  }
+
+  @media (width < 48rem) {
+    .arrow {
+      display: none;
+    }
+  }
+</style>

@@ -257,7 +257,9 @@
   /* Photos and figures in entries. */
   .prose img {
     display: block;
+    width: auto;
     max-width: 100%;
+    max-height: min(85svh, 56rem);
     height: auto;
   }
 
