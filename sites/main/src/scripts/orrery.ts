@@ -708,13 +708,6 @@ export function createOrrery(canvas: HTMLCanvasElement, scene: SceneSpec, opts: 
     ctx.textBaseline = "middle";
     if ("letterSpacing" in ctx) ctx.letterSpacing = "0.08em";
     keepClear = opts.obstacles?.() ?? [];
-    for (let q = 0; q < (Math.min(w, h) > 420 ? 4 : 0); q++) {
-      const a = (q / 4) * TAU;
-      project(Math.cos(a) * bezelR * 1.07, Math.sin(a) * bezelR * 1.07, 0);
-      const box = { x: px - 12, y: py - 7, w: 24, h: 14 };
-      if (keepClear.some((o) => overlaps(o, box))) continue;
-      text(String(q * 90).padStart(3, "0"), px, py, ink.faint, settle * 0.8, "center");
-    }
     ctx.setLineDash([2, 5]);
     ctx.strokeStyle = ink.border;
     ctx.globalAlpha = settle;

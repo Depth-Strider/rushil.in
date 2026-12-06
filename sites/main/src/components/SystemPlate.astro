@@ -65,10 +65,6 @@ const k = (C * 0.82) / (scene.extent * 1.2);
         />
       ))}
     </svg>
-    <span class="hud hud-view">
-      {copy.orbit.inclination} <b data-view-pitch>{orbital.hub.pitchDegrees}</b>° · {copy.orbit.azimuth}{" "}
-      <b data-view-yaw>000</b>°
-    </span>
   </div>
   <p class="plate-caption">
     <span>{number}</span>
@@ -154,18 +150,6 @@ const k = (C * 0.82) / (scene.extent * 1.2);
     text-transform: uppercase;
     color: var(--text-faint);
     pointer-events: none;
-  }
-
-  .hud b {
-    font-weight: 400;
-    color: var(--text-muted);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .hud-view {
-    position: absolute;
-    inset-block-start: 0;
-    inset-inline-start: 0;
   }
 
   .hint-fine {

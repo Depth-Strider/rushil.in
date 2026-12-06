@@ -2,7 +2,6 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Intro from "../components/Intro.astro";
 import OrbitalIndex from "../components/OrbitalIndex.astro";
-import Marquee from "../components/Marquee.astro";
 import Stats from "../components/Stats.astro";
 import Manifesto from "../components/home/Manifesto.astro";
 import WorkReel from "../components/home/WorkReel.astro";
@@ -54,10 +53,6 @@ const stats = [
 
   <div data-hud={copy.home.hudIndex}>
     <OrbitalIndex disciplines={hubs} />
-  </div>
-
-  <div data-hud={copy.home.interestsLabel}>
-    <Marquee items={about.interests} label={copy.home.interestsLabel} />
   </div>
 
   <Manifesto

@@ -17,8 +17,6 @@ const ARRIVAL_MS = 1200;
 export function initSystem(root: HTMLElement) {
   const canvas = root.querySelector<HTMLCanvasElement>("[data-orrery]")!;
   const scene = JSON.parse(root.querySelector("[data-scene]")!.textContent!) as SceneSpec;
-  const pitchOut = root.querySelector<HTMLElement>("[data-view-pitch]");
-  const yawOut = root.querySelector<HTMLElement>("[data-view-yaw]");
 
   // The entry links on the page that match a moon (the list below the heading).
   const links = new Map<string, HTMLAnchorElement[]>();
@@ -41,12 +39,6 @@ export function initSystem(root: HTMLElement) {
     },
     onSelect(target, e) {
       if (target.href) open(target.href, e);
-    },
-    onView(pitch, yaw) {
-      const p = String(pitch).padStart(2, "0");
-      const y = String(yaw).padStart(3, "0");
-      if (pitchOut && pitchOut.textContent !== p) pitchOut.textContent = p;
-      if (yawOut && yawOut.textContent !== y) yawOut.textContent = y;
     },
   });
 
