@@ -293,3 +293,38 @@ test("O15: on a phone the subjects are a plain list, one to a line", async ({ pa
     expect(box.width).toBeGreaterThan(list.width - 2);
   }
 });
+
+test("O16: a moon is looked at through the telescope, and its entry opens out of the eyepiece", async ({
+  page,
+}) => {
+  await page.goto("/linguistics/");
+  const root = "[data-system]";
+  await expect(page.locator(root)).toHaveAttribute("data-engine", "on");
+  await page.waitForTimeout(2500);
+  const href = await page.evaluate(
+    () =>
+      JSON.parse(document.querySelector("[data-system] [data-scene]")!.textContent!).bodies[0].href as string,
+  );
+  const at = (await spot(page, root, href))!;
+  await page.mouse.click(at.x, at.y);
+  // The eyepiece closes in on this page before the entry opens.
+  await expect(page.locator(".orbit-scope")).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`${href}$`));
+  // On the entry the eyepiece opens again and then leaves nothing behind.
+  await expect(page.locator(".orbit-scope")).toHaveCount(0, { timeout: 6000 });
+  await expect(page.locator("html")).not.toHaveAttribute("data-orbit-arrive");
+  await expect(page.locator("html")).not.toHaveAttribute("data-orbit-scope");
+  await expect(page.locator("main h1")).toBeVisible();
+});
+
+test("O17: under reduced motion a moon's link opens its entry at once", async ({ browser }) => {
+  const ctx = await browser.newContext({ reducedMotion: "reduce" });
+  const page = await ctx.newPage();
+  await page.goto("/linguistics/");
+  const link = page.locator("main a[href^='/notes/'], main a[href^='/work/']").first();
+  const href = await link.getAttribute("href");
+  await link.click();
+  await expect(page).toHaveURL(new RegExp(`${href}$`));
+  await expect(page.locator(".orbit-scope")).toHaveCount(0);
+  await ctx.close();
+});

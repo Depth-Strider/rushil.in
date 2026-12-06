@@ -9,10 +9,21 @@
 import { createOrrery } from "./orrery";
 import type { SceneSpec } from "./orrery";
 import { open } from "./orbital";
-import { clearIris, irisIn, takeHandoff } from "./transition";
+import {
+  clearIris,
+  irisIn,
+  motionAllowed,
+  prefetch,
+  remember,
+  scopeOut,
+  skipViewTransition,
+  takeHandoff,
+} from "./transition";
 
 /** How long the colour takes to shrink back into the planet, in milliseconds. */
 const ARRIVAL_MS = 1200;
+/** How long the flight to a moon and the eyepiece closing in on it take. */
+const SCOPE_MS = 1300;
 
 export function initSystem(root: HTMLElement) {
   const canvas = root.querySelector<HTMLCanvasElement>("[data-orrery]")!;
@@ -38,8 +49,44 @@ export function initSystem(root: HTMLElement) {
       orrery.setActive(target?.id ?? fromList);
     },
     onSelect(target, e) {
-      if (target.href) open(target.href, e);
+      if (!target.href) return;
+      if (e.metaKey || e.ctrlKey || !scene.bodies.some((b) => b.id === target.id))
+        return open(target.href, e);
+      look(target.id, target.href);
     },
+  });
+
+  // ---- Selecting a moon: fly to it and look at it through the telescope ------------
+  let looking = false;
+  const canvasAt = () => canvas.getBoundingClientRect();
+  const onScreen = (id: string) => {
+    const at = orrery.position(id);
+    const c = canvasAt();
+    return at ? { x: c.left + at.x, y: c.top + at.y, r: at.r } : null;
+  };
+  function look(id: string, href: string, from?: Element) {
+    if (looking) return;
+    if (!motionAllowed()) return open(href);
+    looking = true;
+    prefetch(href);
+    const body = scene.bodies.find((b) => b.id === id)!;
+    const colour = orrery.colourOf("centre");
+    remember({ id, colour, href: new URL(href, location.href).pathname, label: body.name, kind: "scope" });
+    // Nothing rides on top of the eyepiece: the pointer's label steps aside.
+    delete canvas.dataset.cursor;
+    document.querySelector("[data-cursor-dot]")?.classList.remove("is-label", "is-visible");
+    orrery.setActive(id);
+    orrery.flyTo(id, SCOPE_MS, () => {});
+    // If the moon is out of sight (scrolled away), the eyepiece closes on the link instead.
+    const at = onScreen(id);
+    const seen = !!at && at.x >= 0 && at.y >= 0 && at.x <= innerWidth && at.y <= innerHeight;
+    const b = from?.getBoundingClientRect();
+    const origin = b ? { x: b.left + b.width / 2, y: b.top + b.height / 2, r: 0 } : null;
+    scopeOut(colour, body.name, () => (seen ? onScreen(id) : origin), SCOPE_MS).then(() => open(href));
+  }
+
+  window.addEventListener("pageswap", (e) => {
+    if (looking) skipViewTransition(e);
   });
 
   root.dataset.engine = "on";
@@ -55,6 +102,12 @@ export function initSystem(root: HTMLElement) {
       a.addEventListener("pointerleave", off);
       a.addEventListener("focus", on);
       a.addEventListener("blur", off);
+      // The entry list runs the same telescope as the moon itself.
+      a.addEventListener("click", (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0 || !motionAllowed()) return;
+        e.preventDefault();
+        look(id, a.href, a);
+      });
     }
   }
 
@@ -78,6 +131,9 @@ export function initSystem(root: HTMLElement) {
   }
 
   window.addEventListener("pageshow", (e) => {
-    if (e.persisted) clearIris();
+    if (!e.persisted) return;
+    looking = false;
+    clearIris();
+    orrery.reset();
   });
 }

@@ -93,3 +93,17 @@ names them.
 - The loop stops when the canvas is off screen or the tab is hidden.
 - Without JavaScript a flat SVG of the same system is shown instead.
 - The home entrance waits for the loading intro: it starts on the window event `intro:done`.
+
+## Moons: the telescope
+
+Selecting a moon on a subject page (or its entry in the list below) runs the same
+shape of transition as a planet, with a different picture. The camera flies to the
+moon while the dark of the page closes in around it as a round eyepiece with a fine
+rim in the subject's colour; the eyepiece shuts and the entry's title is set in the
+dark. The entry page opens on that same dark (`OrbitArrival.astro`, `kind: "scope"`)
+and the eyepiece opens again from its title while the page comes into focus.
+
+Code: `scopeOut` / `scopeIn` in `src/scripts/transition.ts`, called from
+`src/scripts/system.ts` and `src/layouts/EntryLayout.astro`; styles in
+`design/orbit-transition.css`. Reduced motion and "Pause motion" open the link at once.
+Tests O16 and O17.

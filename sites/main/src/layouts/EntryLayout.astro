@@ -227,3 +227,24 @@ const isExternal = (href: string) => /^https?:\/\//.test(href);
     text-decoration-thickness: 1px;
   }
 </style>
+
+<script>
+  /*
+    Arriving from a moon on a subject page: the page opened on the dark of the
+    telescope (OrbitArrival.astro), and the eyepiece opens again from the title.
+  */
+  import { centreOf, clearIris, scopeIn, takeScope } from "../scripts/transition";
+
+  const html = document.documentElement;
+  const handoff = takeScope();
+  const title = document.querySelector<HTMLElement>(".entry-head h1");
+  if (handoff && title) {
+    scopeIn(handoff.colour, handoff.label, centreOf(title), 1250, () => delete html.dataset.orbitEntering);
+  } else if (html.dataset.orbitScope !== undefined) {
+    clearIris();
+  }
+
+  window.addEventListener("pageshow", (e) => {
+    if (e.persisted) clearIris();
+  });
+</script>
