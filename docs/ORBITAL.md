@@ -52,7 +52,7 @@ body always goes first. On subject pages moons show only their number until lit
 | `sites/main/src/config/home.json`                                   | `orbit`: inner and outer radius, period of the outer planet        |
 | `sites/main/src/lib/orbit.ts`                                       | Build time: turns config and entries into a JSON "scene"           |
 | `sites/main/src/scripts/orrery.ts`                                  | The renderer: camera, projection, drawing, pointer, standing still |
-| `sites/main/src/scripts/orbital.ts`                                 | Home page wiring: list rows, readout, leader line, fly-in          |
+| `sites/main/src/scripts/orbital.ts`                                 | Home page wiring: list rows, linked highlighting, fly-in           |
 | `sites/main/src/scripts/system.ts`                                  | Hub wiring: entry links and moons                                  |
 | `sites/main/src/scripts/transition.ts`                              | The flight from home into a subject page                           |
 | `design/orbit-transition.css`                                       | The colour disc used by the transition                             |
@@ -78,8 +78,8 @@ follow Kepler's third law). Moons: `moonPeriodSeconds` in `orbital.json`.
 **Fewer or more stars, dust, trail.** `orbital.json`: `stars`, `home.beltParticles`,
 `trailDegrees`. Set any of them to 0 to remove it.
 
-**Hide the lettering on the home planets.** `orbital.json` > `home.labels: false`. The list and
-the readout still name them.
+**Hide the lettering on the home planets.** `orbital.json` > `home.labels: false`. The list still
+names them.
 
 **Turn dragging off.** `orbital.json` > `view.dragToRotate: false`.
 

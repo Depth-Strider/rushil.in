@@ -8,7 +8,7 @@
      from the site (systems, moons).
   2. Ignition: the orbits collapse into the brand dot and the name rises.
   3. Hand-off: the screen splits open like shutters while the name flies
-     to the hero heading (#hero-name), so the intro becomes the page.
+     to the wordmark in the header ([data-intro-target]), so the intro becomes the page.
 
   Skippable (button or Esc), never shown under reduced motion or without
   JavaScript, and it never traps anyone: a failsafe ends it after 8 s.
@@ -524,8 +524,8 @@ const log = copy.intro.status.map((line) => fill(line, { systems: pad(systems), 
       }
       stage = "leaving";
 
-      // Fly the name onto the hero heading, if the page has one in view.
-      const target = document.getElementById("hero-name");
+      // Fly the name onto the wordmark in the header, if it is in view.
+      const target = document.querySelector("[data-intro-target]");
       const from = inner.getBoundingClientRect();
       const to = target?.getBoundingClientRect();
       if (to && to.width > 0 && to.bottom > 0) {

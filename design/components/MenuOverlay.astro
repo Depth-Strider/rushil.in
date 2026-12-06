@@ -3,6 +3,7 @@
   Full-screen numbered menu. A native modal <dialog>: it traps focus and closes on Esc.
   Focus returns to the Menu button on close. Numbers are generated from order.
 */
+import Email from "./Email.astro";
 import copy from "../copy.json";
 export interface MenuItem {
   label: string;
@@ -15,7 +16,8 @@ export interface MenuItem {
 interface Props {
   id: string;
   items: MenuItem[];
-  aside?: { label: string; href: string }[];
+  /** Extra links. An item with `mail` is an email address, kept from bots (Email.astro). */
+  aside?: { label: string; href?: string; mail?: string }[];
   asideTitle?: string;
 }
 const { id, items, aside = [], asideTitle = copy.menu.elsewhere } = Astro.props;
@@ -95,9 +97,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
         <p class="label">{asideTitle}</p>
         <ul role="list">
           {aside.map((a) => (
-            <li>
-              <a href={a.href}>{a.label}</a>
-            </li>
+            <li>{a.mail ? <Email address={a.mail} /> : <a href={a.href}>{a.label}</a>}</li>
           ))}
         </ul>
       </div>

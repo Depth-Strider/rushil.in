@@ -49,13 +49,13 @@ test("O1: the home orrery draws, and the list is still the menu", async ({ page 
   expect(await rows.count()).toBeGreaterThan(0);
 });
 
-test("O2: keyboard focus on a row lights its planet and shows its readout", async ({ page }) => {
+test("O2: keyboard focus on a row lights its planet", async ({ page }) => {
   await page.goto("/");
   const row = page.locator("[data-row]").first();
   const id = (await row.getAttribute("data-row"))!;
   await row.focus();
   await expect(page.locator("[data-orbital]")).toHaveAttribute("data-active", id);
-  await expect(page.locator(`[data-readout-for="${id}"]`)).toHaveClass(/is-active/);
+  await expect(row).toHaveClass(/is-active/);
 });
 
 test("O3: selecting a planet flies in and opens its hub", async ({ page }) => {
@@ -73,14 +73,14 @@ test("O3: selecting a planet flies in and opens its hub", async ({ page }) => {
 test("O4: dragging turns the view", async ({ page }) => {
   await page.goto("/");
   await page.waitForTimeout(2500);
-  const yaw = page.locator("[data-orbital] [data-view-yaw]");
-  const before = await yaw.textContent();
+  const root = page.locator("[data-orbital]");
+  const before = await root.getAttribute("data-yaw");
   const box = (await page.locator("[data-stage]").boundingBox())!;
   await page.mouse.move(box.x + box.width - 30, box.y + 120);
   await page.mouse.down();
   await page.mouse.move(box.x + box.width - 230, box.y + 160, { steps: 8 });
   await page.mouse.up();
-  await expect(yaw).not.toHaveText(before!);
+  await expect(root).not.toHaveAttribute("data-yaw", before!);
 });
 
 test("O5: reduced motion stands still, and a planet still opens its hub", async ({ browser }) => {
@@ -265,3 +265,18 @@ for (const via of ["planet", "row"]) {
     }
   });
 }
+
+test("O14: selecting the sun flies in and opens About out of its colour", async ({ page }) => {
+  await page.goto("/");
+  await page.waitForTimeout(2500);
+  const at = (await spot(page, "[data-orbital]", "centre"))!;
+  await page.mouse.move(at.x, at.y);
+  await page.waitForTimeout(300);
+  await page.mouse.click(at.x, at.y);
+  await page.waitForTimeout(400);
+  expect(await page.locator(".orbit-iris").count()).toBe(1);
+  await expect(page).toHaveURL(/\/about\/$/);
+  await page.waitForTimeout(1600);
+  expect(await page.locator(".orbit-iris").count()).toBe(0);
+  await expect(page.locator("html")).not.toHaveAttribute("data-orbit-arrive");
+});

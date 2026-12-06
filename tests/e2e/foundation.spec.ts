@@ -59,3 +59,22 @@ test("Orbital index: hovering a row lights its orbit", async ({ page }) => {
   await expect(page.locator("[data-orbital]")).toHaveAttribute("data-active", id!);
   await expect(page.locator(`.system[data-orbit="${id}"]`)).toHaveClass(/is-active/);
 });
+
+test("F9: the email address is not in the page until a visitor interacts", async ({ page, request }) => {
+  const html = await (await request.get("/about/")).text();
+  expect(html).not.toContain("mailto:");
+  expect(html).not.toMatch(/[\w.]+@[\w.]+\.\w+/);
+  await page.goto("/about/");
+  const link = page.locator("main a[data-mail]");
+  await expect(link).not.toHaveAttribute("href", /mailto:/);
+  await page.mouse.move(200, 200);
+  await expect(link).toHaveAttribute("href", /^mailto:.+@.+/);
+});
+
+test("F10: on a phone the main sections are on show without opening the menu", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/about/");
+  const links = page.getByRole("navigation", { name: "Quick links" }).getByRole("link");
+  expect(await links.count()).toBeGreaterThan(3);
+  for (const link of await links.all()) await expect(link).toBeInViewport();
+});

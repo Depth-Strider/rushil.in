@@ -4,6 +4,7 @@
   Portrait is an optional slot: set "portrait": { "src": "/images/portrait.jpg", "alt": "..." }
   and it appears; leave it null and the layout closes up to text only.
 */
+import Email from "@design/components/Email.astro";
 import PageLayout from "../layouts/PageLayout.astro";
 import about from "../config/about.json";
 import { site, navNumber, copy } from "../config";
@@ -33,7 +34,7 @@ const portrait = about.portrait as { src: string; alt: string } | null;
       </ul>
       {site.email && (
         <p>
-          {t.email} <a href={`mailto:${site.email}`}>{site.email}</a>.
+          {t.email} <Email address={site.email} />.
         </p>
       )}
       <p>
@@ -77,3 +78,29 @@ const portrait = about.portrait as { src: string; alt: string } | null;
     color: var(--text-muted);
   }
 </style>
+
+<script>
+  /*
+    Arriving from the home page's sun: the page opened covered in the sun's colour
+    (OrbitArrival.astro); the colour now shrinks into the amber full stop of the title.
+  */
+  import { clearIris, irisIn, takeHandoff } from "../scripts/transition";
+
+  const html = document.documentElement;
+  const handoff = takeHandoff("centre");
+  const title = document.querySelector<HTMLElement>("main h1");
+  if (handoff && title) {
+    const dot = () => {
+      const r = title.getBoundingClientRect();
+      const size = parseFloat(getComputedStyle(title).fontSize);
+      return { x: r.right - size * 0.12, y: r.bottom - size * 0.22, r: size * 0.06 };
+    };
+    irisIn(handoff.colour, handoff.label, dot, 1000, () => delete html.dataset.orbitEntering);
+  } else {
+    delete html.dataset.orbitArrive;
+    delete html.dataset.orbitEntering;
+  }
+  window.addEventListener("pageshow", (e) => {
+    if (e.persisted) clearIris();
+  });
+</script>

@@ -1,7 +1,10 @@
 ---
 /*
-  Global header: wordmark (links home), theme toggle and the Menu button.
+  Global header: wordmark (links home), the quick links, theme toggle and the Menu button.
   The menu items are passed in by the site, so this component holds no content.
+
+  The quick links are always on show: beside the wordmark on wide screens, as a second
+  row under it on phones and tablets. The Menu button opens the full menu.
 */
 import copy from "../copy.json";
 import Wordmark from "./Wordmark.astro";
@@ -13,7 +16,7 @@ interface Props {
   brand: { wordmark: string; wordmarkLight?: string };
   siteName: string;
   items: MenuItem[];
-  aside?: { label: string; href: string }[];
+  aside?: { label: string; href?: string; mail?: string }[];
 }
 const { homeHref, brand, siteName, items, aside } = Astro.props;
 const menuId = "site-menu";
@@ -22,7 +25,7 @@ const isHome = Astro.url.pathname === "/";
 
 <header class="site-header" id="top" data-autohide>
   <div class="wrap bar">
-    <a class="home" href={homeHref} aria-current={isHome ? "page" : undefined}>
+    <a class="home" href={homeHref} aria-current={isHome ? "page" : undefined} data-intro-target>
       <Wordmark
         src={brand.wordmark}
         srcLight={brand.wordmarkLight || undefined}
@@ -98,6 +101,7 @@ const isHome = Astro.url.pathname === "/";
 
   .bar {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     min-block-size: 5rem;
@@ -111,20 +115,39 @@ const isHome = Astro.url.pathname === "/";
     text-decoration: none;
   }
 
+  /* Phones and tablets: a row of its own under the wordmark, spread edge to edge. */
   .quick {
-    display: none;
-    margin-inline: auto var(--space-l);
-  }
-
-  @media (width >= 64rem) {
-    .quick {
-      display: block;
-    }
+    order: 1;
+    flex: 0 0 100%;
+    border-block-start: var(--rule);
   }
 
   .quick ol {
     display: flex;
-    gap: var(--space-l);
+    justify-content: space-between;
+    gap: var(--space-2xs);
+  }
+
+  .quick .q-index {
+    display: none;
+  }
+
+  @media (width >= 64rem) {
+    .quick {
+      order: 0;
+      flex: none;
+      margin-inline: auto var(--space-l);
+      border-block-start: 0;
+    }
+
+    .quick ol {
+      justify-content: start;
+      gap: var(--space-l);
+    }
+
+    .quick .q-index {
+      display: inline;
+    }
   }
 
   .quick a {

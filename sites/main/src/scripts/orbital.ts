@@ -2,12 +2,11 @@
   Home orrery behaviour: connects the canvas renderer (orrery.ts) to the page.
 
   - Linked highlighting: a list row lights its planet and the camera leans towards it;
-    a planet (or one of its moons) lights its row. A hairline joins row and planet.
-  - The instrument lettering shows the lit planet's period, radius and latest moon,
-    and the live tilt and bearing of the view.
+    a planet (or one of its moons) lights its row.
   - Selecting a planet, or its row in the list, runs the same transition: the camera
     flies into the planet and its colour fills the screen, then the hub opens out of
-    that colour (see transition.ts). A moon opens its entry, the sun opens About.
+    that colour (see transition.ts). A moon opens its entry; the sun flies
+    in the same way and opens About.
   - The entrance waits for the loading intro ("intro:done") when one is playing.
   - Reduced motion, or the footer's "Pause motion": everything stands still at today's
     positions; highlighting and links still work.
@@ -31,17 +30,12 @@ export function initOrbital(root: HTMLElement) {
   const canvas = root.querySelector<HTMLCanvasElement>("[data-orrery]")!;
   const stage = root.querySelector<HTMLElement>("[data-stage]")!;
   const scene = JSON.parse(root.querySelector("[data-scene]")!.textContent!) as SceneSpec;
-  const leader = root.querySelector<SVGSVGElement>("[data-leader]")!;
-  const line = leader.querySelector<SVGLineElement>("[data-leader-line]")!;
-  const pitchOut = root.querySelector<HTMLElement>("[data-view-pitch]");
-  const yawOut = root.querySelector<HTMLElement>("[data-view-yaw]");
 
-  const hud = root.querySelectorAll<HTMLElement>(".hud");
+  const hud = root.querySelectorAll<HTMLElement>(".hud, [data-keep-clear]");
   const parts = scene.bodies.map((b) => ({
     id: b.id,
     href: b.href,
     row: root.querySelector<HTMLElement>(`[data-row="${b.id}"]`),
-    readout: root.querySelector<HTMLElement>(`[data-readout-for="${b.id}"]`),
     fallback: root.querySelector<SVGGElement>(`.system[data-orbit="${b.id}"]`),
   }));
 
@@ -59,7 +53,7 @@ export function initOrbital(root: HTMLElement) {
       return -r.top / (r.height * 0.85);
     },
     obstacles() {
-      // The corner lettering of the stage, which the canvas labels must keep clear of.
+      // The hint, the lede and the name, which the canvas labels must keep clear of.
       const c = canvas.getBoundingClientRect();
       return [...hud].map((el): Box => {
         const r = el.getBoundingClientRect();
@@ -77,15 +71,12 @@ export function initOrbital(root: HTMLElement) {
     onSelect(target: Target, e) {
       if (!target.href) return;
       const href = target.href;
-      if (target.kind !== "body" || e.metaKey || e.ctrlKey) return open(href, e);
-      enter(target.id, href);
+      if (target.kind === "moon" || e.metaKey || e.ctrlKey) return open(href, e);
+      enter(target.id, href, target.label);
     },
-    onFrame: drawLeader,
-    onView(pitch, yaw) {
-      const p = String(pitch).padStart(2, "0");
-      const y = String(yaw).padStart(3, "0");
-      if (pitchOut && pitchOut.textContent !== p) pitchOut.textContent = p;
-      if (yawOut && yawOut.textContent !== y) yawOut.textContent = y;
+    onView(_pitch, yaw) {
+      // For the end-to-end tests: the bearing of the view, in whole degrees.
+      root.dataset.yaw = String(yaw);
     },
   });
   root.dataset.engine = "on";
@@ -100,35 +91,9 @@ export function initOrbital(root: HTMLElement) {
     for (const p of parts) {
       const on = p.id === id;
       p.row?.classList.toggle("is-active", on);
-      p.readout?.classList.toggle("is-active", on);
       p.fallback?.classList.toggle("is-active", on);
     }
     orrery.setActive(id, lean);
-    drawLeader();
-  }
-
-  function drawLeader() {
-    const part = parts.find((p) => p.id === activeId);
-    const at = part ? orrery.position(part.id) : null;
-    if (!part?.row || !at || rowId !== part.id || getComputedStyle(leader).display === "none") {
-      line.style.display = "none";
-      return;
-    }
-    const box = root.getBoundingClientRect();
-    const row = part.row.getBoundingClientRect();
-    const c = canvas.getBoundingClientRect();
-    const x1 = row.right + 12 - box.left;
-    const y1 = row.top + row.height / 2 - box.top;
-    const x2 = c.left + at.x - box.left;
-    const y2 = c.top + at.y - box.top;
-    // Stop the line on the ring around the planet, so it meets the ring exactly.
-    const len = Math.hypot(x2 - x1, y2 - y1);
-    const k = len > 0 ? Math.max(0, len - at.r - HALO) / len : 0;
-    line.setAttribute("x1", x1.toFixed(1));
-    line.setAttribute("y1", y1.toFixed(1));
-    line.setAttribute("x2", (x1 + (x2 - x1) * k).toFixed(1));
-    line.setAttribute("y2", (y1 + (y2 - y1) * k).toFixed(1));
-    line.style.display = "";
   }
 
   for (const p of parts) {
@@ -153,7 +118,6 @@ export function initOrbital(root: HTMLElement) {
     p.row.addEventListener("focus", on);
     p.row.addEventListener("blur", off);
   }
-  window.addEventListener("resize", drawLeader);
 
   // Coming back with the browser's back button: undo the fly-in.
   // ---- Into a planet: one transition for the planet and its row ------------------------
@@ -167,17 +131,17 @@ export function initOrbital(root: HTMLElement) {
     return { x: c.left + at.x, y: c.top + at.y, r: at.r };
   }
 
-  function enter(id: string, href: string) {
+  /** Fly into a planet (or the sun, id "centre") and open its page out of its colour. */
+  function enter(id: string, href: string, title?: string) {
     if (flying) return;
     if (!motionAllowed()) return open(href);
     flying = true;
     prefetch(href);
     rowId = null;
-    show(id, false);
-    line.style.display = "none";
+    show(id === "centre" ? null : id, false);
     root.classList.add("is-flying");
     const colour = orrery.colourOf(id);
-    const label = scene.bodies.find((b) => b.id === id)?.name ?? "";
+    const label = scene.bodies.find((b) => b.id === id)?.name ?? title ?? "";
     remember({ id, colour, href: new URL(href, location.href).pathname, label });
     orrery.flyTo(id, FLIGHT_MS, () => {});
     // If the planet is out of sight (on a phone the list sits below the system), the

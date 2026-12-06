@@ -10,6 +10,10 @@
     "elsewhere": "Elsewhere",
     "externalCv": "(opens the CV site)"
   },
+  "mail": {
+    "show": "Show email address",
+    "noscript": "Turn on JavaScript to see the email address."
+  },
   "footer": {
     "writeToMe": "Write to me",
     "copy": "Copy",
