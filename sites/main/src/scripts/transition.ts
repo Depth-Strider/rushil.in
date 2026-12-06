@@ -111,8 +111,17 @@ export function irisOut(colour: string, label: string, track: () => Spot, ms: nu
   Take over from the cover the page opened with (OrbitArrival.astro): the name lifts
   away, then the colour shrinks back into the (moving) body and dissolves into it.
   `onClear` runs once most of the page is uncovered, to let its content rise in.
+  With `dissolve` off, the disc does not fade at the end: it closes exactly onto the
+  spot `track` gives (used to land on the amber full stop of a title).
 */
-export function irisIn(colour: string, label: string, track: () => Spot, ms: number, onClear: () => void) {
+export function irisIn(
+  colour: string,
+  label: string,
+  track: () => Spot,
+  ms: number,
+  onClear: () => void,
+  dissolve = true,
+) {
   const { el, text } = disc(colour, label);
   const fallback = { x: innerWidth / 2, y: innerHeight / 2, r: 0 };
   const start = track() ?? fallback;
@@ -130,7 +139,7 @@ export function irisIn(colour: string, label: string, track: () => Spot, ms: num
       text.style.opacity = (1 - out(clamp01(t / 0.3))).toFixed(3);
       text.style.transform = `translateY(${(-out(clamp01(t / 0.3)) * 0.2).toFixed(3)}em)`;
       // In the last stretch the flat colour dissolves into the shaded planet beneath it.
-      el.style.opacity = String(1 - clamp01((t - 0.8) / 0.2));
+      if (dissolve) el.style.opacity = String(1 - clamp01((t - 0.8) / 0.2));
       if (!cleared && t > 0.5) {
         cleared = true;
         onClear();
@@ -143,6 +152,44 @@ export function irisIn(colour: string, label: string, track: () => Spot, ms: num
     };
     requestAnimationFrame(frame);
   });
+}
+
+/**
+  Where the amber full stop after a title is drawn, in viewport pixels. Titles get it
+  from CSS (.stop::after), which cannot be measured, so the same glyph is put in as a
+  real element (it looks and sits exactly the same), and the ink of the glyph is found
+  from the font's own measurements.
+*/
+export function fullStop(title: HTMLElement): () => Spot {
+  title.classList.add("stop-real");
+  let dot = title.querySelector<HTMLElement>(":scope > .stop-dot");
+  if (!dot) {
+    dot = document.createElement("span");
+    dot.className = "stop-dot";
+    dot.setAttribute("aria-hidden", "true");
+    dot.textContent = ".";
+    title.append(dot);
+  }
+  const glyph = dot.firstChild!;
+  const ctx = document.createElement("canvas").getContext("2d")!;
+  return () => {
+    const range = document.createRange();
+    range.selectNodeContents(glyph);
+    const box = range.getBoundingClientRect();
+    if (!box.width) return null;
+    const css = getComputedStyle(dot!);
+    ctx.font = `${css.fontStyle} ${css.fontWeight} ${css.fontSize} ${css.fontFamily}`;
+    const m = ctx.measureText(".");
+    // The glyph box's top is the font's ascent above the baseline.
+    const baseline = box.top + m.fontBoundingBoxAscent;
+    const w = m.actualBoundingBoxRight + m.actualBoundingBoxLeft;
+    const h = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
+    return {
+      x: box.left - m.actualBoundingBoxLeft + w / 2,
+      y: baseline - m.actualBoundingBoxAscent + h / 2,
+      r: Math.max(w, h) / 2,
+    };
+  };
 }
 
 /** Remove any disc left behind (coming back to a page from the browser's cache). */

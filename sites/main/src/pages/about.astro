@@ -82,20 +82,23 @@ const portrait = about.portrait as { src: string; alt: string } | null;
 <script>
   /*
     Arriving from the home page's sun: the page opened covered in the sun's colour
-    (OrbitArrival.astro); the colour now shrinks into the amber full stop of the title.
+    (OrbitArrival.astro); the colour now closes onto the amber full stop of the title and
+    becomes it.
   */
-  import { clearIris, irisIn, takeHandoff } from "../scripts/transition";
+  import { clearIris, fullStop, irisIn, takeHandoff } from "../scripts/transition";
 
   const html = document.documentElement;
   const handoff = takeHandoff("centre");
   const title = document.querySelector<HTMLElement>("main h1");
   if (handoff && title) {
-    const dot = () => {
-      const r = title.getBoundingClientRect();
-      const size = parseFloat(getComputedStyle(title).fontSize);
-      return { x: r.right - size * 0.12, y: r.bottom - size * 0.22, r: size * 0.06 };
-    };
-    irisIn(handoff.colour, handoff.label, dot, 1000, () => delete html.dataset.orbitEntering);
+    irisIn(
+      handoff.colour,
+      handoff.label,
+      fullStop(title),
+      1100,
+      () => delete html.dataset.orbitEntering,
+      false,
+    );
   } else {
     delete html.dataset.orbitArrive;
     delete html.dataset.orbitEntering;
