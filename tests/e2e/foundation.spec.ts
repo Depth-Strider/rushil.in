@@ -67,7 +67,7 @@ test("F9: the email address is not in the page until a visitor interacts", async
   await page.goto("/about/");
   const link = page.locator("main a[data-mail]");
   await expect(link).not.toHaveAttribute("href", /mailto:/);
-  await page.mouse.move(200, 200);
+  await page.mouse.move(200, 200, { steps: 4 });
   await expect(link).toHaveAttribute("href", /^mailto:.+@.+/);
 });
 

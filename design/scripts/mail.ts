@@ -9,9 +9,20 @@ export const decodeMail = (code: string) => [...atob(code)].reverse().join("");
 // scrolling (and the browser restoring a position) fires it with no one there.
 const EVENTS = ["pointermove", "pointerdown", "touchstart", "keydown", "wheel"] as const;
 let started = false;
+let lastAt: string | null = null;
 
 function reveal(e: Event) {
   if (!e.isTrusted) return;
+  // Browsers send a "pointer moved" event of their own when the page shifts under
+  // a still cursor (fonts loading, layout settling), at the cursor's old spot.
+  // So a move counts only once the pointer is somewhere it was not before.
+  if (e instanceof PointerEvent && e.type === "pointermove") {
+    const at = `${e.clientX},${e.clientY}`;
+    if (lastAt === null || lastAt === at) {
+      lastAt = at;
+      return;
+    }
+  }
   for (const type of EVENTS) window.removeEventListener(type, reveal, true);
   document.querySelectorAll<HTMLAnchorElement>("a[data-mail]").forEach((a) => {
     const address = decodeMail(a.dataset.mail!);
