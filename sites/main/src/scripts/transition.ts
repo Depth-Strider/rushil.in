@@ -22,6 +22,8 @@ export interface Handoff {
   href: string;
   /** The subject's name, set on the colour while the page changes. */
   label: string;
+  /** "scope" for a moon: the telescope eyepiece instead of the colour disc. */
+  kind?: "iris" | "scope";
   at: number;
 }
 
@@ -46,6 +48,19 @@ export function takeHandoff(id: string): Handoff | null {
     sessionStorage.removeItem(KEY);
     const h = raw ? (JSON.parse(raw) as Handoff) : null;
     return h && h.id === id && Date.now() - h.at < MAX_AGE_MS ? h : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The telescope hand-off for this page (a moon's entry), matched by path. Read once. */
+export function takeScope(): Handoff | null {
+  try {
+    const raw = sessionStorage.getItem(KEY);
+    const h = raw ? (JSON.parse(raw) as Handoff) : null;
+    if (!h || h.kind !== "scope" || h.href !== location.pathname) return null;
+    sessionStorage.removeItem(KEY);
+    return Date.now() - h.at < MAX_AGE_MS ? h : null;
   } catch {
     return null;
   }
@@ -192,9 +207,121 @@ export function fullStop(title: HTMLElement): () => Spot {
   };
 }
 
+/*
+  The telescope, for moons. Where a planet floods the screen with its colour, a moon is
+  looked at: the dark of the page closes in around it as an eyepiece, with a fine rim
+  in the moon's colour, then the eyepiece shuts and the entry's title is set in the dark.
+  The entry page opens on that same dark and the eyepiece opens again from the centre
+  of its title, with the page coming into focus as it widens.
+*/
+function scope(colour: string, label: string) {
+  const el = document.createElement("div");
+  el.className = "orbit-scope";
+  el.setAttribute("aria-hidden", "true");
+  el.style.setProperty("--scope-rim", colour);
+  const rim = document.createElement("span");
+  rim.className = "orbit-scope-rim";
+  const text = document.createElement("span");
+  text.className = "orbit-iris-label orbit-scope-label";
+  text.textContent = label;
+  el.append(rim, text);
+  document.body.append(el);
+  return { el, rim, text };
+}
+
+/** Cut a soft-edged eyepiece of radius r at (x, y) out of the dark, and ring it. */
+function aperture(el: HTMLElement, rim: HTMLElement, x: number, y: number, r: number, rimShown: number) {
+  const R = Math.max(r, 0);
+  const soft = Math.min(R * 0.18, 28);
+  const m = `radial-gradient(circle at ${x.toFixed(1)}px ${y.toFixed(1)}px, transparent ${Math.max(R - soft, 0).toFixed(1)}px, black ${R.toFixed(1)}px)`;
+  el.style.maskImage = m;
+  el.style.webkitMaskImage = m;
+  rim.style.transform = `translate(${(x - R).toFixed(1)}px, ${(y - R).toFixed(1)}px)`;
+  rim.style.width = rim.style.height = `${(2 * R).toFixed(1)}px`;
+  rim.style.opacity = (R < 1 ? 0 : rimShown).toFixed(3);
+}
+
+/** The eyepiece's size while it rests on the moon. */
+const lens = () => Math.max(56, Math.min(innerWidth, innerHeight) * 0.17);
+
+export function scopeOut(colour: string, label: string, track: () => Spot, ms: number) {
+  const { el, rim, text } = scope(colour, label);
+  letter(text, 0);
+  const t0 = performance.now();
+  let last = { x: innerWidth / 2, y: innerHeight / 2, r: 0 };
+  return new Promise<HTMLElement>((resolve) => {
+    const frame = (now: number) => {
+      const t = clamp01((now - t0) / ms);
+      last = track() ?? last;
+      const L = lens();
+      const big = cover(last.x, last.y);
+      // Close in on the moon while the camera flies, hold a beat, then shut.
+      const find = ease(clamp01(t / 0.55));
+      const shut = ease(clamp01((t - 0.66) / 0.24));
+      const r = (big + (L - big) * find) * (1 - shut);
+      aperture(el, rim, last.x, last.y, r, clamp01(t / 0.3));
+      letter(text, out(clamp01((t - 0.84) / 0.16)));
+      if (t < 1) requestAnimationFrame(frame);
+      else resolve(el);
+    };
+    requestAnimationFrame(frame);
+  });
+}
+
+export function scopeIn(colour: string, label: string, track: () => Spot, ms: number, onClear: () => void) {
+  const { el, rim, text } = scope(colour, label);
+  const html = document.documentElement;
+  const fallback = { x: innerWidth / 2, y: innerHeight / 3, r: 0 };
+  aperture(el, rim, fallback.x, fallback.y, 0, 0);
+  delete html.dataset.orbitArrive;
+  const t0 = performance.now();
+  let cleared = false;
+  return new Promise<void>((resolve) => {
+    const frame = (now: number) => {
+      const t = clamp01((now - t0) / ms);
+      const at = track() ?? fallback;
+      const big = cover(at.x, at.y);
+      const L = lens();
+      // The name lifts away, the eyepiece opens to its resting size, then widens out.
+      const fade = out(clamp01(t / 0.25));
+      text.style.opacity = (1 - fade).toFixed(3);
+      text.style.transform = `translateY(${(-fade * 0.2).toFixed(3)}em)`;
+      const open1 = out(clamp01((t - 0.12) / 0.3));
+      const open2 = ease(clamp01((t - 0.42) / 0.58));
+      const r = L * open1 + (big - L) * open2;
+      aperture(el, rim, at.x, at.y, r, 1 - clamp01((t - 0.7) / 0.3));
+      html.style.setProperty("--scope-blur", `${(10 * (1 - clamp01((t - 0.15) / 0.75))).toFixed(2)}px`);
+      if (!cleared && t > 0.45) {
+        cleared = true;
+        onClear();
+      }
+      if (t < 1) requestAnimationFrame(frame);
+      else {
+        el.remove();
+        html.style.removeProperty("--scope-blur");
+        delete html.dataset.orbitScope;
+        resolve();
+      }
+    };
+    requestAnimationFrame(frame);
+  });
+}
+
+/** The centre of an element, as a spot for the eyepiece to open from. */
+export function centreOf(el: Element): () => Spot {
+  // The text's own box, not the element's: a heading's box spans the whole column.
+  const range = document.createRange();
+  range.selectNodeContents(el);
+  return () => {
+    const b = range.getBoundingClientRect();
+    return b.width ? { x: b.left + b.width / 2, y: b.top + b.height / 2, r: 0 } : null;
+  };
+}
+
 /** Remove any disc left behind (coming back to a page from the browser's cache). */
 export function clearIris() {
-  document.querySelectorAll(".orbit-iris").forEach((el) => el.remove());
+  document.querySelectorAll(".orbit-iris, .orbit-scope").forEach((el) => el.remove());
+  delete document.documentElement.dataset.orbitScope;
   delete document.documentElement.dataset.orbitArrive;
   delete document.documentElement.dataset.orbitEntering;
 }

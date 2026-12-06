@@ -46,4 +46,49 @@
     opacity: 0;
     translate: 0 1.5rem;
   }
+
+  /* The telescope, for moons: the page's own dark with an eyepiece cut out of it. */
+  .orbit-scope,
+  html[data-orbit-arrive][data-orbit-scope]::after {
+    padding-inline: var(--page-margin);
+    background: var(--bg);
+    color: var(--text);
+    font-size: var(--step-5);
+    white-space: normal;
+    text-align: center;
+  }
+
+  .orbit-scope {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-orbit-iris);
+    display: grid;
+    place-items: center;
+    padding-inline: var(--page-margin);
+    pointer-events: none;
+    font-family: var(--font-display);
+    font-size: var(--step-5);
+    font-style: italic;
+    text-align: center;
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-display);
+  }
+
+  /* The eyepiece's rim: a fine ring in the moon's colour, with a fainter outer ring. */
+  .orbit-scope-rim {
+    position: absolute;
+    inset: 0 auto auto 0;
+    border: 1.5px solid var(--scope-rim);
+    border-radius: 50%;
+    box-shadow:
+      0 0 0 0.6rem color-mix(in oklab, var(--scope-rim) 10%, transparent),
+      0 0 0 calc(0.6rem + 1px) color-mix(in oklab, var(--scope-rim) 35%, transparent),
+      inset 0 0 2rem color-mix(in oklab, var(--scope-rim) 25%, transparent);
+    will-change: transform, width, height;
+  }
+
+  /* The entry comes into focus as the eyepiece opens. */
+  html[data-orbit-scope] main {
+    filter: blur(var(--scope-blur, 10px));
+  }
 }
