@@ -279,4 +279,6 @@ test("O14: selecting the sun flies in and opens About out of its colour", async 
   await page.waitForTimeout(1600);
   expect(await page.locator(".orbit-iris").count()).toBe(0);
   await expect(page.locator("html")).not.toHaveAttribute("data-orbit-arrive");
+  // The colour closed onto the title's full stop, which is now a real, visible element.
+  await expect(page.locator("main h1 .stop-dot")).toBeVisible();
 });

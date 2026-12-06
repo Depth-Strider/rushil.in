@@ -281,4 +281,13 @@
     content: ".";
     color: var(--brand-dot);
   }
+
+  .stop-dot {
+    color: var(--brand-dot);
+  }
+
+  /* The same full stop as a real element, where a script needs to find it on screen. */
+  .stop.stop-real::after {
+    content: none;
+  }
 }
