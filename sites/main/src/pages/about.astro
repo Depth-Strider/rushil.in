@@ -4,6 +4,7 @@
   Portrait is an optional slot: set "portrait": { "src": "/images/portrait.jpg", "alt": "..." }
   and it appears; leave it null and the layout closes up to text only.
 */
+import Email from "@design/components/Email.astro";
 import PageLayout from "../layouts/PageLayout.astro";
 import about from "../config/about.json";
 import { site, navNumber, copy } from "../config";
@@ -33,7 +34,7 @@ const portrait = about.portrait as { src: string; alt: string } | null;
       </ul>
       {site.email && (
         <p>
-          {t.email} <a href={`mailto:${site.email}`}>{site.email}</a>.
+          {t.email} <Email address={site.email} />.
         </p>
       )}
       <p>

@@ -1,0 +1,37 @@
+---
+/*
+  An email link that address-harvesting bots cannot read.
+
+  The address is never written into the page. The HTML carries it scrambled
+  (reversed, then base64), and design/scripts/mail.ts puts the real address and
+  mailto: link in place only once a visitor moves, scrolls, taps or presses a key.
+  A program that only downloads the page, or loads it without interacting, sees
+  no address at all. Without JavaScript the link is hidden and a short note is shown.
+*/
+import copy from "../copy.json";
+
+interface Props {
+  address: string;
+  class?: string;
+}
+const { address, class: className, ...rest } = Astro.props;
+const code = Buffer.from([...address].reverse().join("")).toString("base64");
+---
+
+<a class:list={[className]} href="#top" data-mail={code} {...rest}>
+  {copy.mail.show}
+</a>
+<noscript>
+  <span class="mail-noscript">{copy.mail.noscript}</span>
+</noscript>
+
+<style is:global>
+  html:not(.js) a[data-mail] {
+    display: none;
+  }
+</style>
+
+<script>
+  import { initMail } from "../scripts/mail";
+  initMail();
+</script>

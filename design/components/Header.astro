@@ -1,7 +1,13 @@
 ---
 /*
-  Global header: wordmark (links home), theme toggle and the Menu button.
+  Global header: wordmark (links home), the quick links, theme toggle and the Menu button.
   The menu items are passed in by the site, so this component holds no content.
+
+  The quick links are always on show: beside the wordmark on wide screens, as a second
+  row under it on phones and tablets. The Menu button opens the full menu.
+
+  `brandAfter` (a CSS selector) keeps the wordmark out of the header while that element
+  is on screen, so a page that already shows the name large does not show it twice.
 */
 import copy from "../copy.json";
 import Wordmark from "./Wordmark.astro";
@@ -13,14 +19,20 @@ interface Props {
   brand: { wordmark: string; wordmarkLight?: string };
   siteName: string;
   items: MenuItem[];
-  aside?: { label: string; href: string }[];
+  aside?: { label: string; href?: string; mail?: string }[];
+  brandAfter?: string;
 }
-const { homeHref, brand, siteName, items, aside } = Astro.props;
+const { homeHref, brand, siteName, items, aside, brandAfter } = Astro.props;
 const menuId = "site-menu";
 const isHome = Astro.url.pathname === "/";
 ---
 
-<header class="site-header" id="top" data-autohide>
+<header
+  class:list={["site-header", brandAfter && "brand-away"]}
+  id="top"
+  data-autohide
+  data-brand-after={brandAfter}
+>
   <div class="wrap bar">
     <a class="home" href={homeHref} aria-current={isHome ? "page" : undefined}>
       <Wordmark
@@ -98,9 +110,22 @@ const isHome = Astro.url.pathname === "/";
 
   .bar {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     min-block-size: 5rem;
+  }
+
+  /* The wordmark waits while the page itself is showing the name (see brandAfter). */
+  .bar > .home {
+    transition:
+      opacity var(--dur-slow) var(--ease-out),
+      visibility var(--dur-slow);
+  }
+
+  :global(html.js) .brand-away .bar > .home {
+    opacity: 0;
+    visibility: hidden;
   }
 
   .home {
@@ -111,20 +136,39 @@ const isHome = Astro.url.pathname === "/";
     text-decoration: none;
   }
 
+  /* Phones and tablets: a row of its own under the wordmark, spread edge to edge. */
   .quick {
-    display: none;
-    margin-inline: auto var(--space-l);
-  }
-
-  @media (width >= 64rem) {
-    .quick {
-      display: block;
-    }
+    order: 1;
+    flex: 0 0 100%;
+    border-block-start: var(--rule);
   }
 
   .quick ol {
     display: flex;
-    gap: var(--space-l);
+    justify-content: space-between;
+    gap: var(--space-2xs);
+  }
+
+  .quick .q-index {
+    display: none;
+  }
+
+  @media (width >= 64rem) {
+    .quick {
+      order: 0;
+      flex: none;
+      margin-inline: auto var(--space-l);
+      border-block-start: 0;
+    }
+
+    .quick ol {
+      justify-content: start;
+      gap: var(--space-l);
+    }
+
+    .quick .q-index {
+      display: inline;
+    }
   }
 
   .quick a {
@@ -201,3 +245,16 @@ const isHome = Astro.url.pathname === "/";
     block-size: 0.6rem;
   }
 </style>
+
+<script>
+  // brandAfter: show the wordmark only once the element it names has scrolled away.
+  const header = document.querySelector<HTMLElement>("[data-brand-after]");
+  const target = header?.dataset.brandAfter ? document.querySelector(header.dataset.brandAfter) : null;
+  if (header && target) {
+    new IntersectionObserver(([entry]) => header.classList.toggle("brand-away", entry.isIntersecting), {
+      rootMargin: "-80px 0px 0px 0px",
+    }).observe(target);
+  } else {
+    header?.classList.remove("brand-away");
+  }
+</script>

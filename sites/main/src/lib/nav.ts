@@ -41,7 +41,7 @@ export async function getMenu(pathname: string) {
   );
 
   const aside = [
-    ...(site.email ? [{ label: site.email, href: `mailto:${site.email}` }] : []),
+    ...(site.email ? [{ label: "Email", mail: site.email }] : []),
     ...site.social.map((s) => ({ label: s.label, href: s.url })),
   ];
 

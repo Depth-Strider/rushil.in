@@ -10,7 +10,7 @@ most changes are a one-line edit.
 design/                 Shared by both sites
   tokens.css            Every colour, type size, space, duration. The ONLY place raw values may appear.
   base.css              Reset, typography, layout primitives (.wrap, .grid, .prose, .label, .index)
-  components/           Header, MenuOverlay, Footer, ThemeToggle, ThemeScript, Wordmark, SkipLink
+  components/           Header, MenuOverlay, Footer, Email, ThemeToggle, ThemeScript, Wordmark, SkipLink
 sites/main/             rushil.in (Astro, static output)
   src/config/           site.json, navigation.json, home.json, disciplines.json, about.json
   src/config/index.ts   Loads and validates the JSON files (bad value = build error naming file + field)
@@ -69,6 +69,9 @@ only has to read the same sources: entries through `src/lib/entries.ts`, setting
 through `src/config/index.ts` (`site`, `navigation`, `home`, `disciplines`, `copy`), the orbit
 through `src/lib/orbit.ts`. Swap the components, layouts and `design/` CSS; leave `src/config/`,
 `src/content/` and `src/lib/` as they are.
+
+**Show an email address.** Always use `<Email address={...} />` from `design/components/Email.astro`,
+never a plain `mailto:` link: it keeps the address out of the page's HTML so bots cannot collect it.
 
 **Reorder or rename the menu.** Edit `navigation.json`. Numbers are generated from order.
 

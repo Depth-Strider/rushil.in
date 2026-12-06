@@ -4,6 +4,7 @@
   Everything is passed in, so both sites can use it.
 */
 import copy from "../copy.json";
+import Email from "./Email.astro";
 interface Link {
   label: string;
   href: string;
@@ -29,10 +30,8 @@ const year = new Date().getFullYear();
         <div class="contact">
           <p class="label">{copy.footer.writeToMe}</p>
           <div class="email-row">
-            <a class="email" href={`mailto:${email}`}>
-              {email}
-            </a>
-            <button class="copy" type="button" data-copy={email}>
+            <Email class="email" address={email} />
+            <button class="copy" type="button" data-copy-mail>
               <span data-copy-label data-copy={copy.footer.copy} data-copied={copy.footer.copied}>
                 {copy.footer.copy}
               </span>
@@ -246,6 +245,8 @@ const year = new Date().getFullYear();
 </style>
 
 <script>
+  import { decodeMail } from "../scripts/mail";
+
   // Pause all ambient motion (orbits, ribbon, grain): WCAG 2.2.2. Remembered across visits.
   const root = document.documentElement;
   document.querySelectorAll<HTMLButtonElement>("[data-motion-toggle]").forEach((b) => {
@@ -267,12 +268,13 @@ const year = new Date().getFullYear();
     });
   });
 
-  document.querySelectorAll<HTMLButtonElement>("[data-copy]").forEach((button) => {
+  document.querySelectorAll<HTMLButtonElement>("[data-copy-mail]").forEach((button) => {
     const label = button.querySelector("[data-copy-label]")!;
     const status = button.parentElement?.querySelector("[data-copy-status]");
     button.addEventListener("click", async () => {
       try {
-        await navigator.clipboard.writeText(button.dataset.copy ?? "");
+        const code = button.parentElement?.querySelector<HTMLElement>("[data-mail]")?.dataset.mail;
+        await navigator.clipboard.writeText(code ? decodeMail(code) : "");
         label.textContent = label.dataset.copied ?? "";
         if (status) status.textContent = "Email address copied";
       } catch {

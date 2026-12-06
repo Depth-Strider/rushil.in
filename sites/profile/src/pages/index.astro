@@ -11,6 +11,7 @@ import "@design/tokens.css";
 import "@design/base.css";
 import "@design/motion.css";
 
+import Email from "@design/components/Email.astro";
 import ThemeScript from "@design/components/ThemeScript.astro";
 import SkipLink from "@design/components/SkipLink.astro";
 import ThemeToggle from "@design/components/ThemeToggle.astro";
@@ -176,9 +177,7 @@ const sectionCount = sections.length + 2;
         <ul class="contact-list" role="list" data-reveal>
           {site.email && (
             <li>
-              <a class="email" href={`mailto:${site.email}`}>
-                {site.email}
-              </a>
+              <Email class="email" address={site.email} />
             </li>
           )}
           {site.social.map((s) => (
