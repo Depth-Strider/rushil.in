@@ -36,19 +36,19 @@ const bx = Math.cos(a) * bodyOrbit;
 const by = Math.sin(a) * bodyOrbit * tilt;
 const ticks = Array.from({ length: 48 }, (_, i) => (i / 48) * Math.PI * 2);
 const R = Math.max(...orbits) + 26;
-const ra = (rand() * 360).toFixed(1);
-const dec = ((rand() - 0.5) * 180).toFixed(1);
+// Where the body lands on the cover, for the soft glow behind it.
+const rr = (rot * Math.PI) / 180;
+const gx = (((cx + bx * Math.cos(rr) - by * Math.sin(rr)) / W) * 100).toFixed(1);
+const gy = (((cy + bx * Math.sin(rr) + by * Math.cos(rr)) / H) * 100).toFixed(1);
 ---
 
-<svg class="cover" viewBox={`0 0 ${W} ${H}`} aria-hidden="true" focusable="false" style={`--c:${colour}`}>
-  <g class="grid">
-    {Array.from({ length: 9 }, (_, i) => (
-      <line x1={(i + 1) * 40} y1="0" x2={(i + 1) * 40} y2={H} />
-    ))}
-    {Array.from({ length: 12 }, (_, i) => (
-      <line x1="0" y1={(i + 1) * 40} x2={W} y2={(i + 1) * 40} />
-    ))}
-  </g>
+<svg
+  class="cover"
+  viewBox={`0 0 ${W} ${H}`}
+  aria-hidden="true"
+  focusable="false"
+  style={`--c:${colour}; --gx:${gx}%; --gy:${gy}%`}
+>
   <g transform={`translate(${cx} ${cy}) rotate(${rot})`}>
     <g class="ticks">
       {ticks.map((t, i) => (
@@ -68,15 +68,6 @@ const dec = ((rand() - 0.5) * 180).toFixed(1);
     <circle class="halo" cx={bx} cy={by} r="14" />
     <circle class="body" cx={bx} cy={by} r="6" />
   </g>
-  <text class="mono" x="20" y="34">
-    {number}
-  </text>
-  <text class="mono" x={W - 20} y="34" text-anchor="end">
-    RA {ra}° · DEC {dec}°
-  </text>
-  <text class="mono" x="20" y={H - 20}>
-    i {(Math.acos(tilt) * 57.3).toFixed(1)}°
-  </text>
 </svg>
 
 <style>
@@ -84,13 +75,14 @@ const dec = ((rand() - 0.5) * 180).toFixed(1);
     display: block;
     inline-size: 100%;
     block-size: 100%;
-    background: var(--surface);
-  }
-
-  .grid line {
-    stroke: var(--border);
-    stroke-width: 0.5;
-    opacity: 0.5;
+    background:
+      radial-gradient(
+        circle at var(--gx) var(--gy),
+        color-mix(in oklab, var(--c) 26%, transparent),
+        transparent 42%
+      ),
+      radial-gradient(120% 80% at 50% 0%, color-mix(in oklab, var(--text) 5%, transparent), transparent 70%),
+      var(--surface);
   }
 
   .ticks line,
@@ -116,6 +108,7 @@ const dec = ((rand() - 0.5) * 180).toFixed(1);
 
   .body {
     fill: var(--c);
+    filter: drop-shadow(0 0 6px var(--c));
   }
 
   .halo {
@@ -123,12 +116,5 @@ const dec = ((rand() - 0.5) * 180).toFixed(1);
     stroke: var(--c);
     stroke-width: 1;
     opacity: 0.6;
-  }
-
-  .mono {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    letter-spacing: 0.06em;
-    fill: var(--text-muted);
   }
 </style>

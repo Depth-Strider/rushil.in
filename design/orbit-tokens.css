@@ -9,7 +9,7 @@
     --orbit-hud-tracking: 0.08em;
     --orbit-hud-leading: 1.7;
     --orbit-stage-min: 26rem; /* least height of the orrery beside the hero copy */
-    --orbit-stage-phone-ratio: 1 / 0.86;
+    --orbit-stage-phone-ratio: 1 / 0.62;
     --orbit-stage-tablet-ratio: 1 / 0.62;
 
     /* Home hero: the opening sentence. */
@@ -18,6 +18,7 @@
     --hero-statement-measure: 15ch;
     --hero-header-space: 5rem; /* height of the site header above the hero */
     --hero-cell-min: 5.5rem; /* least height of a dock cell */
+    --hero-row-phone: 3.75rem; /* height of a subject line on a phone */
     --orbit-system-max: 32rem; /* hub system plate */
     --z-orbit-iris: 125; /* above the page and the intro, below the cursor */
   }

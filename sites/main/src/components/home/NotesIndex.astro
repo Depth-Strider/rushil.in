@@ -18,14 +18,17 @@ const { number, title, entries, more } = Astro.props;
 
 <section class="notes wrap" aria-labelledby="notes-title" data-hud={title} data-notes>
   <header class="notes-head">
-    <p class="label">
+    <p class="kicker">
       <span class="n">{number}</span> {copy.home.notes.kicker}
     </p>
     <h2 id="notes-title" class="notes-title" data-split>
       {title}
     </h2>
-    <a class="all" href={more.href}>
-      {more.label} <span aria-hidden="true">→</span>
+    <a class="all btn" href={more.href}>
+      {more.label}
+      <span class="btn-icon" aria-hidden="true">
+        →
+      </span>
     </a>
   </header>
 
@@ -83,10 +86,6 @@ const { number, title, entries, more } = Astro.props;
     font-variant-numeric: tabular-nums;
   }
 
-  .n {
-    color: var(--text-muted);
-  }
-
   .notes-title {
     font-family: var(--font-display);
     font-size: clamp(3.5rem, 8vw, 8rem);
@@ -97,23 +96,12 @@ const { number, title, entries, more } = Astro.props;
 
   .all {
     justify-self: start;
-    min-block-size: var(--target-min);
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4em;
-    color: var(--text-muted);
-    text-decoration: none;
   }
 
   @media (width >= 64rem) {
     .all {
       justify-self: end;
     }
-  }
-
-  .all:hover,
-  .all:focus-visible {
-    color: var(--text);
   }
 
   .rows {
@@ -139,17 +127,22 @@ const { number, title, entries, more } = Astro.props;
   .row-link::before {
     content: "";
     position: absolute;
-    inset: 0 calc(var(--page-margin) * -1);
+    inset: var(--space-3xs) calc(var(--space-s) * -1);
     z-index: -1;
-    background: var(--surface);
-    scale: 1 0;
-    transform-origin: bottom;
-    transition: scale var(--dur-slow) var(--ease-out);
+    border-radius: var(--radius-card);
+    background: var(--sheen), var(--surface);
+    box-shadow: var(--edge-light), var(--shadow-float);
+    opacity: 0;
+    scale: 0.98;
+    transition:
+      opacity var(--dur-base) var(--ease-out),
+      scale var(--dur-slow) var(--ease-out);
   }
 
   .row-link:hover::before,
   .row-link:focus-visible::before {
-    scale: 1 1;
+    opacity: 1;
+    scale: 1;
   }
 
   .row-n,
@@ -172,10 +165,16 @@ const { number, title, entries, more } = Astro.props;
 
   .row-d {
     display: none;
+    justify-self: start;
     align-items: center;
     gap: 0.5em;
-    font-size: var(--step--1);
-    color: var(--text-muted);
+    padding: var(--space-3xs) var(--space-xs);
+    border: var(--hairline) solid color-mix(in oklab, var(--c) 35%, transparent);
+    border-radius: var(--radius-pill);
+    background: color-mix(in oklab, var(--c) 10%, transparent);
+    font-size: var(--step--2);
+    font-weight: 500;
+    color: var(--text);
   }
 
   .row-d::before {
@@ -184,6 +183,7 @@ const { number, title, entries, more } = Astro.props;
     block-size: 0.5em;
     border-radius: 50%;
     background: var(--c);
+    box-shadow: 0 0 0.6em var(--c);
   }
 
   @media (width >= 48rem) {
@@ -216,7 +216,8 @@ const { number, title, entries, more } = Astro.props;
       opacity var(--dur-base) var(--ease-out),
       scale var(--dur-slow) var(--ease-out);
     overflow: hidden;
-    border: var(--rule);
+    border-radius: var(--radius-card);
+    box-shadow: var(--edge-light), var(--shadow-float);
   }
 
   .preview.is-on {

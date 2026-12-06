@@ -23,7 +23,7 @@ const { number, title, entries, more } = Astro.props;
   <div class="reel-sticky">
     <div class="reel-track" data-reel-track>
       <header class="reel-head">
-        <p class="label">
+        <p class="kicker">
           <span class="n">{number}</span> {copy.home.work.kicker}
         </p>
         <h2 id="reel-title" class="reel-title" data-split>
@@ -62,9 +62,9 @@ const { number, title, entries, more } = Astro.props;
         })}
       </ol>
 
-      <a class="reel-end" href={more.href} data-cursor={copy.home.work.endCursor} data-magnetic>
+      <a class="reel-end btn" href={more.href} data-cursor={copy.home.work.endCursor} data-magnetic>
         <span class="reel-end-label">{more.label}</span>
-        <span class="reel-end-arrow" aria-hidden="true">
+        <span class="btn-icon reel-end-arrow" aria-hidden="true">
           →
         </span>
       </a>
@@ -100,14 +100,9 @@ const { number, title, entries, more } = Astro.props;
     padding-block-end: var(--space-s);
   }
 
-  .n,
   .mono {
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
-  }
-
-  .n {
-    color: var(--text-muted);
   }
 
   .reel-title {
@@ -119,9 +114,14 @@ const { number, title, entries, more } = Astro.props;
   }
 
   .reel-meta {
-    font-size: var(--step--1);
+    justify-self: start;
+    padding: var(--space-3xs) var(--space-xs);
+    border: var(--rule);
+    border-radius: var(--radius-pill);
+    font-size: var(--step--2);
     color: var(--text-muted);
-    letter-spacing: 0.04em;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
   }
 
   .card {
@@ -140,9 +140,28 @@ const { number, title, entries, more } = Astro.props;
   }
 
   .card-cover {
+    position: relative;
     aspect-ratio: 4 / 5;
     overflow: hidden;
-    border: var(--rule);
+    border-radius: var(--radius-card);
+    box-shadow: var(--edge-light), var(--shadow-float);
+    transition: translate var(--dur-slow) var(--ease-out);
+  }
+
+  /* A hairline ring that sits above the artwork, lit along the top edge. */
+  .card-cover::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    border: var(--hairline) solid var(--border);
+    background: var(--sheen);
+    pointer-events: none;
+  }
+
+  .card-link:hover .card-cover,
+  .card-link:focus-visible .card-cover {
+    translate: 0 calc(var(--space-3xs) * -1);
   }
 
   .card-cover :global(.cover) {
@@ -196,30 +215,29 @@ const { number, title, entries, more } = Astro.props;
   .reel-end {
     justify-self: start;
     margin-inline: var(--page-margin);
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-s);
-    min-block-size: var(--target-min);
-    padding-inline: var(--space-m);
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-pill);
-    color: inherit;
-    text-decoration: none;
     scroll-snap-align: end;
-    transition:
-      background-color var(--dur-base) var(--ease-out),
-      color var(--dur-base) var(--ease-out);
   }
 
-  .reel-end:hover,
-  .reel-end:focus-visible {
-    background: var(--text);
-    color: var(--bg);
-  }
+  /* Phones: one card under another, the full width of the page, with a wide cover. */
+  @media (width < 40rem) {
+    .reel-list {
+      flex-direction: column;
+      gap: var(--space-xl);
+      overflow: visible;
+      scroll-snap-type: none;
+    }
 
-  .reel-end-label {
-    font-family: var(--font-display);
-    font-size: var(--step-2);
+    .card {
+      inline-size: auto;
+    }
+
+    .card-cover {
+      aspect-ratio: 3 / 2;
+    }
+
+    .reel-meta {
+      display: none;
+    }
   }
 
   /* Pinned, scroll-driven version. The script sets --reel-h and --reel-x. */
@@ -258,19 +276,29 @@ const { number, title, entries, more } = Astro.props;
     padding: 0;
   }
 
+  /* Wide screens: the last stop of the reel is a lit disc with the arrow inside. */
   :global(html.reel-pin) .reel-end {
-    display: grid;
-    place-content: center;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--space-m);
     inline-size: 20rem;
     aspect-ratio: 1;
     align-self: center;
     margin: 0;
+    padding: 0;
     border-radius: 50%;
-    text-align: center;
+    box-shadow: var(--edge-light), var(--shadow-float);
   }
 
   :global(html.reel-pin) .reel-end-label {
-    font-size: var(--step-3);
+    font-family: var(--font-display);
+    font-size: var(--step-4);
+    font-weight: 400;
+  }
+
+  :global(html.reel-pin) .reel-end-arrow {
+    inline-size: 3.5rem;
+    font-size: var(--step-1);
   }
 
   :global(html.reel-pin) .card {

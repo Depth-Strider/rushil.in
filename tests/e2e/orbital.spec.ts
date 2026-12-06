@@ -282,3 +282,14 @@ test("O14: selecting the sun flies in and opens About out of its colour", async 
   // The colour closed onto the title's full stop, which is now a real, visible element.
   await expect(page.locator("main h1 .stop-dot")).toBeVisible();
 });
+
+test("O15: on a phone the subjects are a plain list, one to a line", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const rows = page.locator("[data-row]");
+  const list = (await page.locator(".index-list ol").boundingBox())!;
+  for (const row of await rows.all()) {
+    const box = (await row.boundingBox())!;
+    expect(box.width).toBeGreaterThan(list.width - 2);
+  }
+});

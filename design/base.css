@@ -255,6 +255,94 @@
     color: var(--text-muted);
   }
 
+  /*
+    Section kicker: index in the accent colour, a short rule, then the name.
+    <p class="kicker"><span class="n">01</span> Name</p>
+  */
+  .kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    font-family: var(--font-text);
+    font-size: var(--step--2);
+    font-weight: 500;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .kicker .n {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    font-family: var(--font-mono);
+    color: var(--accent);
+  }
+
+  .kicker .n::after {
+    content: "";
+    inline-size: 2rem;
+    border-block-start: var(--hairline) solid var(--border-strong);
+  }
+
+  /*
+    Pill control. The arrow sits in its own disc, which fills and slides on hover.
+    <a class="btn" href="…">Label <span class="btn-icon" aria-hidden="true">→</span></a>
+  */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-s);
+    min-block-size: var(--target-min);
+    padding-block: var(--space-3xs);
+    padding-inline: var(--space-m) var(--space-3xs);
+    border: var(--hairline) solid var(--border);
+    border-radius: var(--radius-pill);
+    background: var(--sheen), var(--surface);
+    box-shadow: var(--edge-light);
+    color: var(--text);
+    font-family: var(--font-text);
+    font-size: var(--step--1);
+    font-weight: 500;
+    text-decoration: none;
+    transition:
+      border-color var(--dur-base) var(--ease-out),
+      background-color var(--dur-base) var(--ease-out);
+  }
+
+  .btn-icon {
+    display: grid;
+    place-items: center;
+    inline-size: 2.25rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--text);
+    color: var(--bg);
+    overflow: hidden;
+    transition:
+      background-color var(--dur-base) var(--ease-out),
+      translate var(--dur-slow) var(--ease-out);
+  }
+
+  .btn:hover,
+  .btn:focus-visible {
+    border-color: var(--border-strong);
+  }
+
+  .btn:hover .btn-icon,
+  .btn:focus-visible .btn-icon {
+    background: var(--accent);
+    color: var(--on-accent);
+    translate: var(--space-3xs) 0;
+  }
+
+  /* Text with a soft vertical ink gradient, for very large figures. */
+  .ink {
+    background: var(--ink-gradient);
+    background-clip: text;
+    color: transparent;
+  }
+
   /* Two-digit index: 01, 02 ... */
   .index {
     font-family: var(--font-mono);

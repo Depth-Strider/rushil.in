@@ -131,6 +131,22 @@ const year = new Date().getFullYear();
     }
   }
 
+  /* Phones: the index in two columns, the smaller lists side by side under it. */
+  @media (width < 40rem) {
+    .columns {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .columns nav {
+      grid-column: 1 / -1;
+    }
+
+    .columns nav ol {
+      columns: 2;
+      column-gap: var(--grid-gutter);
+    }
+  }
+
   .contact {
     display: grid;
     gap: var(--space-2xs);

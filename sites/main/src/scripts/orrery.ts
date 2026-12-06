@@ -177,6 +177,10 @@ export function createOrrery(canvas: HTMLCanvasElement, scene: SceneSpec, opts: 
   const fine = matchMedia("(pointer: fine)").matches;
   const still = () => reduce.matches || html.classList.contains("motion-off");
   const home = scene.mode === "home";
+  // Pocket mode: on a phone the home system drops its instrument detail (degree ring,
+  // axes, dust belt, most stars) and names a planet only when it is lit.
+  const small = matchMedia("(width < 40rem)");
+  const compact = () => home && small.matches;
   const E = scene.extent;
   const bezelR = E * (home ? 1.13 : 1.2);
 
@@ -319,10 +323,9 @@ export function createOrrery(canvas: HTMLCanvasElement, scene: SceneSpec, opts: 
     cy = stage.y + stage.h / 2;
     // Fit the degree ring inside the stage at the resting tilt, whatever the current tilt is.
     const squash = Math.max(Math.sin(scene.pitch), 0.5);
-    const unit = Math.min(
-      stage.w / (2 * bezelR * (home ? 1.04 : 1.14)),
-      stage.h / (2 * bezelR * squash * 1.12),
-    );
+    // Without the degree ring a phone can give the orbits the whole width.
+    const fitR = compact() ? E * 1.07 : bezelR * (home ? 1.04 : 1.14);
+    const unit = Math.min(stage.w / (2 * fitR), stage.h / (2 * fitR * squash * 1.08));
     F = D * unit * cam.zoom;
     const psi = cam.yaw - Math.PI / 2;
     const c = Math.cos(psi);
@@ -600,7 +603,7 @@ export function createOrrery(canvas: HTMLCanvasElement, scene: SceneSpec, opts: 
         const shortW = ctx.measureText(b.number).width;
         const outer: Side = at.x >= cx ? "right" : "left";
         const sides: Side[] = [st.side, outer, outer === "right" ? "left" : "right", "above", "below"];
-        const modes = isLit || scene.labelRest === "full" ? [true, false] : [false];
+        const modes = isLit || (scene.labelRest === "full" && !compact()) ? [true, false] : [false];
         const fits = (box: Box) =>
           box.x >= 4 &&
           box.y >= 4 &&
@@ -673,7 +676,8 @@ export function createOrrery(canvas: HTMLCanvasElement, scene: SceneSpec, opts: 
     const starF = Math.max(w, h) * 0.95;
     ctx.fillStyle = ink.muted;
     const starGain = lightTheme ? 0.55 : 1;
-    for (let k = 0; k < stars.length; k += 5) {
+    const starStep = compact() ? 20 : 5; // one star in four on a phone
+    for (let k = 0; k < stars.length; k += starStep) {
       const zc = stars[k] * Fw[0] + stars[k + 1] * Fw[1] + stars[k + 2] * Fw[2];
       if (zc < 0.12) continue;
       const sx = w / 2 + ((stars[k] * R[0] + stars[k + 1] * R[1] + stars[k + 2] * R[2]) * starF) / zc;
@@ -687,9 +691,9 @@ export function createOrrery(canvas: HTMLCanvasElement, scene: SceneSpec, opts: 
       ctx.fillRect(sx - size / 2, sy - size / 2, size, size);
     }
 
-    // The degree ring and cross-hairs, lying in the plane of the system.
+    // The degree ring and cross-hairs, lying in the plane of the system (not on a phone).
     ctx.lineWidth = 1;
-    for (let k = 0; k < 72; k++) {
+    for (let k = 0; k < (compact() ? 0 : 72); k++) {
       const a = (k / 72) * TAU;
       const long = k % 6 === 0;
       const r2 = bezelR - E * (long ? 0.045 : 0.02);
@@ -711,7 +715,7 @@ export function createOrrery(canvas: HTMLCanvasElement, scene: SceneSpec, opts: 
     keepClear = opts.obstacles?.() ?? [];
     ctx.setLineDash([2, 5]);
     ctx.strokeStyle = ink.border;
-    ctx.globalAlpha = settle;
+    ctx.globalAlpha = compact() ? 0 : settle;
     ctx.beginPath();
     for (const [ax, ay] of [
       [1, 0],
@@ -733,7 +737,7 @@ export function createOrrery(canvas: HTMLCanvasElement, scene: SceneSpec, opts: 
     // The dust belt, turning slowly just inside the degree ring.
     ctx.fillStyle = ink.muted;
     const beltTurn = (TAU * (sim % beltPeriod)) / beltPeriod;
-    for (let k = 0; k < belt.length; k += 5) {
+    for (let k = 0; k < (compact() ? 0 : belt.length); k += 5) {
       const a = belt[k + 1] + beltTurn;
       project(belt[k] * Math.cos(a), belt[k] * Math.sin(a), belt[k + 2]);
       ctx.globalAlpha =
