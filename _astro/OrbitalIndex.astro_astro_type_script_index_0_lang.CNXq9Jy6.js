@@ -1,0 +1,1 @@
+import{t as e}from"./orbital.BHVM_11s.js";document.querySelectorAll(`[data-orbital]`).forEach(e);
