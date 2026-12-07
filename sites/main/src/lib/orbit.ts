@@ -123,8 +123,11 @@ export function homeScene(disciplines: HomeDiscipline[]): SceneSpec {
       number: d.number,
       name: d.name,
       href: d.href,
-      moons: d.entries.slice(0, h.maxMoons).map((e, k) => {
-        const mr = Math.max(h.moonInnerRadius, size * 2.2) + k * h.moonGap;
+      moons: d.entries.slice(0, h.maxMoons).map((e, k, shown) => {
+        // Moons past the sixth squeeze into the same band, so a busy subject never
+        // spills into its neighbours' orbits.
+        const gap = h.moonGap * Math.min(1, 5 / Math.max(1, shown.length - 1));
+        const mr = Math.max(h.moonInnerRadius, size * 2.2) + k * gap;
         return {
           id: `${d.id}:${k}`,
           r: mr,
@@ -168,7 +171,9 @@ export function hubScene(d: Discipline, index: number, entries: Entry[]): SceneS
   const size = h.planetSize * look.size;
   // A ringed planet keeps its moons clear of the ring.
   const inner = look.ring ? Math.max(h.moonInnerRadius, size * 2.05 + 16) : h.moonInnerRadius;
-  const radius = (k: number) => inner + k * h.moonGap;
+  // Past eight moons the orbits close up, so the system keeps the same size.
+  const gap = h.moonGap * Math.min(1, 7 / Math.max(1, shown.length - 1));
+  const radius = (k: number) => inner + k * gap;
   const bodies: BodySpec[] = shown.map((e, k) => ({
     id: e.href,
     r: radius(k),

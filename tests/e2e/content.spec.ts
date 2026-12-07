@@ -35,3 +35,34 @@ test("C4: the reader fits a phone without sideways page scroll", async ({ page }
   const scroll = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(scroll).toBeLessThanOrEqual(360);
 });
+
+test("C5: Work search filters by words and by tag, and remembers them in the address", async ({ page }) => {
+  await page.goto("/work/");
+  const rows = page.locator("ol.entries > li:not([hidden])");
+  const total = await rows.count();
+  await page.fill("[data-search-input]", "zzzz-no-match");
+  await expect(rows).toHaveCount(0);
+  await page.click("[data-search-clear]");
+  await expect(rows).toHaveCount(total);
+  const tag = page.locator("[data-search-tag]").first();
+  await tag.click();
+  await expect(tag).toHaveAttribute("aria-pressed", "true");
+  expect(await rows.count()).toBeLessThan(total);
+  expect(page.url()).toContain("tag=");
+});
+
+test("C6: every published entry has a moon on the home orrery", async ({ page }) => {
+  await page.goto("/");
+  const scene = JSON.parse((await page.locator("[data-scene]").textContent()) ?? "{}");
+  for (const body of scene.bodies) {
+    const hrefs = new Set(body.moons.map((m: { href: string }) => m.href));
+    await page.goto(`/${body.id}/`);
+    const entries = await page
+      .locator("main a[href^='/work/'], main a[href^='/notes/']")
+      .evaluateAll((as) => [
+        ...new Set(as.map((a) => a.getAttribute("href")).filter((h) => /^\/(work|notes)\/.+/.test(h ?? ""))),
+      ]);
+    for (const href of entries) expect(hrefs.has(href), `${href} has a moon in ${body.id}`).toBe(true);
+    await page.goto("/");
+  }
+});

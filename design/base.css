@@ -159,6 +159,11 @@
     text-decoration-thickness: 2px;
   }
 
+  /* The hidden attribute always wins, even over a component's display: grid or flex. */
+  [hidden] {
+    display: none !important;
+  }
+
   code,
   kbd,
   samp,

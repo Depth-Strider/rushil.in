@@ -4,6 +4,7 @@ summary: Describe the book you want in your own words and it finds matches using
 disciplines: [computing]
 date: 2025-09-23
 tags: [machine-learning, text, tf-idf]
+featured: true
 math: true
 role: Personal project
 year: 2025
