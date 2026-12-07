@@ -18,7 +18,10 @@ export default defineConfig({
     rehypePlugins: [rehypeKatex],
     // Code blocks follow the site theme: both palettes are written into the HTML and
     // design/base.css picks one (see ".astro-code").
-    shikiConfig: { themes: { light: "github-light-high-contrast", dark: "github-dark-dimmed" }, defaultColor: false },
+    shikiConfig: {
+      themes: { light: "github-light-high-contrast", dark: "github-dark-dimmed" },
+      defaultColor: false,
+    },
   },
   vite: {
     resolve: {
