@@ -8,6 +8,8 @@ const pages = [
   "/work/orbit-integrator/",
   "/work/global-temperatures-and-spaceflight/",
   "/work/growing-beyond-earth/",
+  "/work/noise-detector/",
+  "/work/eigenvalue-finder/",
   "/notes/",
   "/linguistics/",
   "/about/",
