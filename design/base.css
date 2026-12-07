@@ -254,6 +254,33 @@
     color: var(--text-muted);
   }
 
+  /* Code in entries: Shiki writes light and dark colours as variables; the theme picks one.
+     The block sits on the site's own surface colour, and long lines scroll sideways. */
+  .prose pre.astro-code {
+    padding: var(--space-m);
+    background: var(--surface);
+    border: var(--rule);
+    color: var(--shiki-light);
+    font-size: var(--step--1);
+    line-height: 1.6;
+    tab-size: 4;
+  }
+
+  .prose pre.astro-code span {
+    color: var(--shiki-light);
+  }
+
+  :root[data-theme="dark"] .prose pre.astro-code,
+  :root[data-theme="dark"] .prose pre.astro-code span {
+    color: var(--shiki-dark);
+  }
+
+  .prose :not(pre) > code {
+    padding: 0.1em 0.35em;
+    background: var(--surface);
+    border-radius: var(--radius-input);
+  }
+
   /* Photos and figures in entries. */
   .prose img {
     display: block;

@@ -24,7 +24,7 @@
     {
       "id": "computing",
       "name": "Computing",
-      "intro": "Python programs, small simulations and demos you can run in the browser.",
+      "intro": "Python programs, small simulations and demos. These are a selection I chose to add myself, not everything I have written.",
       "colourSlot": 3,
       "showWhenEmpty": true
     },

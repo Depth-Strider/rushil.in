@@ -13,7 +13,16 @@ export default defineConfig({
   build: { format: "directory" },
   integrations: [sitemap()],
   // Maths in Markdown: $...$ inline, $$...$$ on its own line. Rendered to HTML at build time.
-  markdown: { remarkPlugins: [remarkMath], rehypePlugins: [rehypeKatex] },
+  markdown: {
+    remarkPlugins: [remarkMath],
+    rehypePlugins: [rehypeKatex],
+    // Code blocks follow the site theme: both palettes are written into the HTML and
+    // design/base.css picks one (see ".astro-code").
+    shikiConfig: {
+      themes: { light: "github-light-high-contrast", dark: "github-dark-dimmed" },
+      defaultColor: false,
+    },
+  },
   vite: {
     resolve: {
       alias: { "@design": fileURLToPath(new URL("../../design", import.meta.url)) },
