@@ -9,7 +9,7 @@
   "stars": 900,
   "trailDegrees": 70,
   "home": {
-    "maxMoons": 6,
+    "maxMoons": 12,
     "moonInnerRadius": 19,
     "moonGap": 5.5,
     "moonPeriodSeconds": 12,
@@ -18,7 +18,7 @@
     "labels": true
   },
   "hub": {
-    "maxMoons": 9,
+    "maxMoons": 16,
     "pitchDegrees": 62,
     "yawDegrees": 24,
     "planetSize": 30,

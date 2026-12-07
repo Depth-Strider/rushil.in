@@ -1,0 +1,285 @@
+---
+/*
+  Search for an entry list: type to filter by title, description, tags, subject, tools or year,
+  or pick a tag. Filters the EntryList that follows it on the page (rows carry data-search).
+  Without JavaScript the box stays hidden and the full list shows.
+*/
+import { copy } from "../config";
+import type { Entry } from "../lib/entries";
+
+interface Props {
+  entries: Entry[];
+}
+const { entries } = Astro.props;
+const t = copy.search;
+
+// Tags in order of how often they are used, so the most useful come first.
+const counts = new Map<string, number>();
+for (const e of entries) for (const tag of e.data.tags) counts.set(tag, (counts.get(tag) ?? 0) + 1);
+const tags = [...counts.entries()]
+  .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+  .map(([tag]) => tag)
+  .slice(0, 12);
+---
+
+<div class="search" data-search-box hidden>
+  <label class="field">
+    <span class="visually-hidden">{t.label}</span>
+    <span class="icon" aria-hidden="true">
+      ⌕
+    </span>
+    <input
+      type="search"
+      placeholder={t.placeholder}
+      autocomplete="off"
+      spellcheck="false"
+      data-search-input
+    />
+    <kbd class="key" aria-hidden="true">
+      /
+    </kbd>
+  </label>
+  {tags.length > 0 && (
+    <ul class="tags" role="list" aria-label={t.tags}>
+      {tags.map((tag) => (
+        <li>
+          <button type="button" class="tag" aria-pressed="false" data-search-tag={tag}>
+            {tag}
+          </button>
+        </li>
+      ))}
+    </ul>
+  )}
+  <div class="row">
+    <p
+      class="status label"
+      aria-live="polite"
+      data-search-status
+      data-all={t.all}
+      data-some={t.some}
+      data-none={t.none}
+    ></p>
+    <button type="button" class="clear" hidden data-search-clear>
+      {t.clear}
+    </button>
+  </div>
+</div>
+
+<script>
+  for (const box of document.querySelectorAll<HTMLElement>("[data-search-box]")) {
+    const input = box.querySelector<HTMLInputElement>("[data-search-input]")!;
+    const status = box.querySelector<HTMLElement>("[data-search-status]")!;
+    const clear = box.querySelector<HTMLButtonElement>("[data-search-clear]")!;
+    const tagButtons = [...box.querySelectorAll<HTMLButtonElement>("[data-search-tag]")];
+    const list = box.parentElement!.querySelector("ol.entries");
+    const rows = list ? ([...list.children] as HTMLElement[]) : [];
+    let tag = "";
+
+    const apply = () => {
+      const words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
+      let shown = 0;
+      for (const row of rows) {
+        const text = row.dataset.search ?? "";
+        const rowTags = (row.dataset.tags ?? "").split(" ");
+        const match = words.every((w) => text.includes(w)) && (!tag || rowTags.includes(tag));
+        row.hidden = !match;
+        if (match) shown++;
+      }
+      const msg =
+        !words.length && !tag ? status.dataset.all : shown ? status.dataset.some : status.dataset.none;
+      status.textContent = (msg ?? "")
+        .replace("{shown}", String(shown))
+        .replace("{count}", String(rows.length));
+      clear.hidden = !input.value && !tag;
+      tagButtons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.searchTag === tag)));
+      const url = new URL(location.href);
+      input.value ? url.searchParams.set("q", input.value) : url.searchParams.delete("q");
+      tag ? url.searchParams.set("tag", tag) : url.searchParams.delete("tag");
+      history.replaceState(history.state, "", url);
+    };
+
+    input.addEventListener("input", apply);
+    clear.addEventListener("click", () => {
+      input.value = "";
+      tag = "";
+      apply();
+      input.focus();
+    });
+    for (const b of tagButtons) {
+      b.addEventListener("click", () => {
+        tag = tag === b.dataset.searchTag ? "" : (b.dataset.searchTag ?? "");
+        apply();
+      });
+    }
+    // "/" jumps to the box, Esc clears it.
+    document.addEventListener("keydown", (e) => {
+      const typing = e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement;
+      if (e.key === "/" && !typing) {
+        e.preventDefault();
+        input.focus();
+      }
+    });
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && input.value) {
+        input.value = "";
+        apply();
+      }
+    });
+
+    const params = new URLSearchParams(location.search);
+    input.value = params.get("q") ?? "";
+    tag = params.get("tag") ?? "";
+    box.hidden = false;
+    apply();
+  }
+</script>
+
+<style>
+  .search {
+    display: grid;
+    gap: var(--space-s);
+    margin-block-end: var(--space-l);
+  }
+
+  .field {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    border-block-end: 1px solid var(--border-strong);
+    transition: border-color var(--dur-fast) var(--ease-out);
+  }
+
+  .field:focus-within {
+    border-color: var(--text);
+    box-shadow: 0 1px 0 0 var(--text);
+  }
+
+  .icon {
+    font-size: var(--step-2);
+    color: var(--text-muted);
+  }
+
+  input {
+    flex: 1;
+    min-width: 0;
+    min-height: var(--target-min);
+    padding-block: var(--space-xs);
+    border: 0;
+    background: none;
+    color: var(--text);
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+  }
+
+  input::placeholder {
+    color: var(--text-faint);
+  }
+
+  input:focus {
+    outline: none;
+  }
+
+  input::-webkit-search-cancel-button {
+    appearance: none;
+  }
+
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-s);
+  }
+
+  .clear {
+    min-height: var(--target-min);
+    padding-inline: var(--space-xs);
+    border: 0;
+    background: none;
+    color: var(--text-muted);
+    font: inherit;
+    font-size: var(--step--1);
+    cursor: pointer;
+  }
+
+  .clear:hover {
+    color: var(--text);
+    text-decoration: underline;
+  }
+
+  .clear:active {
+    transform: translateY(1px);
+  }
+
+  .clear:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-offset);
+  }
+
+  .key {
+    padding: 0 var(--space-2xs);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-input);
+    color: var(--text-muted);
+    font-size: var(--step--1);
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+    padding: 0;
+    list-style: none;
+  }
+
+  .tag {
+    min-height: var(--target-min);
+    padding-inline: var(--space-s);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-pill);
+    background: none;
+    color: var(--text-muted);
+    font: inherit;
+    font-size: var(--step--1);
+    cursor: pointer;
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+
+  .tag:hover,
+  .tag[aria-pressed="true"] {
+    background: var(--text);
+    color: var(--bg);
+  }
+
+  .tag:active {
+    transform: translateY(1px);
+  }
+
+  .tag:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-offset);
+  }
+
+  /* On phones the tags are one sideways-scrolling row. */
+  @media (width < 48rem) {
+    .tags {
+      flex-wrap: nowrap;
+      margin-inline: calc(var(--page-margin) * -1);
+      padding-inline: var(--page-margin);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .tag {
+      white-space: nowrap;
+    }
+  }
+
+  @media (hover: none) {
+    .key {
+      display: none;
+    }
+  }
+</style>

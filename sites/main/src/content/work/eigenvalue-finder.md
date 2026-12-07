@@ -4,6 +4,7 @@ summary: Type in a square matrix and get its eigenvalues and eigenvectors, solve
 disciplines: [mathematics, computing]
 date: 2026-08-14
 tags: [linear-algebra, sympy]
+featured: true
 math: true
 role: Personal project
 year: 2026

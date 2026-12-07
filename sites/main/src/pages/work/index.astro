@@ -1,6 +1,7 @@
 ---
 import PageLayout from "../../layouts/PageLayout.astro";
 import EntryList from "../../components/EntryList.astro";
+import EntrySearch from "../../components/EntrySearch.astro";
 import { getEntries } from "../../lib/entries";
 import { navNumber, copy, fill, disciplineNames } from "../../config";
 
@@ -15,5 +16,6 @@ const entries = await getEntries("work");
   lead={fill(t.lead, { disciplines: disciplineNames() })}
   trail={[{ label: t.title }]}
 >
+  {entries.length > 1 && <EntrySearch entries={entries} />}
   <EntryList entries={entries} empty={t.empty} />
 </PageLayout>

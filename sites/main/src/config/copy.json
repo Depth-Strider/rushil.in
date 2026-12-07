@@ -132,5 +132,14 @@
       "selectMoon": " · Select a moon to open",
       "tapMoon": " · Tap a moon to open"
     }
+  },
+  "search": {
+    "label": "Search work",
+    "placeholder": "Search by title, tag, subject or tool",
+    "tags": "Filter by tag",
+    "all": "{count} projects",
+    "some": "{shown} of {count} projects",
+    "none": "Nothing matches. Try another word or tag.",
+    "clear": "Clear"
   }
 }

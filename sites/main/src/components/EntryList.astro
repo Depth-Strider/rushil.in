@@ -4,7 +4,7 @@
   disciplines, format and year, separated by hairline rules. No cards.
 */
 import DisciplineMarker from "./DisciplineMarker.astro";
-import { entryUrl, entryFormat, formatDate, type Entry } from "../lib/entries";
+import { entryUrl, entryFormat, formatDate, disciplineById, type Entry } from "../lib/entries";
 import { copy } from "../config";
 
 interface Props {
@@ -14,6 +14,20 @@ interface Props {
 }
 const { entries, showFormat = false, empty = copy.entry.empty } = Astro.props;
 const pad = (n: number) => String(n).padStart(2, "0");
+
+/** Everything a visitor might type to find an entry: used by EntrySearch. */
+const searchText = (e: Entry) =>
+  [
+    e.data.title,
+    e.data.summary,
+    ...e.data.tags,
+    ...e.data.disciplines.map((d) => disciplineById(d)?.name ?? d),
+    ...("stack" in e.data ? (e.data.stack as string[]) : []),
+    "role" in e.data ? (e.data.role as string) : "",
+    formatDate(e.data.date, "year"),
+  ]
+    .join(" ")
+    .toLowerCase();
 ---
 
 {entries.length === 0 ? (
@@ -21,7 +35,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
 ) : (
   <ol class="entries" role="list">
     {entries.map((e, i) => (
-      <li class="entry">
+      <li class="entry" data-search={searchText(e)} data-tags={e.data.tags.join(" ")}>
         <span class="index">{pad(i + 1)}</span>
         <div class="main">
           <a class="title" href={entryUrl(e)}>
