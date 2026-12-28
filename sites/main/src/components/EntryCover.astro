@@ -1,0 +1,113 @@
+---
+/*
+  The picture on an entry's card. An entry picks one in its frontmatter:
+    cover: { src: /files/<slug>/photo.webp, alt: "...", focus: "50% 30%" }   a photo
+    cover: { art: scatter }                                                a drawing from components/covers/
+  With neither, a small orbital plate is drawn from the slug (home/Cover.astro).
+  Card covers sit next to the title inside a link, so they are hidden from screen readers.
+*/
+import type { CollectionEntry } from "astro:content";
+import Plate from "./home/Cover.astro";
+import EigenCover from "./covers/EigenCover.astro";
+import PrimesCover from "./covers/PrimesCover.astro";
+import RankingCover from "./covers/RankingCover.astro";
+import ScatterCover from "./covers/ScatterCover.astro";
+
+interface Props {
+  entry: { id: string; data: { cover?: CollectionEntry<"work">["data"]["cover"] } | object };
+  colour: string;
+  number: string;
+}
+const { entry, colour, number } = Astro.props;
+const cover = "cover" in entry.data ? entry.data.cover : undefined;
+const arts = { scatter: ScatterCover, eigen: EigenCover, ranking: RankingCover, primes: PrimesCover };
+const Art = cover && "art" in cover ? arts[cover.art] : null;
+---
+
+{Art ? (
+  <div class="cover art-frame" style={`--c:${colour}`}>
+    <Art />
+  </div>
+) : cover && "src" in cover ? (
+  <img
+    class="cover photo"
+    src={cover.src}
+    alt=""
+    loading="lazy"
+    decoding="async"
+    style={`object-position:${cover.focus}`}
+  />
+) : (
+  <Plate seed={entry.id} colour={colour} number={number} />
+)}
+
+<style>
+  .cover {
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  .photo {
+    object-fit: cover;
+  }
+
+  .art-frame {
+    background: var(--surface);
+  }
+
+  .art-frame :global(svg) {
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  .art-frame :global(svg *) {
+    vector-effect: non-scaling-stroke;
+  }
+
+  .art-frame :global(text) {
+    fill: var(--text);
+    font-family: var(--font-mono);
+    font-size: 15px;
+  }
+
+  .art-frame :global(text.small) {
+    font-size: 12.5px;
+  }
+
+  .art-frame :global(text.quiet) {
+    fill: var(--text-muted);
+  }
+
+  .art-frame :global(.grid) {
+    stroke: var(--border);
+  }
+
+  .art-frame :global(.dash) {
+    fill: none;
+    stroke: var(--text-muted);
+    stroke-dasharray: 3 4;
+  }
+
+  .art-frame :global(.shape) {
+    fill: color-mix(in oklab, var(--c) 12%, transparent);
+    stroke: var(--text);
+  }
+
+  .art-frame :global(.fit) {
+    stroke: var(--c);
+    stroke-width: 1.5;
+  }
+
+  .art-frame :global(.mark) {
+    fill: var(--c);
+  }
+
+  .art-frame :global(.empty) {
+    fill: var(--border-strong);
+  }
+
+  .art-frame :global(.bar) {
+    stroke: var(--c);
+    stroke-width: 4;
+  }
+</style>

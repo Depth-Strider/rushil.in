@@ -1,0 +1,11 @@
+{
+  "$comment": "The program's own scoring step (TF-IDF, cosine similarity) run on five sample descriptions, not on live Google Books results.",
+  "query": "a voyage to the moon in a rocket",
+  "results": [
+    { "title": "The First Men in the Moon", "score": 31.8 },
+    { "title": "From the Earth to the Moon", "score": 30.2 },
+    { "title": "Twenty Thousand Leagues Under the Seas", "score": 8.5 },
+    { "title": "The War of the Worlds", "score": 0.0 },
+    { "title": "Frankenstein", "score": 0.0 }
+  ]
+}

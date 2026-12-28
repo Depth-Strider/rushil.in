@@ -66,3 +66,39 @@ test("C6: every published entry has a moon on the home orrery", async ({ page })
     await page.goto("/");
   }
 });
+
+test("C7: the eigenvalue demo solves what is typed, exactly", async ({ page }) => {
+  await page.goto("/work/eigenvalue-finder/");
+  const demo = page.locator("[data-eigen]");
+  const values = demo.locator(".lambda");
+  await expect(values).toHaveText(["λ = 3", "λ = 1"]);
+  await demo.locator("[data-cell='00']").fill("1");
+  await demo.locator("[data-cell='01']").fill("2");
+  await demo.locator("[data-cell='10']").fill("3");
+  await demo.locator("[data-cell='11']").fill("4");
+  await expect(values).toHaveText(["λ = (5 + √33)/2", "λ = (5 − √33)/2"]);
+  await demo.getByRole("button", { name: "Rotation" }).click();
+  await expect(values).toHaveText(["λ = i", "λ = −i"]);
+  await demo.locator("[data-eigen-size='3']").click();
+  await expect(demo.locator("[data-cell]:visible")).toHaveCount(9);
+});
+
+test("C8: the demo flags a box that isn't a number and recovers", async ({ page }) => {
+  await page.goto("/");
+  const demo = page.locator("[data-eigen]");
+  const cell = demo.locator("[data-cell='00']");
+  await cell.fill("abc");
+  await expect(cell).toHaveAttribute("aria-invalid", "true");
+  await cell.fill("1/2");
+  await expect(cell).toHaveAttribute("aria-invalid", "false");
+});
+
+test("C9: the home page shows the NASA project large, once, and card pictures load", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".feature h2")).toContainText("Growing Beyond Earth");
+  await expect(page.locator(".reel a[href='/work/growing-beyond-earth/']")).toHaveCount(0);
+  for (const src of await page
+    .locator(".feature img, .reel img")
+    .evaluateAll((l) => l.map((i) => i.getAttribute("src")!)))
+    expect((await page.request.get(src)).status()).toBe(200);
+});

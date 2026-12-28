@@ -5,6 +5,7 @@ disciplines: [computing]
 date: 2025-09-23
 tags: [machine-learning, text, tf-idf]
 featured: true
+cover: { art: ranking }
 math: true
 role: Personal project
 year: 2025

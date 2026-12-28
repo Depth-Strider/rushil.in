@@ -1,0 +1,28 @@
+---
+/* The numbers 1 to 144 in rows of twelve, primes filled in, tested the way the program does it. */
+const isPrime = (x: number) => {
+  if (x < 2) return false;
+  if (x % 2 === 0) return x === 2;
+  for (let i = 3; i * i <= x; i += 2) if (x % i === 0) return false;
+  return true;
+};
+const numbers = Array.from({ length: 144 }, (_, i) => i + 1);
+const primes = numbers.filter(isPrime);
+---
+
+<svg class="art" viewBox="0 0 400 500" aria-hidden="true" focusable="false">
+  {numbers.map((n) => (
+    <circle
+      class={isPrime(n) ? "mark" : "empty"}
+      cx={62.5 + ((n - 1) % 12) * 25}
+      cy={112.5 + Math.floor((n - 1) / 12) * 25}
+      r={isPrime(n) ? 8 : 2}
+    />
+  ))}
+  <text x="50" y="62">
+    primes to 144
+  </text>
+  <text class="quiet" x="50" y="448">
+    n = {primes.length}, prime = {primes.at(-1)}
+  </text>
+</svg>

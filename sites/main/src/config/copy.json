@@ -32,7 +32,10 @@
       "all": "All notes",
       "cursor": "Read →"
     },
-    "hudIndex": "Index"
+    "hudIndex": "Index",
+    "feature": {
+      "more": "Read the project"
+    }
   },
   "pages": {
     "work": {
@@ -56,7 +59,8 @@
     "about": {
       "interests": "Interests",
       "email": "The best way to reach me is by email:",
-      "cv": "A formal CV lives at"
+      "cv": "A formal CV lives at",
+      "timeline": "Timeline"
     },
     "notFound": {
       "title": "Off the chart",
@@ -141,5 +145,66 @@
     "some": "{shown} of {count} projects",
     "none": "Nothing matches. Try another word or tag.",
     "clear": "Clear"
+  },
+  "eigen": {
+    "kicker": "Try it",
+    "more": "How it works, and the Python code",
+    "size": "Matrix size",
+    "matrix": "Matrix entries",
+    "cell": "Row {row}, column {column}",
+    "help": "Whole numbers, decimals or fractions such as 2/3.",
+    "invalid": "One of the boxes isn't a number yet. Up to four digits, for example 12, -0.5 or 2/3.",
+    "try": "Examples",
+    "examples": [
+      {
+        "name": "Symmetric",
+        "matrix": [
+          ["2", "1"],
+          ["1", "2"]
+        ]
+      },
+      {
+        "name": "Fibonacci",
+        "matrix": [
+          ["1", "1"],
+          ["1", "0"]
+        ]
+      },
+      {
+        "name": "Rotation",
+        "matrix": [
+          ["0", "-1"],
+          ["1", "0"]
+        ]
+      },
+      {
+        "name": "Shear",
+        "matrix": [
+          ["1", "1"],
+          ["0", "1"]
+        ]
+      },
+      {
+        "name": "3 × 3",
+        "matrix": [
+          ["2", "1", "0"],
+          ["1", "2", "1"],
+          ["0", "1", "2"]
+        ]
+      }
+    ],
+    "polynomial": "Characteristic polynomial",
+    "value": "Eigenvalue",
+    "vector": "Eigenvector",
+    "about": "about",
+    "twice": "Counts twice.",
+    "thrice": "Counts three times.",
+    "fewer": "It has fewer independent eigenvectors than that.",
+    "decimals": "This cubic has no fraction as a root, so the answers are rounded decimals.",
+    "plot": "The dashed unit circle becomes the solid shape. Along the coloured lines, points only stretch, shrink or flip.",
+    "plotNone": "The dashed unit circle becomes the solid shape. Only one line keeps its direction.",
+    "turns": "The dashed unit circle becomes the solid shape. No line keeps its direction, so the eigenvalues are complex.",
+    "every": "Every direction is an eigenvector: the whole plane scales by the same amount.",
+    "plotFor3": "The picture is drawn for 2 × 2 matrices."
   }
 }

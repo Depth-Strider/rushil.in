@@ -1,6 +1,7 @@
 ---
 import { render } from "astro:content";
 import EntryLayout from "../../layouts/EntryLayout.astro";
+import EigenDemo from "../../components/EigenDemo.astro";
 import { getEntries } from "../../lib/entries";
 import { copy } from "../../config";
 
@@ -14,7 +15,7 @@ export async function getStaticPaths() {
 
 const { entry, prev, next } = Astro.props;
 const { Content } = await render(entry);
-const d = entry.data as typeof entry.data & { role: string; year: number; stack: string[] };
+const d = entry.data;
 ---
 
 <EntryLayout entry={entry} prev={prev} next={next} trail={[{ label: "Work", href: "/work/" }]}>
@@ -30,5 +31,6 @@ const d = entry.data as typeof entry.data & { role: string; year: number; stack:
       </div>
     )}
   </Fragment>
+  {d.demo === "eigenvalues" && <EigenDemo slot="demo" />}
   <Content />
 </EntryLayout>

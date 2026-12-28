@@ -64,16 +64,35 @@ const related = z
   )
   .default([]);
 
+/** A photo in public/files/. `focus` is the part to keep when it is cropped, as "x% y%". */
+const photo = z.object({
+  src: z.string().startsWith("/files/"),
+  alt: z.string().min(1),
+  focus: z.string().default("50% 50%"),
+  caption: z.string().optional(),
+});
+
 const work = defineCollection({
   loader: source("work"),
-  schema: ({ image }) =>
-    core.extend({
-      related,
-      role: z.string(),
-      year: z.number().int(),
-      stack: z.array(z.string()).default([]),
-      cover: z.object({ src: image(), alt: z.string().min(1) }).optional(),
-    }),
+  schema: core.extend({
+    related,
+    role: z.string(),
+    year: z.number().int(),
+    stack: z.array(z.string()).default([]),
+    // The card picture: a photo from public/files/, or a drawing from components/covers/.
+    cover: z.union([photo, z.object({ art: z.enum(["scatter", "eigen", "ranking", "primes"]) })]).optional(),
+    // A working demo above the text.
+    demo: z.enum(["eigenvalues"]).optional(),
+    // What the home page says when this entry is its large feature (home.json).
+    feature: z
+      .object({
+        question: z.string().min(1),
+        figures: z.array(z.object({ value: z.string(), label: z.string() })).max(3),
+        photo,
+        detail: photo.optional(),
+      })
+      .optional(),
+  }),
 });
 
 const notes = defineCollection({
