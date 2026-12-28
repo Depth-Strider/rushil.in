@@ -13,7 +13,26 @@
     "pauseMs": 400
   },
   "sections": [
-    { "type": "featured-work", "title": "Selected work", "limit": 4 },
-    { "type": "latest-notes", "title": "Latest notes", "limit": 3 }
+    {
+      "type": "feature",
+      "title": "Featured project",
+      "entry": "growing-beyond-earth"
+    },
+    {
+      "type": "featured-work",
+      "title": "Selected work",
+      "limit": 4
+    },
+    {
+      "type": "demo",
+      "title": "Find the eigenvalues",
+      "lead": "Change any number in the matrix. The eigenvalues and eigenvectors update as you type, with fractions and square roots kept exact.",
+      "entry": "eigenvalue-finder"
+    },
+    {
+      "type": "latest-notes",
+      "title": "Latest notes",
+      "limit": 3
+    }
   ]
 }

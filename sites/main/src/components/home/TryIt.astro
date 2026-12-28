@@ -1,0 +1,62 @@
+---
+/* A working demo on the home page, with a link to the entry it comes from. */
+import EigenDemo from "../EigenDemo.astro";
+import { copy } from "../../config";
+
+interface Props {
+  number: string;
+  title: string;
+  lead: string;
+  href: string;
+}
+const { number, title, lead, href } = Astro.props;
+---
+
+<section class="try wrap" aria-labelledby="try-title" data-hud={copy.eigen.kicker}>
+  <header>
+    <p class="kicker">
+      <span class="n">{number}</span> {copy.eigen.kicker}
+    </p>
+    <h2 id="try-title" data-split>
+      {title}
+    </h2>
+    <p class="lead">{lead}</p>
+  </header>
+  <EigenDemo />
+  <a class="btn" href={href} data-magnetic>
+    {copy.eigen.more}
+    <span class="btn-icon" aria-hidden="true">
+      →
+    </span>
+  </a>
+</section>
+
+<style>
+  .try {
+    display: grid;
+    gap: var(--space-l);
+    justify-items: start;
+    padding-block: var(--space-2xl);
+  }
+
+  .try > :global(.eigen) {
+    inline-size: 100%;
+  }
+
+  header {
+    display: grid;
+    gap: var(--space-s);
+  }
+
+  h2 {
+    font-size: var(--step-5);
+    line-height: var(--leading-display);
+  }
+
+  .lead {
+    max-inline-size: 40rem;
+    font-size: var(--step-1);
+    line-height: var(--leading-snug);
+    color: var(--text-muted);
+  }
+</style>

@@ -33,6 +33,20 @@ then write the alt text. It resizes, trims phone black bars, removes location da
 in `sites/main/public/files/<entry-slug>/`. Never publish photos of other people's children or private
 details: the repository is public.
 
+## A bar chart
+
+Write it as HTML in the entry, so every number is real text. `--max` is the end of the scale and `--v`
+the value of each bar; `class="is-start"` greys a bar out. Example: `growing-beyond-earth.md`.
+
+```html
+<figure class="bars" style="--max: 14">
+  <ol role="list">
+    <li style="--v: 10.4"><span>Plant 1</span><b>10.4 cm</b></li>
+  </ol>
+  <figcaption>What the bars show.</figcaption>
+</figure>
+```
+
 ## A PDF to read on the page
 
 Run `python3 tools/add-media.py <entry-slug> <paper.pdf>`. It copies the PDF to
@@ -42,7 +56,13 @@ theme, with a download button. Needs `pdftoppm` (poppler) and Python with Pillow
 
 ## Extra fields per collection
 
-- **work**: `role`, `year`, `stack: [..]`, `cover: { src, alt }`
+- **work**: `role`, `year`, `stack: [..]`, and three optional blocks:
+  - `cover`, the card picture: a photo, `{ src: /files/<slug>/photo.webp, alt: "...", focus: "50% 30%" }`, or a
+    drawing from `src/components/covers/`, `{ art: scatter | eigen | ranking | primes }`. Without one, an
+    orbit is drawn from the slug.
+  - `demo: eigenvalues`, a working demo above the text (`src/components/EigenDemo.astro`)
+  - `feature`, what the home page says when `home.json` shows the entry large: `question`, up to three
+    `figures`, a `photo` and a `detail` photo. See `growing-beyond-earth.md`
 - **notes**: `toc`
 - **etymology** (page arrives in phase 2): `headword`, `language`, `pos`, `ipa`, `stages`, `cognates`, `sources`
 - **demos** (phase 3): `entry` (path to .py), `packages`, `expectedOutput`

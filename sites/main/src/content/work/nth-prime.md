@@ -4,6 +4,8 @@ summary: Trial division that only tests odd numbers up to the square root, used 
 disciplines: [mathematics, computing]
 date: 2026-07-29
 tags: [number-theory, primes]
+featured: true
+cover: { art: primes }
 math: true
 role: Personal project
 year: 2026

@@ -302,6 +302,40 @@
     color: var(--text-muted);
   }
 
+  /*
+    A bar chart written in an entry's Markdown (see docs/ADDING-CONTENT.md). Each value is real
+    text; --v is the bar's length and --max the end of the scale.
+  */
+  .prose .bars ol {
+    display: grid;
+    gap: var(--space-2xs);
+  }
+
+  .prose .bars li {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: var(--space-3xs) var(--space-s);
+    font-size: var(--step--1);
+  }
+
+  .prose .bars b {
+    font-family: var(--font-mono);
+    font-weight: 400;
+  }
+
+  .prose .bars li::after {
+    content: "";
+    grid-column: 1 / -1;
+    block-size: var(--space-2xs);
+    border-radius: var(--radius-pill);
+    background: linear-gradient(var(--slot-5), var(--slot-5)) 0 0 / calc(var(--v) / var(--max) * 100%) 100%
+      no-repeat var(--raised);
+  }
+
+  .prose .bars .is-start::after {
+    background-image: linear-gradient(var(--text-muted), var(--text-muted));
+  }
+
   /* Long formulas scroll instead of overflowing on phones. */
   .prose .katex-display {
     overflow: auto hidden;

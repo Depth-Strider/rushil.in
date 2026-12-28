@@ -1,0 +1,29 @@
+---
+/* The demo's first example (copy.json, "eigen"), drawn by the same code the demo uses. */
+import { copy } from "../../config";
+import { parseEntry, plane, solve } from "../../lib/eigen";
+const M = copy.eigen.examples[0].matrix;
+const A = M.map((r) => r.map((v) => parseEntry(v)!));
+const s = solve(A);
+const p = plane(A, s.eigen);
+---
+
+<svg class="art" viewBox="0 0 400 500" aria-hidden="true" focusable="false">
+  <g transform="translate(200 240) scale(1.75)">
+    <path class="grid" d="M-86 0H86M0 -86V86" />
+    <circle class="dash" r={p.unit} />
+    <path class="shape" d={p.image} />
+    {p.directions.map((d) => (
+      <>
+        <path class="fit" d={`M${-d.to[0]} ${-d.to[1]}L${d.to.join(" ")}`} />
+        <circle class="mark" cx={d.to[0]} cy={d.to[1]} r="3" />
+      </>
+    ))}
+  </g>
+  <text x="50" y="62">
+    A = [{M.map((r) => r.join(" ")).join("; ")}]
+  </text>
+  <text class="quiet" x="50" y="448">
+    {s.eigen.map((e) => `λ = ${e.value}`).join(", ")}
+  </text>
+</svg>

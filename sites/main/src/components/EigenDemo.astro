@@ -1,0 +1,411 @@
+---
+/*
+  Type a matrix, see its eigenvalues and eigenvectors. Runs in the visitor's browser with
+  src/lib/eigen.ts, no Python download needed. The first example is solved at build time, so the
+  section is complete before any script runs. Wording and examples: copy.json, "eigen".
+*/
+import { copy } from "../config";
+import { parseEntry, solve } from "../lib/eigen";
+import { plotCaption, plotSvg, resultHtml } from "../lib/eigen-view";
+
+const t = copy.eigen;
+const first = t.examples[0].matrix;
+const A = first.map((r) => r.map((x) => parseEntry(x)!));
+const s = solve(A);
+const cells = [0, 1, 2].flatMap((r) => [0, 1, 2].map((c) => ({ r, c, value: first[r]?.[c] ?? "0" })));
+const size = String(first.length);
+---
+
+<div class="eigen" data-eigen data-size={size} data-copy={JSON.stringify(t)}>
+  <div class="input">
+    <div class="row" role="group" aria-label={t.size}>
+      {["2", "3"].map((n) => (
+        <button type="button" class="chip" data-eigen-size={n} aria-pressed={String(n === size)}>
+          {n} × {n}
+        </button>
+      ))}
+    </div>
+
+    <div class="matrix" role="group" aria-label={t.matrix}>
+      {cells.map(({ r, c, value }) => (
+        <input
+          type="text"
+          inputmode="text"
+          autocomplete="off"
+          spellcheck="false"
+          maxlength="9"
+          value={value}
+          data-cell={`${r}${c}`}
+          aria-label={t.cell.replace("{row}", String(r + 1)).replace("{column}", String(c + 1))}
+          aria-describedby="eigen-help"
+          hidden={r >= first.length || c >= first.length}
+        />
+      ))}
+    </div>
+    <p class="help" id="eigen-help" data-eigen-help>
+      {t.help}
+    </p>
+
+    <div class="examples">
+      <span class="label" id="eigen-examples">
+        {t.try}
+      </span>
+      <div class="row" role="group" aria-labelledby="eigen-examples">
+        {t.examples.map((e, i) => (
+          <button type="button" class="chip" data-eigen-example={i}>
+            {e.name}
+          </button>
+        ))}
+      </div>
+    </div>
+  </div>
+
+  <div class="output" aria-live="polite" data-eigen-output set:html={resultHtml(s, t)} />
+
+  <figure class="plot" data-eigen-figure>
+    <div data-eigen-plot set:html={plotSvg(A, s)} />
+    <figcaption data-eigen-caption>{plotCaption(s, t)}</figcaption>
+  </figure>
+</div>
+
+<script>
+  import { parseEntry, solve } from "../lib/eigen";
+  import { plotCaption, plotSvg, resultHtml } from "../lib/eigen-view";
+
+  for (const root of document.querySelectorAll<HTMLElement>("[data-eigen]")) {
+    const t = JSON.parse(root.dataset.copy!);
+    const find = <T extends Element>(s: string) => root.querySelector<T>(s)!;
+    const inputs = [...root.querySelectorAll<HTMLInputElement>("[data-cell]")];
+    const sizes = [...root.querySelectorAll<HTMLButtonElement>("[data-eigen-size]")];
+    const help = find<HTMLElement>("[data-eigen-help]");
+    const output = find<HTMLElement>("[data-eigen-output]");
+    let timer = 0;
+
+    const setSize = (n: number) => {
+      root.dataset.size = String(n);
+      sizes.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.eigenSize === String(n))));
+      inputs.forEach((i) => (i.hidden = Number(i.dataset.cell![0]) >= n || Number(i.dataset.cell![1]) >= n));
+    };
+
+    const update = () => {
+      const n = Number(root.dataset.size);
+      const read = inputs.filter((i) => !i.hidden).map((i) => ({ i, value: parseEntry(i.value) }));
+      read.forEach(({ i, value }) => i.setAttribute("aria-invalid", String(value === null)));
+      const ok = read.every((x) => x.value !== null);
+      help.textContent = ok ? t.help : t.invalid;
+      help.classList.toggle("is-error", !ok);
+      root.classList.toggle("is-stale", !ok);
+      if (!ok) return;
+      const A = Array.from({ length: n }, (_, r) => read.slice(r * n, r * n + n).map((x) => x.value!));
+      const s = solve(A);
+      output.innerHTML = resultHtml(s, t);
+      find("[data-eigen-plot]").innerHTML = n === 2 ? plotSvg(A, s) : "";
+      find("[data-eigen-caption]").textContent = n === 2 ? plotCaption(s, t) : t.plotFor3;
+    };
+
+    root.addEventListener("input", () => {
+      clearTimeout(timer);
+      timer = window.setTimeout(update, 200);
+    });
+    inputs.forEach((i) => i.addEventListener("focus", () => i.select()));
+    root.addEventListener("click", (e) => {
+      const b = (e.target as Element).closest<HTMLButtonElement>("button");
+      if (b?.dataset.eigenSize) setSize(Number(b.dataset.eigenSize));
+      else if (b?.dataset.eigenExample) {
+        const m: string[][] = t.examples[Number(b.dataset.eigenExample)].matrix;
+        setSize(m.length);
+        inputs.forEach((i) => (i.value = m[Number(i.dataset.cell![0])]?.[Number(i.dataset.cell![1])] ?? "0"));
+      } else return;
+      update();
+    });
+    // A reload can restore typed values: show the result that belongs to them.
+    if (inputs.some((i) => i.value !== i.defaultValue)) update();
+  }
+</script>
+
+<style>
+  .eigen {
+    display: grid;
+    gap: var(--space-xl);
+    padding: var(--space-m);
+    border: var(--rule);
+    border-radius: var(--radius-panel);
+    background: var(--surface);
+    box-shadow: var(--edge-light);
+    container-type: inline-size;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  @media (width >= 48rem) {
+    .eigen {
+      padding: var(--space-xl);
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    }
+  }
+
+  @media (width >= 80rem) {
+    .eigen:not(.prose *) {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 5fr) minmax(0, 4fr);
+    }
+  }
+
+  .input {
+    display: grid;
+    align-content: start;
+    gap: var(--space-m);
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+  }
+
+  .chip {
+    min-block-size: var(--target-min);
+    padding-inline: var(--space-s);
+    border: var(--hairline) solid var(--border-strong);
+    border-radius: var(--radius-pill);
+    font-size: var(--step--1);
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+
+  .chip:hover,
+  .chip[aria-pressed="true"] {
+    background: var(--text);
+    color: var(--bg);
+  }
+
+  .chip:active {
+    translate: 0 1px;
+  }
+
+  /* Square brackets drawn with borders, so they stretch with the matrix. */
+  .matrix {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 5.5rem));
+    gap: var(--space-2xs);
+    justify-self: start;
+    padding: var(--space-xs) var(--space-s);
+  }
+
+  .eigen[data-size="3"] .matrix {
+    grid-template-columns: repeat(3, minmax(0, 5.5rem));
+  }
+
+  .matrix::before,
+  .matrix::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    inline-size: var(--space-2xs);
+    border: var(--hairline) solid var(--text);
+    border-inline-end: 0;
+    pointer-events: none;
+  }
+
+  .matrix::after {
+    inset-inline: auto 0;
+    border-inline: 0;
+    border-inline-end: var(--hairline) solid var(--text);
+  }
+
+  .matrix input {
+    inline-size: 100%;
+    min-block-size: 3.5rem;
+    padding: 0 var(--space-3xs);
+    border: var(--hairline) solid var(--border);
+    border-radius: var(--radius-input);
+    background: var(--bg);
+    font-family: var(--font-mono);
+    font-size: var(--step-1);
+    text-align: center;
+  }
+
+  .matrix input:hover {
+    border-color: var(--border-strong);
+  }
+
+  .matrix input[aria-invalid="true"] {
+    border-color: var(--slot-1);
+  }
+
+  .help {
+    font-size: var(--step--1);
+    color: var(--text-muted);
+  }
+
+  .help.is-error {
+    color: var(--slot-1);
+  }
+
+  .examples {
+    display: grid;
+    gap: var(--space-2xs);
+  }
+
+  .output,
+  .plot {
+    transition: opacity var(--dur-base) var(--ease-out);
+  }
+
+  .is-stale .output,
+  .is-stale .plot {
+    opacity: 0.35;
+  }
+
+  .output {
+    display: grid;
+    align-content: start;
+    gap: var(--space-m);
+    min-inline-size: 0;
+  }
+
+  /* Everything below is written by eigen-view.ts, so the selectors are global inside .eigen. */
+  .eigen :global([data-ev="0"]) {
+    --ev: var(--slot-2);
+  }
+
+  .eigen :global([data-ev="1"]) {
+    --ev: var(--accent);
+  }
+
+  .eigen :global([data-ev="2"]) {
+    --ev: var(--slot-3);
+  }
+
+  .output :global(.label) {
+    display: block;
+    margin-block-end: var(--space-3xs);
+    font-size: var(--step--2);
+  }
+
+  .output :global(.poly) {
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    overflow-wrap: anywhere;
+  }
+
+  .output :global(.evs) {
+    display: grid;
+  }
+
+  .output :global(.ev) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-m);
+    padding-block: var(--space-m);
+    border-block-start: var(--rule);
+  }
+
+  .output :global(.lambda) {
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+    line-height: 1.1;
+    color: var(--ev);
+  }
+
+  .output :global(.sr) {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .output :global(.note) {
+    margin-block-start: var(--space-3xs);
+    font-size: var(--step--1);
+    color: var(--text-muted);
+  }
+
+  .output :global(.vecs) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+  }
+
+  .output :global(.vec) {
+    display: grid;
+    gap: var(--space-3xs);
+    padding: var(--space-3xs) var(--space-xs);
+    border-inline: var(--hairline) solid var(--border-strong);
+    border-radius: var(--radius-input);
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    text-align: center;
+  }
+
+  .plot {
+    display: grid;
+    align-content: start;
+    gap: var(--space-s);
+  }
+
+  @media (48rem <= width < 80rem) {
+    .plot {
+      grid-column: 1 / -1;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      align-items: center;
+    }
+  }
+
+  .eigen[data-size="3"] .plot {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .plot figcaption {
+    font-size: var(--step--1);
+    color: var(--text-muted);
+  }
+
+  .plot :global(svg) {
+    inline-size: 100%;
+    max-inline-size: 24rem;
+    overflow: hidden;
+  }
+
+  .plot :global(svg *) {
+    vector-effect: non-scaling-stroke;
+  }
+
+  .plot :global(.axis) {
+    stroke: var(--border);
+  }
+
+  .plot :global(.unit) {
+    fill: none;
+    stroke: var(--text-muted);
+    stroke-dasharray: 3 4;
+  }
+
+  .plot :global(.image) {
+    fill: color-mix(in oklab, var(--text) 6%, transparent);
+    stroke: var(--text);
+    stroke-width: 1.5;
+  }
+
+  .plot :global(.dir) {
+    stroke: var(--ev);
+    opacity: 0.35;
+  }
+
+  .plot :global(.arrow) {
+    stroke: var(--ev);
+    stroke-width: 2.5;
+  }
+
+  .plot :global(.tip) {
+    fill: var(--ev);
+  }
+
+  .plot :global(.start) {
+    fill: var(--surface);
+    stroke: var(--ev);
+  }
+</style>

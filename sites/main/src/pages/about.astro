@@ -41,6 +41,20 @@ const portrait = about.portrait as { src: string; alt: string } | null;
         {t.cv} <a href={site.profileUrl}>{site.profileUrl.replace("https://", "")}</a>.
       </p>
     </div>
+    <section class="timeline" aria-labelledby="timeline-title">
+      <h2 id="timeline-title">{t.timeline}</h2>
+      <ol role="list">
+        {about.timeline.map((e) => (
+          <li>
+            <span class="when">{e.date}</span>
+            <div>
+              <h3>{e.href ? <a href={e.href}>{e.title}</a> : e.title}</h3>
+              <p>{e.text}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
   </div>
 </PageLayout>
 
@@ -51,10 +65,48 @@ const portrait = about.portrait as { src: string; alt: string } | null;
   }
 
   @media (width >= 64rem) {
+    .about {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: var(--space-xl) var(--space-2xl);
+      align-items: start;
+    }
+
     .about.has-portrait {
       grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
-      gap: var(--grid-gutter);
     }
+
+    .has-portrait .timeline {
+      grid-column: 2;
+    }
+  }
+
+  .timeline {
+    display: grid;
+    gap: var(--space-m);
+  }
+
+  .timeline li {
+    display: grid;
+    grid-template-columns: 7rem minmax(0, 1fr);
+    gap: var(--space-s);
+    padding-block: var(--space-s);
+    border-block-start: var(--rule);
+  }
+
+  .timeline .when {
+    padding-block-start: var(--space-3xs);
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    color: var(--accent);
+  }
+
+  .timeline h3 {
+    font-size: var(--step-0);
+  }
+
+  .timeline p {
+    font-size: var(--step--1);
+    color: var(--text-muted);
   }
 
   .portrait {

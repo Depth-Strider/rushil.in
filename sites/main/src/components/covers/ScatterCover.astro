@@ -1,0 +1,27 @@
+---
+/* The spaceflight paper's second scatter plot, drawn from its own table of normalised data. */
+import data from "../../data/spaceflight-scatter.json";
+const x = (v: number) => 50 + v * 300;
+const y = (v: number) => 400 - v * 300;
+const line = (v: number) => y(data.slope * v + data.intercept);
+const start = -data.intercept / data.slope; // where the line leaves zero
+---
+
+<svg class="art" viewBox="0 0 400 500" aria-hidden="true" focusable="false">
+  {[0, 0.25, 0.5, 0.75, 1].map((v) => (
+    <path class="grid" d={`M50 ${y(v)}H350M${x(v)} 100V400`} />
+  ))}
+  <path class="fit" d={`M${x(start)} ${y(0)}L${x(1)} ${line(1)}`} />
+  {data.points.map(([, a, b]) => (
+    <circle class="mark" cx={x(a)} cy={y(b)} r="5" />
+  ))}
+  <text x="50" y="62">
+    r = {data.r}
+  </text>
+  <text class="quiet" x="350" y="432" text-anchor="end">
+    temperature →
+  </text>
+  <text class="quiet" x="50" y="84">
+    ISS publications ↑
+  </text>
+</svg>

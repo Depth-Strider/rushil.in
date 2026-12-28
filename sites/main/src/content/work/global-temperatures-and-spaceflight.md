@@ -5,6 +5,7 @@ disciplines: [mathematics]
 date: 2025-04-08
 tags: [statistics, correlation, regression, spaceflight, climate]
 featured: true
+cover: { art: scatter }
 math: true
 role: Author
 year: 2025

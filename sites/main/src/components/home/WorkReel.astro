@@ -2,10 +2,10 @@
 /*
   Selected work as a reel. On wide screens with a fine pointer the section
   pins and the cards travel sideways as you scroll down; everywhere else it is
-  a native, swipeable row with scroll snapping. Each card carries a generative
-  cover drawn from its slug.
+  a native, swipeable row with scroll snapping. Each card carries the
+  entry's own cover (EntryCover.astro).
 */
-import Cover from "./Cover.astro";
+import EntryCover from "../EntryCover.astro";
 import DisciplineMarker from "../DisciplineMarker.astro";
 import { entryUrl, formatDate, disciplineById, type Entry } from "../../lib/entries";
 import { pad, copy } from "../../config";
@@ -41,7 +41,7 @@ const { number, title, entries, more } = Astro.props;
             <li class="card">
               <a class="card-link" href={entryUrl(e)} data-cursor={copy.home.work.cursor}>
                 <div class="card-cover">
-                  <Cover seed={e.id} colour={d?.colour ?? "var(--text)"} number={pad(i + 1)} />
+                  <EntryCover entry={e} colour={d?.colour ?? "var(--text)"} number={pad(i + 1)} />
                 </div>
                 <div class="card-body">
                   <span class="card-n mono">{pad(i + 1)}</span>
@@ -233,6 +233,11 @@ const { number, title, entries, more } = Astro.props;
 
     .card-cover {
       aspect-ratio: 3 / 2;
+    }
+
+    /* Drawn covers carry small text, so they keep their full height. */
+    .card-cover:has(:global(.art-frame)) {
+      aspect-ratio: 4 / 5;
     }
 
     .reel-meta {

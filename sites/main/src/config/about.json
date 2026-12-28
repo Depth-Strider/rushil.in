@@ -1,7 +1,41 @@
 {
   "title": "About",
-  "lead": "I'm Rushil. I study how things are put together: words, proofs, programs and pieces of music.",
-  "body": [],
+  "lead": "I'm Rushil, an ambitious learner. Whatever the subject, I aim for excellence.",
+  "body": [
+    "Most of what I do starts with mathematics, physics or programming. I like taking a question I can't answer yet and working at it until I can, whether that means a page of algebra, a Python program or a tray of plants in a growth chamber.",
+    "My biggest project so far is Growing Beyond Earth, where I led research into growing a salt-loving plant as food for space and presented it to NASA. I also started a science club, which I still run.",
+    "The rest of my time goes to the piano, history, where words come from, chess and strategy games. I'm learning to fly gliders too. In the long run I hope to work in astrophysics."
+  ],
+  "timeline": [
+    {
+      "date": "Apr 2025",
+      "title": "Global temperatures and investment in spaceflight",
+      "text": "A mathematics paper on correlation and regression.",
+      "href": "/work/global-temperatures-and-spaceflight/"
+    },
+    {
+      "date": "2025 – now",
+      "title": "Growing Beyond Earth with NASA",
+      "text": "Head researcher, testing Salicornia as a crop for space.",
+      "href": "/work/growing-beyond-earth/"
+    },
+    {
+      "date": "2025 – now",
+      "title": "Science club",
+      "text": "Started it, and still run it."
+    },
+    {
+      "date": "Apr 2026",
+      "title": "Certified Associate Data Analyst with Python",
+      "text": "PCAD certification from the Python Institute.",
+      "href": "/work/python-data-analyst-certificate/"
+    },
+    {
+      "date": "Dec 2026",
+      "title": "rushil.in",
+      "text": "This site, a notebook for all of it."
+    }
+  ],
   "interests": [
     "Mathematics",
     "Physics",

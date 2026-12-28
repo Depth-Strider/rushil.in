@@ -62,11 +62,17 @@ const homeSchema = z.object({
     pauseMs: z.number().min(0),
   }),
   sections: z.array(
-    z.object({
-      type: z.enum(["featured-work", "latest-notes"]),
-      title: z.string(),
-      limit: z.number().int().positive(),
-    }),
+    z.discriminatedUnion("type", [
+      z.object({
+        type: z.enum(["featured-work", "latest-notes"]),
+        title: z.string(),
+        limit: z.number().int().positive(),
+      }),
+      // One entry shown large: the slug of a work entry that has a `feature` block.
+      z.object({ type: z.literal("feature"), title: z.string(), entry: z.string() }),
+      // A working demo, with the slug of the work entry it comes from.
+      z.object({ type: z.literal("demo"), title: z.string(), lead: z.string(), entry: z.string() }),
+    ]),
   ),
 });
 

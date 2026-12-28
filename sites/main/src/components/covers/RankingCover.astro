@@ -1,0 +1,26 @@
+---
+/* The book recommender's scoring step, run on five sample descriptions (data/book-ranking.json). */
+import data from "../../data/book-ranking.json";
+const max = Math.max(...data.results.map((r) => r.score));
+---
+
+<svg class="art" viewBox="0 0 400 500" aria-hidden="true" focusable="false">
+  <text class="quiet" x="50" y="62">
+    query
+  </text>
+  <text x="50" y="86">
+    {data.query}
+  </text>
+  {data.results.map((r, i) => (
+    <g transform={`translate(50 ${150 + i * 62})`}>
+      <text class="small" y="0">
+        {r.title}
+      </text>
+      <text class="small quiet" x="300" y="22" text-anchor="end">
+        {r.score.toFixed(1)}%
+      </text>
+      <path class="grid" d="M0 18H240" />
+      {r.score > 0 && <path class="bar" d={`M0 18H${((r.score / max) * 240).toFixed(1)}`} />}
+    </g>
+  ))}
+</svg>

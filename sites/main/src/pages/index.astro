@@ -5,6 +5,8 @@ import OrbitalIndex from "../components/OrbitalIndex.astro";
 import Stats from "../components/Stats.astro";
 import Manifesto from "../components/home/Manifesto.astro";
 import WorkReel from "../components/home/WorkReel.astro";
+import Feature from "../components/home/Feature.astro";
+import TryIt from "../components/home/TryIt.astro";
 import NotesIndex from "../components/home/NotesIndex.astro";
 import ScrollHud from "../components/home/ScrollHud.astro";
 import { home, pad, copy } from "../config";
@@ -22,11 +24,20 @@ const work = await getEntries("work");
 const notes = await getEntries("notes");
 const moons = hubs.reduce((n, h) => n + h.entries.length, 0);
 
+const shownLarge = home.sections.flatMap((s) => (s.type === "feature" ? [s.entry] : []));
+
 // Sections come from home.json, in its order; empty ones are left out.
 const sections = home.sections
   .map((s) => {
+    if (s.type === "feature" || s.type === "demo") {
+      const entry = work.find((e) => e.id === s.entry);
+      if (entry && s.type === "feature" && !entry.data.feature)
+        throw new Error(`home.json features "${s.entry}", but that entry has no "feature" block.`);
+      return { ...s, entries: entry ? [entry] : [] };
+    }
     if (s.type === "featured-work") {
-      const featured = work.filter((e) => e.data.featured);
+      // The large feature is not repeated in the row below it.
+      const featured = work.filter((e) => e.data.featured && !shownLarge.includes(e.id));
       return {
         ...s,
         entries: (featured.length ? featured : work).slice(0, s.limit),
@@ -67,7 +78,11 @@ const stats = [
   </section>
 
   {sections.map((s, i) =>
-    s.type === "featured-work" ? (
+    s.type === "feature" ? (
+      <Feature number={pad(i + 1)} title={s.title} entry={s.entries[0]} />
+    ) : s.type === "demo" ? (
+      <TryIt number={pad(i + 1)} title={s.title} lead={s.lead} href={entryUrl(s.entries[0])} />
+    ) : s.type === "featured-work" ? (
       <WorkReel number={pad(i + 1)} title={s.title} entries={s.entries} more={s.more} />
     ) : (
       <NotesIndex number={pad(i + 1)} title={s.title} entries={s.entries} more={s.more} />
