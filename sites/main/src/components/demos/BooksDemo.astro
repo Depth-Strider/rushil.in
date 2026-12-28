@@ -1,0 +1,115 @@
+---
+/* Describe a book; the program's scoring runs over a small built-in shelf. Logic: lib/demos/books.ts. */
+import "./demo.css";
+import { copy } from "../../config";
+import { books, recommend } from "../../lib/demos/books";
+import { booksView } from "../../lib/demos/books-view";
+const t = copy.demos.books;
+---
+
+<div class="demo" data-books-demo data-copy={JSON.stringify(t)}>
+  <div class="stack">
+    <div class="field">
+      <label class="label" for="books-in">
+        {t.input}
+      </label>
+      <textarea
+        class="box"
+        id="books-in"
+        maxlength="300"
+        aria-describedby="books-help"
+        set:text={t.queries[0]}
+      />
+      <p class="help" id="books-help">
+        {t.help.replace("{count}", String(books.length))}
+      </p>
+    </div>
+    <div class="row" role="group" aria-label={t.examples}>
+      {t.queries.map((x) => (
+        <button type="button" class="chip" data-query>
+          {x}
+        </button>
+      ))}
+    </div>
+  </div>
+  <div aria-live="polite" data-out set:html={booksView(recommend(t.queries[0]), t)} />
+</div>
+
+<script>
+  import { recommend } from "../../lib/demos/books";
+  import { booksView } from "../../lib/demos/books-view";
+
+  for (const root of document.querySelectorAll<HTMLElement>("[data-books-demo]")) {
+    const t = JSON.parse(root.dataset.copy!);
+    const input = root.querySelector<HTMLTextAreaElement>("textarea")!;
+    const run = () => (root.querySelector("[data-out]")!.innerHTML = booksView(recommend(input.value), t));
+    let timer = 0;
+    input.addEventListener("input", () => {
+      clearTimeout(timer);
+      timer = window.setTimeout(run, 250);
+    });
+    root.querySelectorAll<HTMLButtonElement>("[data-query]").forEach((b) =>
+      b.addEventListener("click", () => {
+        input.value = b.textContent!.trim();
+        run();
+      }),
+    );
+    if (input.value !== input.defaultValue) run();
+  }
+</script>
+
+<style>
+  .demo .chip {
+    text-align: start;
+  }
+
+  .demo textarea.box {
+    font-family: var(--font-text);
+  }
+
+  .demo :global(.found) {
+    display: grid;
+    padding: 0;
+    list-style: none;
+  }
+
+  .demo :global(.found li) {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: var(--space-3xs) var(--space-s);
+    padding-block: var(--space-s);
+    border-block-end: var(--rule);
+  }
+
+  .demo :global(.found li:first-child) {
+    padding-block-start: 0;
+  }
+
+  .demo :global(.found h3) {
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    font-weight: 400;
+    line-height: 1.1;
+  }
+
+  .demo :global(.found .bar) {
+    grid-column: 1 / -1;
+    block-size: var(--space-3xs);
+    border-radius: var(--radius-pill);
+    background: linear-gradient(var(--slot-3), var(--slot-3)) 0 0 / calc(var(--v) * 100%) 100% no-repeat
+      var(--raised);
+  }
+
+  .demo :global(.found .help) {
+    grid-column: 1 / -1;
+  }
+
+  .demo :global(mark) {
+    background: none;
+    color: var(--text);
+    text-decoration: underline;
+    text-decoration-color: var(--slot-3);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+  }
+</style>

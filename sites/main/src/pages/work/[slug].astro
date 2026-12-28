@@ -1,7 +1,8 @@
 ---
 import { render } from "astro:content";
 import EntryLayout from "../../layouts/EntryLayout.astro";
-import EigenDemo from "../../components/EigenDemo.astro";
+import Demo from "../../components/demos/Demo.astro";
+import WithFigures from "../../components/figures/WithFigures.astro";
 import { getEntries } from "../../lib/entries";
 import { copy } from "../../config";
 
@@ -31,6 +32,8 @@ const d = entry.data;
       </div>
     )}
   </Fragment>
-  {d.demo === "eigenvalues" && <EigenDemo slot="demo" />}
-  <Content />
+  {d.demo && <Demo id={d.demo} slot="demo" />}
+  <WithFigures>
+    <Content />
+  </WithFigures>
 </EntryLayout>

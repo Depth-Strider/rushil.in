@@ -1,0 +1,176 @@
+---
+/* Find the nth prime, or test one number and see every division. Logic: lib/demos/primes.ts. */
+import "./demo.css";
+import { copy } from "../../config";
+import { primeView, checkView, stripView } from "../../lib/demos/prime-view";
+const t = copy.demos.prime;
+---
+
+<div class="demo" data-prime-demo data-copy={JSON.stringify(t)}>
+  <div class="stack">
+    <div class="field">
+      <label class="label" for="prime-n">
+        {t.nth}
+      </label>
+      <input
+        class="box"
+        id="prime-n"
+        inputmode="numeric"
+        autocomplete="off"
+        maxlength="6"
+        value={t.startN}
+        aria-describedby="prime-n-help"
+      />
+      <p class="help" id="prime-n-help" data-nth-help>
+        {t.nthHelp}
+      </p>
+    </div>
+    <div class="row" role="group" aria-label={t.examples}>
+      {["10", "100", "1000", "10000"].map((n) => (
+        <button type="button" class="chip" data-nth={n}>
+          {Number(n).toLocaleString("en-GB")}
+        </button>
+      ))}
+    </div>
+    <div aria-live="polite" data-nth-out set:html={primeView(Number(t.startN), t)} />
+  </div>
+
+  <div class="stack">
+    <div class="field">
+      <label class="label" for="prime-x">
+        {t.check}
+      </label>
+      <input
+        class="box"
+        id="prime-x"
+        inputmode="numeric"
+        autocomplete="off"
+        maxlength="12"
+        value={t.startX}
+        aria-describedby="prime-x-help"
+      />
+      <p class="help" id="prime-x-help" data-check-help>
+        {t.checkHelp}
+      </p>
+    </div>
+    <div class="row" role="group" aria-label={t.examples}>
+      {["97", "221", "7919", "999999000001"].map((n) => (
+        <button type="button" class="chip" data-check={n}>
+          {n}
+        </button>
+      ))}
+    </div>
+    <div aria-live="polite" data-check-out set:html={checkView(Number(t.startX), t)} />
+  </div>
+
+  <figure class="wide">
+    <div class="strip" aria-hidden="true" data-strip set:html={stripView(Number(t.startN))} />
+    <figcaption class="help">{t.strip}</figcaption>
+  </figure>
+</div>
+
+<script>
+  import { checkView, primeView, stripView } from "../../lib/demos/prime-view";
+
+  for (const root of document.querySelectorAll<HTMLElement>("[data-prime-demo]")) {
+    const t = JSON.parse(root.dataset.copy!);
+    const q = <T extends Element>(s: string) => root.querySelector<T>(s)!;
+    const wire = (
+      id: string,
+      key: string,
+      max: number,
+      help: string,
+      wrong: string,
+      show: (n: number) => void,
+    ) => {
+      const input = q<HTMLInputElement>(id);
+      const note = q(`[data-${key}-help]`);
+      const run = () => {
+        const n = /^\d+$/.test(input.value.trim()) ? Number(input.value) : 0;
+        const ok = n >= 1 && n <= max;
+        input.setAttribute("aria-invalid", String(!ok));
+        note.textContent = ok ? help : wrong;
+        note.classList.toggle("is-error", !ok);
+        q(`[data-${key}-out]`).classList.toggle("is-stale", !ok);
+        if (ok) show(n);
+      };
+      let timer = 0;
+      input.addEventListener("input", () => {
+        clearTimeout(timer);
+        timer = window.setTimeout(run, 200);
+      });
+      root.querySelectorAll<HTMLButtonElement>(`button[data-${key}]`).forEach((b) =>
+        b.addEventListener("click", () => {
+          input.value = b.getAttribute(`data-${key}`)!;
+          run();
+        }),
+      );
+      if (input.value !== input.defaultValue) run();
+    };
+    wire("#prime-n", "nth", 10000, t.nthHelp, t.nthWrong, (n) => {
+      q("[data-nth-out]").innerHTML = primeView(n, t);
+      q("[data-strip]").innerHTML = stripView(n);
+    });
+    wire("#prime-x", "check", 999999999999, t.checkHelp, t.checkWrong, (x) => {
+      q("[data-check-out]").innerHTML = checkView(x, t);
+    });
+  }
+</script>
+
+<style>
+  .demo :global(.tried) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3xs);
+    margin-block: var(--space-s);
+    padding: 0;
+    list-style: none;
+  }
+
+  .demo :global(.tried li) {
+    padding: var(--space-3xs) var(--space-2xs);
+    border: var(--rule);
+    border-radius: var(--radius-input);
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    color: var(--text-muted);
+  }
+
+  .demo :global(.tried .hit) {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .strip {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--space-3xs);
+    margin-block-end: var(--space-s);
+  }
+
+  @media (width >= 48rem) {
+    .strip {
+      grid-template-columns: repeat(24, minmax(0, 1fr));
+    }
+  }
+
+  .strip :global(span) {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    font-family: var(--font-mono);
+    font-size: clamp(0.5rem, 0.35rem + 0.45vw, 0.75rem);
+    color: var(--text-faint);
+  }
+
+  .strip :global(.p) {
+    background: var(--slot-2);
+    color: var(--bg);
+  }
+
+  .strip :global(.now) {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+</style>

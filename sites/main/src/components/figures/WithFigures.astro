@@ -1,0 +1,65 @@
+---
+/*
+  Puts chart components inside an entry's text. In the Markdown, write
+    <div data-figure="spaceflight-timeline"></div>
+  on its own line where the chart should go. To add a chart, import it and name it here.
+*/
+import SpaceflightScatter from "./SpaceflightScatter.astro";
+import SpaceflightTimeline from "./SpaceflightTimeline.astro";
+
+const figures: Record<string, typeof SpaceflightTimeline> = {
+  "spaceflight-timeline": SpaceflightTimeline,
+  "spaceflight-scatter": SpaceflightScatter,
+};
+const html = await Astro.slots.render("default");
+// Odd items are the figure names, even items the text between them.
+const parts = html.split(/<div data-figure="([\w-]+)"><\/div>/);
+const unknown = parts.filter((p, i) => i % 2 && !figures[p]);
+if (unknown.length) throw new Error(`Unknown data-figure "${unknown[0]}": see WithFigures.astro.`);
+---
+
+{parts.map((part, i) => {
+  if (i % 2 === 0) return <Fragment set:html={part} />;
+  const Figure = figures[part];
+  return <Figure />;
+})}
+
+<style is:global>
+  /* Figures may be wider than the text, up to the page's own margins. */
+  .prose .figure {
+    inline-size: min(100vw - 2 * var(--page-margin), 72rem);
+    margin-block: var(--space-l) var(--space-xl);
+  }
+
+  .prose .figure .pair {
+    display: grid;
+    gap: var(--space-l) var(--space-xl);
+  }
+
+  @media (width >= 56rem) {
+    .prose .figure .pair {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+  }
+
+  .prose .figure figcaption {
+    max-inline-size: var(--measure);
+    margin-block-start: var(--space-s);
+  }
+
+  .prose .figure summary {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--target-min);
+    font-size: var(--step--1);
+    text-decoration: underline;
+    text-underline-offset: 0.22em;
+    cursor: pointer;
+  }
+
+  .prose .figure .scroll {
+    max-block-size: 20rem;
+    max-inline-size: var(--measure);
+    overflow: auto;
+  }
+</style>

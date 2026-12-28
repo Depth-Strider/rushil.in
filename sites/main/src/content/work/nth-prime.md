@@ -6,6 +6,7 @@ date: 2026-07-29
 tags: [number-theory, primes]
 featured: true
 cover: { art: primes }
+demo: nth-prime
 math: true
 role: Personal project
 year: 2026
@@ -13,6 +14,8 @@ stack: [Python]
 ---
 
 Asks for $n$ and prints the $n$th prime. A number is tested by dividing it by odd numbers only, and only up to its square root: if $x$ had a factor larger than $\sqrt{x}$, it would also have one smaller than $\sqrt{x}$, so nothing past that point needs checking.
+
+The demo above is a JavaScript version of the program below, so it runs in the browser.
 
 ## The code
 

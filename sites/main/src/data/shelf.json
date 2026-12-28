@@ -1,0 +1,149 @@
+{
+  "$comment": "The books the recommender demo can choose from: well-known titles with a short description written for this site.",
+  "books": [
+    [
+      "From the Earth to the Moon",
+      "Jules Verne",
+      "Members of a gun club build a giant cannon and fire three people on a voyage to the Moon.",
+      "science fiction space rocket"
+    ],
+    [
+      "The First Men in the Moon",
+      "H. G. Wells",
+      "A businessman and an inventor travel to the Moon and find a civilisation living under its surface.",
+      "science fiction space"
+    ],
+    [
+      "Twenty Thousand Leagues Under the Seas",
+      "Jules Verne",
+      "A voyage around the world beneath the oceans aboard Captain Nemo's submarine, the Nautilus.",
+      "adventure sea science fiction"
+    ],
+    [
+      "The War of the Worlds",
+      "H. G. Wells",
+      "Martians land in England and attack with heat rays and towering fighting machines.",
+      "science fiction invasion space"
+    ],
+    [
+      "The Time Machine",
+      "H. G. Wells",
+      "An inventor travels into the far future and finds that humanity has split into two species.",
+      "science fiction time travel"
+    ],
+    [
+      "Frankenstein",
+      "Mary Shelley",
+      "A young scientist brings a creature to life and has to face what he has made.",
+      "gothic horror science"
+    ],
+    [
+      "Dracula",
+      "Bram Stoker",
+      "A vampire count leaves his castle in Transylvania for England, and a small group sets out to stop him.",
+      "gothic horror"
+    ],
+    [
+      "The Hound of the Baskervilles",
+      "Arthur Conan Doyle",
+      "Sherlock Holmes investigates a death on the moor and the legend of a ghostly hound.",
+      "detective mystery crime"
+    ],
+    [
+      "The Moonstone",
+      "Wilkie Collins",
+      "A priceless diamond vanishes from a country house, and a detective tries to find the thief.",
+      "detective mystery crime"
+    ],
+    [
+      "The Murders in the Rue Morgue",
+      "Edgar Allan Poe",
+      "A brilliant amateur solves a brutal murder in Paris that has baffled the police.",
+      "detective mystery crime"
+    ],
+    [
+      "Treasure Island",
+      "Robert Louis Stevenson",
+      "A boy finds a map and sails with pirates to look for buried treasure.",
+      "adventure sea pirates"
+    ],
+    [
+      "Robinson Crusoe",
+      "Daniel Defoe",
+      "A shipwrecked sailor survives for years alone on a remote island.",
+      "adventure sea survival"
+    ],
+    [
+      "Moby-Dick",
+      "Herman Melville",
+      "Captain Ahab hunts the white whale that took his leg, whatever it costs his ship and crew.",
+      "adventure sea whale"
+    ],
+    [
+      "Around the World in Eighty Days",
+      "Jules Verne",
+      "A precise English gentleman bets that he can travel round the world in eighty days.",
+      "adventure travel"
+    ],
+    [
+      "Alice's Adventures in Wonderland",
+      "Lewis Carroll",
+      "A girl falls down a rabbit hole into a world of odd logic, riddles and talking animals.",
+      "fantasy children"
+    ],
+    [
+      "The Wonderful Wizard of Oz",
+      "L. Frank Baum",
+      "A cyclone carries Dorothy to a magical land, where she looks for a wizard who can send her home.",
+      "fantasy children magic"
+    ],
+    [
+      "Flatland",
+      "Edwin A. Abbott",
+      "A square living in a world of two dimensions learns that a third dimension exists.",
+      "mathematics geometry satire"
+    ],
+    [
+      "Elements",
+      "Euclid",
+      "Definitions, axioms and proofs that build geometry and number theory from the ground up.",
+      "mathematics geometry proof"
+    ],
+    [
+      "On the Origin of Species",
+      "Charles Darwin",
+      "The case for evolution by natural selection, built on years of evidence from plants and animals.",
+      "science biology nature"
+    ],
+    [
+      "The Voyage of the Beagle",
+      "Charles Darwin",
+      "A naturalist's journal of a journey round the world, with notes on animals, fossils and islands.",
+      "science travel nature"
+    ],
+    [
+      "Relativity: The Special and the General Theory",
+      "Albert Einstein",
+      "Einstein explains space, time and gravity to general readers with very little mathematics.",
+      "science physics"
+    ],
+    [
+      "The Art of War",
+      "Sun Tzu",
+      "Short chapters on strategy, planning and winning a war with as little fighting as possible.",
+      "history strategy military"
+    ],
+    [
+      "The History of the Peloponnesian War",
+      "Thucydides",
+      "An account of the long war between Athens and Sparta by an Athenian general who lived through it.",
+      "history war ancient greece"
+    ],
+    [
+      "Pride and Prejudice",
+      "Jane Austen",
+      "Elizabeth Bennet and the proud Mr Darcy misjudge each other before they fall in love.",
+      "romance society"
+    ]
+  ]
+}

@@ -4,9 +4,10 @@
   src/lib/eigen.ts, no Python download needed. The first example is solved at build time, so the
   section is complete before any script runs. Wording and examples: copy.json, "eigen".
 */
-import { copy } from "../config";
-import { parseEntry, solve } from "../lib/eigen";
-import { plotCaption, plotSvg, resultHtml } from "../lib/eigen-view";
+import "./demo.css";
+import { copy } from "../../config";
+import { parseEntry, solve } from "../../lib/eigen";
+import { plotCaption, plotSvg, resultHtml } from "../../lib/eigen-view";
 
 const t = copy.eigen;
 const first = t.examples[0].matrix;
@@ -16,7 +17,7 @@ const cells = [0, 1, 2].flatMap((r) => [0, 1, 2].map((c) => ({ r, c, value: firs
 const size = String(first.length);
 ---
 
-<div class="eigen" data-eigen data-size={size} data-copy={JSON.stringify(t)}>
+<div class="demo eigen" data-eigen data-size={size} data-copy={JSON.stringify(t)}>
   <div class="input">
     <div class="row" role="group" aria-label={t.size}>
       {["2", "3"].map((n) => (
@@ -69,8 +70,8 @@ const size = String(first.length);
 </div>
 
 <script>
-  import { parseEntry, solve } from "../lib/eigen";
-  import { plotCaption, plotSvg, resultHtml } from "../lib/eigen-view";
+  import { parseEntry, solve } from "../../lib/eigen";
+  import { plotCaption, plotSvg, resultHtml } from "../../lib/eigen-view";
 
   for (const root of document.querySelectorAll<HTMLElement>("[data-eigen]")) {
     const t = JSON.parse(root.dataset.copy!);
@@ -124,21 +125,8 @@ const size = String(first.length);
 </script>
 
 <style>
-  .eigen {
-    display: grid;
-    gap: var(--space-xl);
-    padding: var(--space-m);
-    border: var(--rule);
-    border-radius: var(--radius-panel);
-    background: var(--surface);
-    box-shadow: var(--edge-light);
-    container-type: inline-size;
-    grid-template-columns: minmax(0, 1fr);
-  }
-
   @media (width >= 48rem) {
     .eigen {
-      padding: var(--space-xl);
       grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     }
   }
@@ -153,33 +141,6 @@ const size = String(first.length);
     display: grid;
     align-content: start;
     gap: var(--space-m);
-  }
-
-  .row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2xs);
-  }
-
-  .chip {
-    min-block-size: var(--target-min);
-    padding-inline: var(--space-s);
-    border: var(--hairline) solid var(--border-strong);
-    border-radius: var(--radius-pill);
-    font-size: var(--step--1);
-    transition:
-      background-color var(--dur-fast) var(--ease-out),
-      color var(--dur-fast) var(--ease-out);
-  }
-
-  .chip:hover,
-  .chip[aria-pressed="true"] {
-    background: var(--text);
-    color: var(--bg);
-  }
-
-  .chip:active {
-    translate: 0 1px;
   }
 
   /* Square brackets drawn with borders, so they stretch with the matrix. */
@@ -232,15 +193,6 @@ const size = String(first.length);
 
   .matrix input[aria-invalid="true"] {
     border-color: var(--slot-1);
-  }
-
-  .help {
-    font-size: var(--step--1);
-    color: var(--text-muted);
-  }
-
-  .help.is-error {
-    color: var(--slot-1);
   }
 
   .examples {

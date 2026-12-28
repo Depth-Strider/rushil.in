@@ -82,7 +82,7 @@ const work = defineCollection({
     // The card picture: a photo from public/files/, or a drawing from components/covers/.
     cover: z.union([photo, z.object({ art: z.enum(["scatter", "eigen", "ranking", "primes"]) })]).optional(),
     // A working demo above the text.
-    demo: z.enum(["eigenvalues"]).optional(),
+    demo: z.enum(["eigenvalues", "nth-prime", "digit-rotation", "statistics", "noise", "books"]).optional(),
     // What the home page says when this entry is its large feature (home.json).
     feature: z
       .object({

@@ -47,12 +47,17 @@ the value of each bar; `class="is-start"` greys a bar out. Example: `growing-bey
 </figure>
 ```
 
+## An interactive chart
+
+Put `<div data-figure="spaceflight-timeline"></div>` on its own line. The charts, and the list of names, are in
+`src/components/figures/` (`WithFigures.astro`); `Plot.astro` draws a line or a scatter from any data.
+
 ## A PDF to read on the page
 
 Run `python3 tools/add-media.py <entry-slug> <paper.pdf>`. It copies the PDF to
 `sites/main/public/files/<entry-slug>.pdf`, renders every page next to it, and prints a `paper:`
-block for the entry's frontmatter. The reader shows the pages in a sideways row, tinted to the
-theme, with a download button. Needs `pdftoppm` (poppler) and Python with Pillow.
+block for the entry's frontmatter. The reader shows one page at a time, tinted to the
+theme, with zoom, full screen and a download button. Needs `pdftoppm` (poppler) and Python with Pillow.
 
 ## Extra fields per collection
 
@@ -60,7 +65,8 @@ theme, with a download button. Needs `pdftoppm` (poppler) and Python with Pillow
   - `cover`, the card picture: a photo, `{ src: /files/<slug>/photo.webp, alt: "...", focus: "50% 30%" }`, or a
     drawing from `src/components/covers/`, `{ art: scatter | eigen | ranking | primes }`. Without one, an
     orbit is drawn from the slug.
-  - `demo: eigenvalues`, a working demo above the text (`src/components/EigenDemo.astro`)
+  - `demo`, a working demo above the text: `eigenvalues`, `nth-prime`, `digit-rotation`, `statistics`, `noise` or
+    `books`. They live in `src/components/demos/`; `Demo.astro` there says how to add one
   - `feature`, what the home page says when `home.json` shows the entry large: `question`, up to three
     `figures`, a `photo` and a `detail` photo. See `growing-beyond-earth.md`
 - **notes**: `toc`

@@ -4,6 +4,7 @@ summary: A small desktop app that listens through the microphone, logs loud mome
 disciplines: [computing]
 date: 2025-09-19
 tags: [audio, gui, opencv]
+demo: noise
 math: true
 role: Personal project
 year: 2025
@@ -11,6 +12,9 @@ stack: [Python, Tkinter, sounddevice, OpenCV]
 ---
 
 Listens to the microphone and shows the live volume in a window. When the level goes over a threshold the window turns to a warning, the time and level are added to a CSV log, and the webcam takes a photo.
+
+The demo above measures sound the same way in the browser. It leaves out the webcam photo. The numbers are
+the program's own scale, not calibrated decibels.
 
 ## The code
 

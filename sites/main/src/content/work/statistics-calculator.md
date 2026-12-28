@@ -4,6 +4,7 @@ summary: Enter a list of numbers and get the mean, median, quartiles, spread, a 
 disciplines: [mathematics, computing]
 date: 2025-09-16
 tags: [statistics]
+demo: statistics
 math: true
 role: Personal project
 year: 2025
@@ -11,6 +12,8 @@ stack: [Python]
 ---
 
 Every statistic is written out from its definition, with no libraries. It reports the count, range, mean, median, quartiles, IQR, variance and standard deviation, then a frequency table. The outlier check uses the usual fences, $Q_1 - 1.5\,\mathrm{IQR}$ and $Q_3 + 1.5\,\mathrm{IQR}$.
+
+The demo above is a JavaScript version of the program below, so it runs in the browser.
 
 ## The code
 

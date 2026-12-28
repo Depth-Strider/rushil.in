@@ -3,6 +3,10 @@
   Reads a PDF on the page, without leaving the site. The pages are pre-rendered images
   (see docs/ADDING-CONTENT.md, "A PDF to read on the page"), so it works on every phone.
 
+  One page sits in the middle of a stage with its neighbours dimmed at the sides; a single bar
+  underneath turns pages, jumps, zooms and opens the full screen. Swipe, arrow keys and clicking
+  a neighbour work too. Without scripts it is a plain row of pages that scrolls sideways.
+
   On the dark theme the pages are inverted and blended into the background, so the paper
   reads as light ink on the site's own dark colour; on the light theme the white of the
   paper blends into the warm paper colour. "Original colours" shows the pages untouched.
@@ -25,96 +29,165 @@ const fill = (s: string, n: number) => s.replace("{n}", String(n)).replace("{cou
 ---
 
 <section class="reader" aria-labelledby="reader-title" data-reader>
-  <div class="reader-head">
-    <div class="reader-title">
-      <h2 id="reader-title" class="label">
-        {t.title}
-      </h2>
-      <span class="count label" aria-live="polite" data-reader-count>
-        {fill(t.pageOf, 1)}
+  <header>
+    <h2 id="reader-title">{t.title}</h2>
+    <a class="btn" href={pdf} download>
+      {t.download}
+      <span class="btn-icon" aria-hidden="true">
+        ↓
       </span>
-    </div>
-    <div class="reader-tools">
-      <button type="button" class="tool arrow" aria-label={t.previous} data-reader-prev>
-        <span aria-hidden="true">←</span>
-      </button>
-      <button type="button" class="tool arrow" aria-label={t.next} data-reader-next>
-        <span aria-hidden="true">→</span>
-      </button>
-      <button type="button" class="tool" aria-pressed="false" data-reader-original>
-        {t.original}
-      </button>
-      <a class="tool" href={pdf} download>
-        {t.download} <span aria-hidden="true">↓</span>
-      </a>
-    </div>
-  </div>
+    </a>
+  </header>
 
-  <ol class="pages" role="list" tabindex="0" aria-label={t.title} data-reader-track data-lenis-prevent>
-    {list.map((p) => (
-      <li class="page">
-        <a class="sheet" href={`${pdf}#page=${p.n}`} target="_blank" rel="noopener" title={t.open}>
+  <div class="stage" data-reader-stage>
+    <ol class="pages" role="list" tabindex="0" aria-label={t.title} data-reader-track data-lenis-prevent>
+      {list.map((p) => (
+        <li class="page">
           <img
             src={p.src}
             alt={fill(t.pageAlt, p.n).replace("{title}", title)}
             width="1191"
             height="1684"
-            loading={p.n === 1 ? "eager" : "lazy"}
+            loading={p.n <= 2 ? "eager" : "lazy"}
             decoding="async"
           />
-        </a>
-        <span class="page-n label" aria-hidden="true">
-          {fill(t.pageOf, p.n)}
-        </span>
-      </li>
-    ))}
-  </ol>
+        </li>
+      ))}
+    </ol>
+
+    <div class="bar" role="group" aria-label={t.controls}>
+      <button type="button" aria-label={t.previous} data-reader-prev>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M14.5 6 8.5 12l6 6" />
+        </svg>
+      </button>
+      <span class="count" aria-live="polite" data-reader-count>
+        {fill(t.pageOf, 1)}
+      </span>
+      <input type="range" min="1" max={pages} value="1" aria-label={t.jump} data-reader-jump />
+      <button type="button" aria-label={t.next} data-reader-next>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m9.5 6 6 6-6 6" />
+        </svg>
+      </button>
+      <span class="split" aria-hidden="true"></span>
+      <button type="button" aria-label={t.zoom} title={t.zoom} aria-pressed="false" data-reader-zoom>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M10.5 5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11ZM15 15l4.5 4.5M10.5 8v5M8 10.5h5" />
+        </svg>
+      </button>
+      <button
+        type="button"
+        aria-label={t.original}
+        title={t.original}
+        aria-pressed="false"
+        data-reader-original
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14Z" />
+          <path class="solid" d="M12 5a7 7 0 0 1 0 14Z" />
+        </svg>
+      </button>
+      <button type="button" aria-label={t.full} title={t.full} aria-pressed="false" data-reader-full>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M5 9.5V5h4.5M14.5 5H19v4.5M19 14.5V19h-4.5M9.5 19H5v-4.5" />
+        </svg>
+      </button>
+    </div>
+  </div>
 </section>
 
 <script>
   for (const reader of document.querySelectorAll<HTMLElement>("[data-reader]")) {
-    const button = reader.querySelector<HTMLButtonElement>("[data-reader-original]");
-    button?.addEventListener("click", () => {
-      const on = button.getAttribute("aria-pressed") !== "true";
-      button.setAttribute("aria-pressed", String(on));
-      reader.classList.toggle("is-original", on);
+    const q = <T extends HTMLElement>(k: string) => reader.querySelector<T>(`[data-reader-${k}]`)!;
+    const [track, stage, count] = [q("track"), q("stage"), q("count")];
+    const jump = q<HTMLInputElement>("jump");
+    const pages = [...track.children] as HTMLElement[];
+    const template = count.textContent!.trim().replace(/^1/, "{n}");
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let now = 0;
+
+    // The page whose middle is nearest the middle of the stage.
+    const nearest = () => {
+      const middle = track.scrollLeft + track.clientWidth / 2;
+      const off = pages.map((p) => Math.abs(p.offsetLeft + p.offsetWidth / 2 - middle));
+      return off.indexOf(Math.min(...off));
+    };
+    const mark = (i: number) => {
+      now = i;
+      pages.forEach((p, k) => p.classList.toggle("is-current", k === i));
+      const text = template.replace("{n}", String(i + 1));
+      if (count.textContent !== text) count.textContent = text;
+      jump.value = String(i + 1);
+      jump.style.setProperty("--done", String(i / (pages.length - 1 || 1)));
+      q<HTMLButtonElement>("prev").disabled = i === 0;
+      q<HTMLButtonElement>("next").disabled = i === pages.length - 1;
+    };
+    const go = (i: number, smooth = !still) => {
+      const p = pages[Math.max(0, Math.min(pages.length - 1, i))];
+      track.scrollTo({
+        left: p.offsetLeft + p.offsetWidth / 2 - track.clientWidth / 2,
+        behavior: smooth ? "smooth" : "instant",
+      });
+    };
+    const toggle = (b: HTMLElement, name: string, on: boolean) => {
+      b.setAttribute("aria-pressed", String(on));
+      reader.classList.toggle(name, on);
+    };
+    // Resizing the pages moves them, so keep the same one in the middle.
+    const keep = (change: () => void) => {
+      const i = now;
+      change();
+      go(i, false);
+      mark(i);
+    };
+    const zoom = (on: boolean) =>
+      keep(() => {
+        toggle(q("zoom"), "is-zoomed", on);
+        pages[now].scrollTo({ top: 0, left: 0 });
+      });
+
+    q("prev").addEventListener("click", () => go(now - 1));
+    q("next").addEventListener("click", () => go(now + 1));
+    jump.addEventListener("input", () => go(Number(jump.value) - 1, false));
+    q("zoom").addEventListener("click", () => zoom(!reader.classList.contains("is-zoomed")));
+    q("original").addEventListener("click", () =>
+      toggle(q("original"), "is-original", !reader.classList.contains("is-original")),
+    );
+    track.addEventListener("click", (e) => {
+      const i = pages.indexOf((e.target as Element).closest<HTMLElement>(".page")!);
+      if (i < 0) return;
+      if (i === now) zoom(!reader.classList.contains("is-zoomed"));
+      else go(i);
+    });
+    track.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") (e.preventDefault(), go(now + 1));
+      if (e.key === "ArrowLeft") (e.preventDefault(), go(now - 1));
     });
 
-    // A sideways row of pages: swipe, scroll, arrow keys or the buttons move one page.
-    const track = reader.querySelector<HTMLElement>("[data-reader-track]")!;
-    const pages = [...track.children] as HTMLElement[];
-    const count = reader.querySelector<HTMLElement>("[data-reader-count]")!;
-    const template = count.textContent!.replace(/^\s*1/, "{n}");
-    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const current = () => {
-      const left = track.scrollLeft;
-      let best = 0;
-      pages.forEach((p, i) => {
-        if (
-          Math.abs(p.offsetLeft - track.offsetLeft - left) <
-          Math.abs(pages[best].offsetLeft - track.offsetLeft - left)
-        )
-          best = i;
-      });
-      return best;
-    };
-    const go = (i: number) => {
-      const p = pages[Math.max(0, Math.min(pages.length - 1, i))];
-      track.scrollTo({ left: p.offsetLeft - track.offsetLeft, behavior: reduce ? "auto" : "smooth" });
-    };
-    reader.querySelector("[data-reader-prev]")?.addEventListener("click", () => go(current() - 1));
-    reader.querySelector("[data-reader-next]")?.addEventListener("click", () => go(current() + 1));
-    track.addEventListener("keydown", (e) => {
-      if (e.key === "ArrowRight") (e.preventDefault(), go(current() + 1));
-      if (e.key === "ArrowLeft") (e.preventDefault(), go(current() - 1));
-    });
+    // Full screen where the browser has it; iPhones don't, so the button hides there.
+    if (stage.requestFullscreen) {
+      q("full").addEventListener("click", () =>
+        document.fullscreenElement ? void document.exitFullscreen() : void stage.requestFullscreen(),
+      );
+      stage.addEventListener("fullscreenchange", () =>
+        q("full").setAttribute("aria-pressed", String(document.fullscreenElement === stage)),
+      );
+    } else q("full").hidden = true;
+
     let frame = 0;
     track.addEventListener("scroll", () => {
       cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(
-        () => (count.textContent = template.replace("{n}", String(current() + 1))),
-      );
+      frame = requestAnimationFrame(() => mark(nearest()));
     });
+    let width = track.clientWidth;
+    new ResizeObserver(() => {
+      if (track.clientWidth === width) return;
+      width = track.clientWidth;
+      keep(() => {});
+    }).observe(track);
+    reader.classList.add("is-ready");
+    mark(0);
   }
 </script>
 
@@ -123,10 +196,9 @@ const fill = (s: string, n: number) => s.replace("{n}", String(n)).replace("{cou
     display: grid;
     gap: var(--space-m);
     padding-block: var(--space-l) var(--space-2xl);
-    border-block-start: var(--rule);
   }
 
-  .reader-head {
+  header {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -134,107 +206,90 @@ const fill = (s: string, n: number) => s.replace("{n}", String(n)).replace("{cou
     gap: var(--space-s);
   }
 
-  .reader-tools {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-xs);
+  .stage {
+    --page-h: min(76svh, 58rem);
+
+    container-type: inline-size;
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    border: var(--rule);
+    border-radius: var(--radius-panel);
+    background: var(--surface);
+    box-shadow: var(--edge-light);
+    overflow: hidden;
   }
 
-  .tool {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2xs);
-    min-height: var(--target-min);
-    padding-inline: var(--space-s);
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-pill);
-    background: none;
-    color: inherit;
-    font: inherit;
-    font-size: var(--step--1);
-    text-decoration: none;
-    cursor: pointer;
-    transition:
-      background-color var(--dur-fast) var(--ease-out),
-      color var(--dur-fast) var(--ease-out);
+  .stage:fullscreen {
+    --page-h: calc(100svh - 7.5rem);
+
+    align-content: center;
+    border: 0;
+    border-radius: 0;
   }
 
-  .tool:hover,
-  .tool[aria-pressed="true"] {
-    background: var(--text);
-    color: var(--bg);
-  }
-
-  .tool:active {
-    transform: translateY(1px);
-  }
-
-  .reader-title {
-    display: flex;
-    gap: var(--space-s);
-    align-items: baseline;
-  }
-
-  .count {
-    color: var(--text);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .arrow {
-    justify-content: center;
-    width: var(--target-min);
-    padding: 0;
-  }
-
-  /* One page tall enough to read, side by side; two or more fit across a wide screen. */
   .pages {
-    --page-h: min(82svh, 62rem);
+    --page-w: min(calc(var(--page-h) * 0.7071), 82cqi);
 
     display: flex;
-    gap: var(--space-m);
+    gap: var(--space-l);
     margin: 0;
-    padding: 0 0 var(--space-s);
+    padding-block: var(--space-l) var(--space-s);
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory;
-    scrollbar-width: thin;
+    scrollbar-width: none;
     list-style: none;
+  }
+
+  /* Room at both ends, so the first and last pages can reach the middle. */
+  .pages::before,
+  .pages::after {
+    content: "";
+    flex: 0 0 calc((100cqi - var(--page-w)) / 2 - var(--space-l));
   }
 
   .pages:focus-visible {
     outline: var(--focus-ring);
-    outline-offset: var(--focus-offset);
+    outline-offset: calc(var(--focus-offset) * -1);
   }
 
   .page {
     flex: none;
-    display: grid;
-    gap: var(--space-2xs);
-    width: min(calc(var(--page-h) * 0.7071), 86vw);
-    scroll-snap-align: start;
+    inline-size: var(--page-w);
+    max-block-size: var(--page-h);
+    scroll-snap-align: center;
+    border-radius: var(--radius-input);
+    background: var(--bg);
+    cursor: zoom-in;
+    transition: opacity var(--dur-slow) var(--ease-out);
+  }
+
+  .is-ready .page:not(.is-current) {
+    opacity: 0.3;
+    cursor: pointer;
   }
 
   .page img {
-    display: block;
-    width: 100%;
-    height: auto;
+    inline-size: 100%;
+    max-inline-size: none;
+    block-size: auto;
     mix-blend-mode: multiply;
   }
 
-  .sheet {
-    display: block;
-    border: var(--rule);
-    cursor: zoom-in;
-    transition: border-color var(--dur-fast) var(--ease-out);
+  .is-zoomed .pages {
+    --page-w: min(94cqi, 62rem);
   }
 
-  .sheet:hover {
-    border-color: var(--border-strong);
+  .is-zoomed .page {
+    block-size: var(--page-h);
+    overflow: auto;
+    cursor: zoom-out;
   }
 
-  .sheet:focus-visible {
-    outline: var(--focus-ring);
-    outline-offset: var(--focus-offset);
+  /* On a phone, zooming goes past the width of the screen; the page then pans. */
+  .is-zoomed .page img {
+    inline-size: max(100%, 44rem);
   }
 
   :global(html[data-theme="dark"]) .page img {
@@ -247,12 +302,92 @@ const fill = (s: string, n: number) => s.replace("{n}", String(n)).replace("{cou
     mix-blend-mode: normal;
   }
 
-  .page-n {
-    justify-self: end;
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-self: center;
+    gap: var(--space-3xs);
+    max-inline-size: calc(100% - 2 * var(--space-s));
+    margin-block: var(--space-2xs) var(--space-m);
+    padding: var(--space-3xs);
+    border: var(--rule);
+    border-radius: var(--radius-pill);
+    background: var(--raised);
   }
 
-  @media (width < 48rem) {
-    .arrow {
+  .bar button {
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: var(--target-min);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+
+  .bar button:hover,
+  .bar button[aria-pressed="true"] {
+    background: var(--text);
+    color: var(--bg);
+  }
+
+  .bar button:active {
+    translate: 0 1px;
+  }
+
+  .bar button:disabled {
+    opacity: 0.3;
+    pointer-events: none;
+  }
+
+  .bar svg {
+    inline-size: 1.375rem;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .bar .solid {
+    fill: currentcolor;
+  }
+
+  .count {
+    min-inline-size: 4.5em;
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .bar input {
+    flex: 0 1 12rem;
+    min-inline-size: 2rem;
+    min-block-size: var(--target-min);
+    accent-color: var(--accent);
+  }
+
+  .split {
+    block-size: 1.25rem;
+    margin-inline: var(--space-3xs);
+    border-inline-start: var(--hairline) solid var(--border-strong);
+  }
+
+  @media (width < 40rem) {
+    .stage {
+      --page-h: 74svh;
+    }
+
+    .pages {
+      gap: var(--space-s);
+    }
+
+    .bar input,
+    .split {
       display: none;
     }
   }
