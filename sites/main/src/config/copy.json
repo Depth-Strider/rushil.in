@@ -115,7 +115,10 @@
       "pageAlt": "Page {n} of {count} of the paper “{title}”",
       "previous": "Previous page",
       "next": "Next page",
-      "open": "Open this page full size"
+      "controls": "Page controls",
+      "jump": "Go to page",
+      "zoom": "Zoom",
+      "full": "Full screen"
     }
   },
   "breadcrumb": "Breadcrumb",
@@ -206,5 +209,150 @@
     "turns": "The dashed unit circle becomes the solid shape. No line keeps its direction, so the eigenvalues are complex.",
     "every": "Every direction is an eigenvector: the whole plane scales by the same amount.",
     "plotFor3": "The picture is drawn for 2 × 2 matrices."
+  },
+  "demos": {
+    "title": "Try it",
+    "prime": {
+      "nth": "Which prime?",
+      "nthHelp": "Any position from 1 to 10,000.",
+      "nthWrong": "Type a whole number from 1 to 10,000.",
+      "startN": "100",
+      "nthOut": "The {nth} prime is",
+      "work": "Tested {tested} numbers with {divisions} divisions.",
+      "workOne": "Tested 1 number with {divisions} division.",
+      "check": "Is this number prime?",
+      "checkHelp": "Up to 12 digits. Every division it makes is listed.",
+      "checkWrong": "Type a whole number of up to 12 digits, 1 or more.",
+      "startX": "221",
+      "yes": "{x} is prime",
+      "no": "{x} is not prime",
+      "small": "Primes start at 2.",
+      "stop": "No divisor up to √{x} ≈ {root}, so there can't be one after it either.",
+      "more": "{count} more",
+      "strip": "Each row runs through the numbers in order. Filled circles are prime, and the amber one is the answer.",
+      "examples": "Examples"
+    },
+    "rotation": {
+      "number": "Your number",
+      "start": "105263157894736842",
+      "help": "2 to 24 digits.",
+      "wrong": "Type 2 to 24 digits, starting with 1 to 9.",
+      "moved": "Last digit moved to the front",
+      "doubled": "Twice your number",
+      "match": "They match. Moving one digit doubled it.",
+      "differ": "They don't match.",
+      "rotate": "Move the last digit",
+      "tries": [
+        {
+          "name": "The smallest answer",
+          "value": "105263157894736842"
+        },
+        {
+          "name": "Another answer",
+          "value": "157894736842105263"
+        },
+        {
+          "name": "A miss",
+          "value": "123456789"
+        }
+      ],
+      "search": "Search upwards",
+      "searchHelp": "Tests your number, then the next one, and so on until one matches.",
+      "run": "Search",
+      "stop": "Stop",
+      "fromProgram": "From the program's start",
+      "fromOne": "From 1",
+      "found": "Found after testing {count} numbers.",
+      "checked": "Tested {count} numbers, now at {now}.",
+      "years": "At this speed the next answer is about {years} years away.",
+      "examples": "Examples"
+    },
+    "stats": {
+      "input": "Your numbers",
+      "help": "2 to 200 numbers, with spaces, commas or new lines between them.",
+      "wrong": "Type 2 to 200 numbers, with spaces, commas or new lines between them.",
+      "examples": "Examples",
+      "lists": [
+        {
+          "name": "With an outlier",
+          "values": "12 15 14 10 18 16 13 15 17 14 41"
+        },
+        {
+          "name": "Dice rolls",
+          "values": "3 6 1 4 4 2 5 6 3 1 2 4 5 3 6 4 2 1 5 4"
+        },
+        {
+          "name": "Negative and decimal",
+          "values": "-2.5 0 1.25 3 -1 4.75 2 0.5 -3.25 1.25"
+        }
+      ],
+      "n": "Count",
+      "min": "Minimum",
+      "max": "Maximum",
+      "range": "Range",
+      "mean": "Mean",
+      "median": "Median",
+      "q1": "Q1",
+      "q3": "Q3",
+      "iqr": "IQR",
+      "variance": "Variance",
+      "sd": "Std deviation",
+      "plot": "Each dot is one of your numbers. The box runs from Q1 to Q3 with a line at the median, and the dashed lines are the outlier fences.",
+      "plotLabel": "Dot plot and box plot of your numbers",
+      "outliers": "Outliers:",
+      "noOutliers": "No outliers.",
+      "frequencies": "Frequencies"
+    },
+    "noise": {
+      "mic": "Use my microphone",
+      "sample": "Play a sample",
+      "stop": "Stop",
+      "help": "Your browser will ask first. Sound is measured on your device and never recorded or sent.",
+      "asking": "Waiting for permission to use the microphone.",
+      "micNote": "Listening. Clap or tap the desk to set it off.",
+      "sampleNote": "Made-up sound levels, so no microphone is needed.",
+      "denied": "The microphone isn't available. You can still play the sample.",
+      "threshold": "Warn above",
+      "log": "Noise log",
+      "time": "Time",
+      "level": "Level",
+      "empty": "Nothing loud yet.",
+      "csv": "Download the CSV",
+      "ready": "Not listening",
+      "listening": "Monitoring…",
+      "loud": "Noise detected",
+      "chart": "The last 12 seconds. The dashed line is the threshold."
+    },
+    "books": {
+      "input": "The kind of book you want",
+      "help": "Searches {count} well-known books stored on this page. The Python program asks Google Books instead.",
+      "examples": "Examples",
+      "queries": [
+        "a voyage to the moon in a rocket",
+        "a detective solving a murder",
+        "mathematics and geometry",
+        "war and strategy in ancient history"
+      ],
+      "none": "No words in common with any book here. Try a subject, a place or a kind of story."
+    }
+  },
+  "figures": {
+    "spaceflight": {
+      "year": "Year",
+      "temperature": "Global temperature",
+      "temperatureUnit": "Temperature anomaly, °C",
+      "budget": "NASA's budget",
+      "budgetUnit": "Billions of 2020 US dollars",
+      "papers": "ISS publications",
+      "papersUnit": "Top-tier publications a year",
+      "temperatureSummary": "Line chart from 1959 to 2022. The temperature anomaly stays near zero until the mid 1970s, then rises to about 0.9 °C.",
+      "budgetSummary": "Line chart from 1959 to 2022. NASA's budget peaks at 34 billion dollars in 1965, falls to 13 billion by 1975, then stays mostly between 14 and 25 billion.",
+      "spaceRace": "Space Race peak",
+      "timelineCaption": "Temperature climbs steadily, but the budget peaked in 1965, during the Space Race. Point at a line to read a year.",
+      "table": "Show the numbers",
+      "weakSummary": "Scatter plot of NASA's budget against temperature. The points are widely spread and the trend line is almost flat.",
+      "strongSummary": "Scatter plot of ISS publications against temperature. Warmer years tend to have more publications.",
+      "scatterCaption": "Each dot is one year. The dashed lines are the regression lines, drawn here in the original units."
+    }
   }
 }

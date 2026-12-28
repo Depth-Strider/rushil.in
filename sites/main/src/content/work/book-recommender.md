@@ -6,6 +6,7 @@ date: 2025-09-23
 tags: [machine-learning, text, tf-idf]
 featured: true
 cover: { art: ranking }
+demo: books
 math: true
 role: Personal project
 year: 2025
@@ -13,6 +14,9 @@ stack: [Python, scikit-learn, Tkinter]
 ---
 
 Takes a short description of the kind of book you want and searches the Google Books API for candidates. It scores each one against your description with TF-IDF and cosine similarity, and shows the best five with a short extract.
+
+The demo above scores books the same way in the browser, on a small shelf stored on this page instead of
+live Google Books results.
 
 ## The code
 

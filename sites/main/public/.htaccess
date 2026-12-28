@@ -57,6 +57,7 @@ ErrorDocument 404 /404.html
   </If>
 </IfModule>
 
+# The microphone is allowed on this site only, for the noise detector demo; the browser still asks.
 # ---- Security headers ----------------------------------------------------------
 # CSP note: 'unsafe-inline' for scripts covers the tiny theme script that must run
 # before paint. Phase 5 replaces it with a hash. Pyodide (phase 3) will add
@@ -65,6 +66,6 @@ ErrorDocument 404 /404.html
   Header always set Strict-Transport-Security "max-age=31536000"
   Header always set X-Content-Type-Options "nosniff"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
-  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+  Header always set Permissions-Policy "camera=(), microphone=(self), geolocation=()"
   Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; media-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
 </IfModule>

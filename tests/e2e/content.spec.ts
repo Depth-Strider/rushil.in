@@ -102,3 +102,87 @@ test("C9: the home page shows the NASA project large, once, and card pictures lo
     .evaluateAll((l) => l.map((i) => i.getAttribute("src")!)))
     expect((await page.request.get(src)).status()).toBe(200);
 });
+
+test("C10: every project page that shows code has a demo", async ({ page }) => {
+  await page.goto("/work/");
+  const hrefs = await page
+    .locator("ol.entries a[href^='/work/']")
+    .evaluateAll((as) => [...new Set(as.map((a) => a.getAttribute("href")!))]);
+  let seen = 0;
+  for (const href of hrefs) {
+    await page.goto(href);
+    // The orbit integrator is a test fixture, not a project.
+    if (href.includes("orbit-integrator") || !(await page.locator("h2#the-code").count())) continue;
+    seen++;
+    await expect(page.locator(".demo"), href).toHaveCount(1);
+  }
+  expect(seen).toBeGreaterThanOrEqual(6);
+});
+
+test("C11: the prime demo counts primes and shows a factor", async ({ page }) => {
+  await page.goto("/work/nth-prime/");
+  await page.fill("#prime-n", "1000");
+  await expect(page.locator("[data-nth-out]")).toContainText("7,919");
+  await page.fill("#prime-x", "97");
+  await expect(page.locator("[data-check-out]")).toContainText("97 is prime");
+  await page.fill("#prime-n", "0");
+  await expect(page.locator("#prime-n")).toHaveAttribute("aria-invalid", "true");
+});
+
+test("C12: the rotation demo searches from the program's start and finds the answer", async ({ page }) => {
+  await page.goto("/work/digit-rotation-doubler/");
+  await page.click("[data-from='105263157894736840']");
+  await expect(page.locator("#rot-n")).toHaveValue("105263157894736842");
+  await expect(page.locator("[data-rotation-demo] [data-out]")).toContainText("They match");
+});
+
+test("C13: the statistics demo reads a typed list", async ({ page }) => {
+  await page.goto("/work/statistics-calculator/");
+  await page.fill("#stats-in", "1 2, 3, 4 5 6 7 100");
+  const out = page.locator("[data-stats-demo] [data-out]");
+  await expect(out).toContainText("Outliers: 100");
+  await page.fill("#stats-in", "one two");
+  await expect(page.locator("#stats-in")).toHaveAttribute("aria-invalid", "true");
+});
+
+test("C14: the book demo ranks by the words typed", async ({ page }) => {
+  await page.goto("/work/book-recommender/");
+  await page.fill("#books-in", "a detective solving a murder");
+  await expect(page.locator("[data-books-demo] [data-out]")).not.toContainText("From the Earth to the");
+  await page.fill("#books-in", "<img src=x>");
+  await expect(page.locator("[data-books-demo] [data-out] img")).toHaveCount(0);
+});
+
+test("C15: the noise demo logs loud moments in its sample and saves them", async ({ page }) => {
+  await page.goto("/work/noise-detector/");
+  await page.click("[data-sample]");
+  await expect(page.locator("[data-log]")).toContainText(/\d\d:\d\d/, { timeout: 15000 });
+  await page.click("[data-stop]");
+  const [file] = await Promise.all([page.waitForEvent("download"), page.click("[data-csv]")]);
+  expect(file.suggestedFilename()).toMatch(/\.csv$/);
+});
+
+test("C16: the maths paper has charts with a tooltip and a table", async ({ page }) => {
+  await page.goto(paper);
+  const plots = page.locator("[data-plot]");
+  expect(await plots.count()).toBeGreaterThanOrEqual(3);
+  await expect(page.locator("[data-figure]")).toHaveCount(0);
+  await plots.first().scrollIntoViewIfNeeded();
+  await plots.first().hover();
+  await expect(plots.first().locator("[data-tip]")).toBeVisible();
+  await page.locator("figure summary").first().click();
+  await expect(page.locator("figure table").first()).toContainText("1959");
+});
+
+test("C17: the paper reader jumps, zooms and follows the arrow keys", async ({ page }) => {
+  await page.goto(paper);
+  const reader = page.locator("[data-reader]");
+  await reader.scrollIntoViewIfNeeded();
+  await reader.locator("[data-reader-jump]").fill("9");
+  await expect(reader.locator("[data-reader-count]")).toHaveText(/^\s*9 \/ 15/);
+  await reader.locator("[data-reader-track]").focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(reader.locator("[data-reader-count]")).toHaveText(/^\s*10 \/ 15/);
+  await reader.locator("[data-reader-zoom]").click();
+  await expect(reader.locator("[data-reader-zoom]")).toHaveAttribute("aria-pressed", "true");
+});

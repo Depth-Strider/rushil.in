@@ -1,0 +1,59 @@
+---
+/* The paper's first data table over time: two charts, one per unit, sharing the same years. */
+import Plot from "./Plot.astro";
+import data from "../../data/spaceflight-paper.json";
+import { copy } from "../../config";
+const t = copy.figures.spaceflight;
+const x = { min: 1959, max: 2022, ticks: [1960, 1975, 1990, 2005, 2020], label: t.year };
+const rows = data.budget as [number, number, number][];
+const deg = (v: number) => `${v < 0 ? "−" : "+"}${Math.abs(v)} °C`;
+const top = rows.reduce((a, b) => (b[2] > a[2] ? b : a));
+---
+
+<figure class="figure">
+  <div class="pair">
+    <Plot
+      title={t.temperature}
+      summary={t.temperatureSummary}
+      x={x}
+      y={{ min: -0.25, max: 1.25, ticks: [0, 0.5, 1], label: t.temperatureUnit }}
+      points={rows.map(([y, a]) => ({ x: y, y: a, label: `${y}: ${deg(a)}` }))}
+      joined
+      colour="var(--slot-1)"
+    />
+    <Plot
+      title={t.budget}
+      summary={t.budgetSummary}
+      x={x}
+      y={{ min: 0, max: 40, ticks: [0, 10, 20, 30, 40], label: t.budgetUnit }}
+      points={rows.map(([y, , b]) => ({ x: y, y: b, label: `${y}: $${b.toFixed(1)}bn` }))}
+      notes={[{ x: top[0], y: top[2] + 2.5, text: t.spaceRace }]}
+      joined
+      colour="var(--slot-2)"
+    />
+  </div>
+  <figcaption>{t.timelineCaption}</figcaption>
+  <details>
+    <summary>{t.table}</summary>
+    <div class="scroll" tabindex="0" role="region" aria-label={t.table}>
+      <table>
+        <thead>
+          <tr>
+            <th>{t.year}</th>
+            <th>{t.temperatureUnit}</th>
+            <th>{t.budgetUnit}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr>
+              {r.map((v) => (
+                <td>{String(v).replace("-", "−")}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </details>
+</figure>

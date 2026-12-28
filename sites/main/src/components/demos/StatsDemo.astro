@@ -1,0 +1,150 @@
+---
+/* Type a list of numbers, get every statistic the program prints. Logic: lib/demos/stats.ts. */
+import "./demo.css";
+import { copy } from "../../config";
+import { parseList } from "../../lib/demos/stats";
+import { statsView } from "../../lib/demos/stats-view";
+const t = copy.demos.stats;
+const first = t.lists[0].values;
+---
+
+<div class="demo" data-stats-demo data-copy={JSON.stringify(t)}>
+  <div class="stack">
+    <div class="field">
+      <label class="label" for="stats-in">
+        {t.input}
+      </label>
+      <textarea
+        class="box"
+        id="stats-in"
+        spellcheck="false"
+        maxlength="1500"
+        aria-describedby="stats-help"
+        set:text={first}
+      />
+      <p class="help" id="stats-help" data-help>
+        {t.help}
+      </p>
+    </div>
+    <div class="row" role="group" aria-label={t.examples}>
+      {t.lists.map((l) => (
+        <button type="button" class="chip" data-list={l.values}>
+          {l.name}
+        </button>
+      ))}
+    </div>
+  </div>
+  <div class="stack" aria-live="polite" data-out set:html={statsView(parseList(first)!, t)} />
+</div>
+
+<script>
+  import { parseList } from "../../lib/demos/stats";
+  import { statsView } from "../../lib/demos/stats-view";
+
+  for (const root of document.querySelectorAll<HTMLElement>("[data-stats-demo]")) {
+    const t = JSON.parse(root.dataset.copy!);
+    const input = root.querySelector<HTMLTextAreaElement>("textarea")!;
+    const help = root.querySelector("[data-help]")!;
+    const out = root.querySelector("[data-out]")!;
+    const run = () => {
+      const data = parseList(input.value);
+      const ok = data !== null && data.length >= 2 && data.length <= 200;
+      input.setAttribute("aria-invalid", String(!ok));
+      help.textContent = ok ? t.help : t.wrong;
+      help.classList.toggle("is-error", !ok);
+      out.classList.toggle("is-stale", !ok);
+      if (ok) out.innerHTML = statsView(data, t);
+    };
+    let timer = 0;
+    input.addEventListener("input", () => {
+      clearTimeout(timer);
+      timer = window.setTimeout(run, 250);
+    });
+    root.querySelectorAll<HTMLButtonElement>("[data-list]").forEach((b) =>
+      b.addEventListener("click", () => {
+        input.value = b.dataset.list!;
+        run();
+      }),
+    );
+    if (input.value !== input.defaultValue) run();
+  }
+</script>
+
+<style>
+  .demo :global(.numbers) {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+    gap: var(--space-m) var(--space-s);
+  }
+
+  .demo :global(.numbers dd) {
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+  }
+
+  .demo :global(.boxplot) {
+    inline-size: 100%;
+    overflow: visible;
+  }
+
+  .demo :global(.boxplot text) {
+    fill: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-anchor: middle;
+  }
+
+  .demo :global(.boxplot .axis) {
+    stroke: var(--border);
+  }
+
+  .demo :global(.boxplot .dot) {
+    fill: var(--slot-2);
+  }
+
+  .demo :global(.boxplot .out) {
+    fill: var(--slot-1);
+  }
+
+  .demo :global(.boxplot .iqr) {
+    fill: color-mix(in oklab, var(--slot-2) 18%, transparent);
+    stroke: var(--slot-2);
+  }
+
+  .demo :global(.boxplot .mid) {
+    stroke: var(--text);
+    stroke-width: 2;
+  }
+
+  .demo :global(.boxplot .fence) {
+    stroke: var(--text-muted);
+    stroke-dasharray: 3 3;
+  }
+
+  .demo :global(.freq) {
+    display: grid;
+    gap: var(--space-3xs);
+    max-block-size: 24rem;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+  }
+
+  .demo :global(.freq li) {
+    display: grid;
+    grid-template-columns: 5rem 1fr 2rem;
+    align-items: center;
+    gap: var(--space-xs);
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+  }
+
+  .demo :global(.freq i) {
+    block-size: var(--space-2xs);
+    inline-size: calc(var(--v) * 100%);
+    border-radius: var(--radius-pill);
+    background: var(--slot-2);
+  }
+</style>

@@ -1,0 +1,269 @@
+---
+/*
+  The noise detector in the browser. The microphone is only opened when the visitor presses the
+  button, the sound is measured on their own device, and nothing is recorded or sent. The sample
+  run needs no microphone. Logic: lib/demos/noise.ts. .htaccess must allow microphone=(self).
+*/
+import "./demo.css";
+import { copy } from "../../config";
+const t = copy.demos.noise;
+---
+
+<div class="demo" data-noise-demo data-copy={JSON.stringify(t)}>
+  <div class="stack">
+    <div class="row">
+      <button type="button" class="chip is-main" data-mic>
+        {t.mic}
+      </button>
+      <button type="button" class="chip" data-sample>
+        {t.sample}
+      </button>
+      <button type="button" class="chip" data-stop disabled>
+        {t.stop}
+      </button>
+    </div>
+    <p class="help" data-note role="status">
+      {t.help}
+    </p>
+    <div class="field">
+      <label class="label" for="noise-limit">
+        {t.threshold}{" "}
+        <output for="noise-limit" data-limit>
+          10
+        </output>
+      </label>
+      <input type="range" id="noise-limit" min="1" max="60" value="10" />
+    </div>
+    <div class="field">
+      <span class="label" id="noise-log">
+        {t.log}
+      </span>
+      <table aria-labelledby="noise-log">
+        <thead>
+          <tr>
+            <th>{t.time}</th>
+            <th>{t.level}</th>
+          </tr>
+        </thead>
+        <tbody data-log>
+          <tr>
+            <td colspan="2" class="help">
+              {t.empty}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="row">
+        <button type="button" class="chip" data-csv disabled>
+          {t.csv}
+        </button>
+      </div>
+    </div>
+  </div>
+  <div class="stack window" data-window>
+    <p class="status" data-status>
+      {t.ready}
+    </p>
+    <p class="answer">
+      <span class="label">{t.level}</span>
+      <span data-level>0</span>
+    </p>
+    <svg viewBox="0 0 480 180" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <path class="trace" data-trace d="M0 180H480"></path>
+      <path class="limit" data-line d="M0 150H480"></path>
+    </svg>
+    <p class="help">{t.chart}</p>
+  </div>
+</div>
+
+<script>
+  import { level, sample } from "../../lib/demos/noise";
+
+  for (const root of document.querySelectorAll<HTMLElement>("[data-noise-demo]")) {
+    const t = JSON.parse(root.dataset.copy!);
+    const q = <T extends Element>(s: string) => root.querySelector<T>(s)!;
+    const limit = q<HTMLInputElement>("#noise-limit");
+    const [mic, play, stopButton, csv] = ["mic", "sample", "stop", "csv"].map((k) =>
+      q<HTMLButtonElement>(`[data-${k}]`),
+    );
+    const TOP = 60; // the chart's highest level; louder moments touch the edge
+    const y = (v: number) => (180 - (Math.min(v, TOP) / TOP) * 176).toFixed(1);
+    let history: number[] = [];
+    let log: [string, number][] = [];
+    let quietUntil = 0;
+    let end: (() => void) | null = null;
+    let request = 0;
+
+    const draw = () => {
+      q("[data-limit]").textContent = limit.value;
+      q("[data-line]").setAttribute("d", `M0 ${y(Number(limit.value))}H480`);
+      if (history.length > 1)
+        q("[data-trace]").setAttribute(
+          "d",
+          `M${history.map((v, i) => `${(((i + 120 - history.length) / 119) * 480).toFixed(1)} ${y(v)}`).join("L")}`,
+        );
+    };
+    const hear = (v: number) => {
+      const now = performance.now();
+      history = [...history, v].slice(-120);
+      q("[data-level]").textContent = String(v);
+      // Like the program: log it, show the warning, then wait a second before listening again.
+      if (now > quietUntil) {
+        const loud = v > Number(limit.value);
+        q("[data-window]").classList.toggle("is-loud", loud);
+        const text = loud ? t.loud : t.listening;
+        if (q("[data-status]").textContent !== text) q("[data-status]").textContent = text;
+        if (loud) {
+          quietUntil = now + 1000;
+          log = [...log, [new Date().toLocaleTimeString("en-GB"), v] as [string, number]].slice(-500);
+          q("[data-log]").innerHTML = log
+            .slice(-5)
+            .reverse()
+            .map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`)
+            .join("");
+          csv.disabled = false;
+        }
+      }
+      draw();
+    };
+    const stop = (note = t.help) => {
+      request++;
+      end?.();
+      end = null;
+      stopButton.disabled = true;
+      mic.disabled = play.disabled = false;
+      q("[data-window]").classList.remove("is-loud");
+      q("[data-status]").textContent = t.ready;
+      q("[data-note]").textContent = note;
+    };
+    const start = (note: string) => {
+      history = [];
+      quietUntil = 0;
+      stopButton.disabled = false;
+      mic.disabled = play.disabled = true;
+      q("[data-note]").textContent = note;
+    };
+
+    play.addEventListener("click", () => {
+      start(t.sampleNote);
+      let i = 0;
+      const timer = window.setInterval(() => {
+        if (i >= sample.length) return stop();
+        hear(sample[i++]);
+      }, 100);
+      end = () => clearInterval(timer);
+    });
+    mic.addEventListener("click", async () => {
+      start(t.asking);
+      const mine = ++request;
+      let stream: MediaStream;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+        });
+      } catch {
+        if (mine === request) stop(t.denied);
+        return;
+      }
+      // Stop was pressed while the browser was still asking.
+      if (mine !== request) return stream.getTracks().forEach((x) => x.stop());
+      const context = new AudioContext();
+      const analyser = context.createAnalyser();
+      analyser.fftSize = 1024;
+      context.createMediaStreamSource(stream).connect(analyser);
+      const block = new Float32Array(analyser.fftSize);
+      const timer = window.setInterval(() => {
+        analyser.getFloatTimeDomainData(block);
+        hear(level(block));
+      }, 100);
+      end = () => {
+        clearInterval(timer);
+        stream.getTracks().forEach((x) => x.stop());
+        void context.close();
+      };
+      q("[data-note]").textContent = t.micNote;
+    });
+    stopButton.addEventListener("click", () => stop());
+    window.addEventListener("pagehide", () => stop());
+    limit.addEventListener("input", draw);
+    csv.addEventListener("click", () => {
+      const text = ["time,volume in db", ...log.map((r) => r.join(","))].join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([text], { type: "text/csv" }));
+      a.download = "noise_log.csv";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+    draw();
+  }
+</script>
+
+<style>
+  table {
+    inline-size: 100%;
+    border-collapse: collapse;
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+  }
+
+  th,
+  .demo :global(td) {
+    padding-block: var(--space-2xs);
+    border-block-end: var(--rule);
+    text-align: start;
+    font-weight: 400;
+  }
+
+  th {
+    color: var(--text-muted);
+  }
+
+  output {
+    color: var(--text);
+  }
+
+  .window {
+    padding: var(--space-m);
+    border: var(--rule);
+    border-radius: var(--radius-card);
+    background: var(--bg);
+    transition: border-color var(--dur-base) var(--ease-out);
+  }
+
+  .window.is-loud {
+    border-color: var(--slot-1);
+  }
+
+  .status {
+    font-size: var(--step-1);
+  }
+
+  .is-loud .status {
+    color: var(--slot-1);
+  }
+
+  .answer .label {
+    display: block;
+  }
+
+  svg {
+    inline-size: 100%;
+    block-size: 12rem;
+    border-block-end: var(--rule);
+  }
+
+  svg path {
+    fill: none;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .trace {
+    stroke: var(--slot-3);
+    stroke-width: 2;
+  }
+
+  .limit {
+    stroke: var(--accent);
+    stroke-dasharray: 5 5;
+  }
+</style>

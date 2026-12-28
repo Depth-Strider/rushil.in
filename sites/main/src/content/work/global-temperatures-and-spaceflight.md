@@ -22,11 +22,13 @@ As climate change speeds up, the idea of humans living beyond Earth gets talked 
 more. This paper asks one question: **as global temperatures rise, does investment in spaceflight
 rise with them?**
 
+<div data-figure="spaceflight-timeline"></div>
+
 ## Method
 
 I compared the yearly global temperature anomaly with two measures of spaceflight activity:
 
-1. NASA's annual budget from 1959 to 2023, in constant 2020 US dollars.
+1. NASA's annual budget from 1959 to 2022, in constant 2020 US dollars.
 2. The number of top-tier scientific publications from experiments on the International Space Station.
 
 The variables have very different units, so each was rescaled to lie between 0 and 1 with min-max
@@ -47,10 +49,20 @@ and the coefficient of determination $R^2$.
 
 ## Results
 
+<div data-figure="spaceflight-scatter"></div>
+
 | Comparison                                | $r$   | $R^2$ | Regression line        |
 | ----------------------------------------- | ----- | ----- | ---------------------- |
 | Temperature and NASA's budget             | 0.163 | 0.027 | $y = 0.1126x + 0.4973$ |
 | Temperature and ISS top-tier publications | 0.783 | 0.613 | $y = 0.8746x - 0.0856$ |
+
+<figure class="bars" style="--max: 100">
+  <ol role="list">
+    <li style="--v: 2.7"><span>NASA's budget</span><b>2.7%</b></li>
+    <li style="--v: 61.3"><span>ISS top-tier publications</span><b>61.3%</b></li>
+  </ol>
+  <figcaption>How much of the variation in each goes along with temperature (R², out of 100%).</figcaption>
+</figure>
 
 **NASA's budget** shows only a weak positive correlation. Just 2.7% of the variation in the
 budget is explained by temperature; politics, world events and decisions by the US Congress matter

@@ -1,0 +1,25 @@
+---
+/*
+  The demo an entry asks for with `demo: <id>` in its frontmatter. To add one: write
+  components/demos/<Name>Demo.astro, add it here and to `demo` in content.config.ts.
+*/
+import type { CollectionEntry } from "astro:content";
+import BooksDemo from "./BooksDemo.astro";
+import EigenDemo from "./EigenDemo.astro";
+import NoiseDemo from "./NoiseDemo.astro";
+import PrimeDemo from "./PrimeDemo.astro";
+import RotationDemo from "./RotationDemo.astro";
+import StatsDemo from "./StatsDemo.astro";
+
+interface Props {
+  id: NonNullable<CollectionEntry<"work">["data"]["demo"]>;
+}
+const { id } = Astro.props;
+---
+
+{id === "eigenvalues" && <EigenDemo />}
+{id === "nth-prime" && <PrimeDemo />}
+{id === "digit-rotation" && <RotationDemo />}
+{id === "statistics" && <StatsDemo />}
+{id === "noise" && <NoiseDemo />}
+{id === "books" && <BooksDemo />}

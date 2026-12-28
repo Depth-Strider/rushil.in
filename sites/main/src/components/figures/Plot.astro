@@ -1,0 +1,231 @@
+---
+/*
+  One chart: points on two axes, joined by a line or left as a scatter with a trend line.
+  Axis text is HTML placed over a stretchy SVG, so it stays readable on a phone. Hovering or
+  touching shows the nearest point. One series per chart, so no legend is needed.
+*/
+interface Axis {
+  min: number;
+  max: number;
+  ticks: number[];
+  label: string;
+}
+interface Props {
+  title: string;
+  summary: string;
+  x: Axis;
+  y: Axis;
+  points: { x: number; y: number; label: string }[];
+  joined?: boolean;
+  fit?: { slope: number; intercept: number };
+  notes?: { x: number; y: number; text: string }[];
+  colour: string;
+}
+const { title, summary, x, y, points, joined, fit, notes = [], colour } = Astro.props;
+const px = (v: number) => Number((((v - x.min) / (x.max - x.min)) * 100).toFixed(2));
+const py = (v: number) => Number((100 - ((v - y.min) / (y.max - y.min)) * 100).toFixed(2));
+const text = (v: number) => String(v).replace("-", "−");
+
+// The trend line, clipped to the chart.
+const ends = fit
+  ? [Math.min(...points.map((p) => p.x)), Math.max(...points.map((p) => p.x))].map((v) => {
+      const low = (y.min - fit.intercept) / fit.slope;
+      const at = Math.max(v, low);
+      return `${px(at)} ${py(fit.slope * at + fit.intercept)}`;
+    })
+  : [];
+const data = points.map((p) => [px(p.x), py(p.y), p.label]);
+---
+
+<div class="chart" style={`--c:${colour}`}>
+  <p class="title">{title}</p>
+  <p class="unit">{y.label}</p>
+  <div class="plot" role="img" aria-label={summary} data-plot={JSON.stringify(data)}>
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      {y.ticks.map((t) => (
+        <path class:list={["grid", { zero: t === 0 }]} d={`M0 ${py(t)}H100`} />
+      ))}
+      {fit && <path class="fit" d={`M${ends.join("L")}`} />}
+      {joined ? (
+        <path class="line" d={`M${points.map((p) => `${px(p.x)} ${py(p.y)}`).join("L")}`} />
+      ) : (
+        <>
+          <path class="dots ring" d={points.map((p) => `M${px(p.x)} ${py(p.y)}h0`).join("")} />
+          <path class="dots" d={points.map((p) => `M${px(p.x)} ${py(p.y)}h0`).join("")} />
+        </>
+      )}
+    </svg>
+    <div aria-hidden="true">
+      {y.ticks.map((t) => (
+        <span class="tick ty" style={`top:${py(t)}%`}>
+          {text(t)}
+        </span>
+      ))}
+      {x.ticks.map((t) => (
+        <span class="tick tx" style={`left:${px(t)}%`}>
+          {text(t)}
+        </span>
+      ))}
+      {notes.map((n) => (
+        <span class="note" style={`left:${px(n.x)}%;top:${py(n.y)}%`}>
+          {n.text}
+        </span>
+      ))}
+      <span class="here" data-here hidden></span>
+      <span class="tip" data-tip hidden></span>
+    </div>
+  </div>
+  <p class="unit xlabel">{x.label}</p>
+</div>
+
+<script>
+  for (const plot of document.querySelectorAll<HTMLElement>("[data-plot]")) {
+    const points: [number, number, string][] = JSON.parse(plot.dataset.plot!);
+    const here = plot.querySelector<HTMLElement>("[data-here]")!;
+    const tip = plot.querySelector<HTMLElement>("[data-tip]")!;
+    const line = plot.querySelector(".line") !== null;
+    const show = (e: PointerEvent) => {
+      const r = plot.getBoundingClientRect();
+      const [mx, my] = [e.clientX - r.left, e.clientY - r.top];
+      let best = points[0];
+      let far = Infinity;
+      for (const p of points) {
+        // On a line only the year matters; on a scatter, the real distance.
+        const d = Math.hypot((p[0] / 100) * r.width - mx, line ? 0 : (p[1] / 100) * r.height - my);
+        if (d < far) [best, far] = [p, d];
+      }
+      here.hidden = tip.hidden = false;
+      here.style.left = tip.style.left = `${best[0]}%`;
+      here.style.top = tip.style.top = `${best[1]}%`;
+      tip.textContent = best[2];
+      tip.dataset.side = best[0] > 50 ? "left" : "right";
+    };
+    plot.addEventListener("pointermove", show);
+    plot.addEventListener("pointerdown", show);
+    plot.addEventListener("pointerleave", () => (here.hidden = tip.hidden = true));
+  }
+</script>
+
+<style>
+  .chart {
+    min-inline-size: 0;
+  }
+
+  .title {
+    font-weight: 500;
+  }
+
+  .unit {
+    font-size: var(--step--1);
+    color: var(--text-muted);
+  }
+
+  .plot {
+    position: relative;
+    block-size: clamp(13rem, 26vw, 19rem);
+    margin: var(--space-s) var(--space-xs) var(--space-l) 2.25rem;
+    cursor: crosshair;
+    touch-action: pan-y;
+  }
+
+  svg {
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+  }
+
+  path {
+    fill: none;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .grid {
+    stroke: var(--border);
+  }
+
+  .zero {
+    stroke: var(--border-strong);
+  }
+
+  .line {
+    stroke: var(--c);
+    stroke-width: 2;
+    stroke-linejoin: round;
+  }
+
+  .fit {
+    stroke: var(--text-muted);
+    stroke-width: 1.5;
+    stroke-dasharray: 5 5;
+  }
+
+  .dots {
+    stroke: var(--c);
+    stroke-width: 9;
+    stroke-linecap: round;
+  }
+
+  .ring {
+    stroke: var(--bg);
+    stroke-width: 13;
+  }
+
+  .tick,
+  .note,
+  .tip {
+    position: absolute;
+    font-size: var(--step--2);
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  .tick {
+    font-family: var(--font-mono);
+    color: var(--text-muted);
+  }
+
+  .ty {
+    right: calc(100% + var(--space-2xs));
+    translate: 0 -50%;
+  }
+
+  .tx {
+    top: calc(100% + var(--space-2xs));
+    translate: -50% 0;
+  }
+
+  .note {
+    padding-inline-start: var(--space-xs);
+    translate: 0 -50%;
+    color: var(--text-muted);
+  }
+
+  .here {
+    position: absolute;
+    inline-size: 0.875rem;
+    aspect-ratio: 1;
+    border: 2px solid var(--text);
+    border-radius: 50%;
+    background: var(--c);
+    translate: -50% -50%;
+    pointer-events: none;
+  }
+
+  .tip {
+    z-index: 1;
+    padding: var(--space-3xs) var(--space-2xs);
+    border: var(--hairline) solid var(--border-strong);
+    border-radius: var(--radius-input);
+    background: var(--raised);
+    translate: var(--space-s) -50%;
+    pointer-events: none;
+  }
+
+  .tip[data-side="left"] {
+    translate: calc(-100% - var(--space-s)) -50%;
+  }
+
+  .xlabel {
+    margin-inline-start: 2.25rem;
+  }
+</style>

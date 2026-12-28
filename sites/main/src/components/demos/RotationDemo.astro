@@ -1,0 +1,223 @@
+---
+/* Move a number's last digit to the front and compare with its double. Logic: lib/demos/rotation.ts. */
+import "./demo.css";
+import { copy } from "../../config";
+import { rotationView } from "../../lib/demos/rotation-view";
+const t = copy.demos.rotation;
+---
+
+<div class="demo" data-rotation-demo data-copy={JSON.stringify(t)}>
+  <div class="stack">
+    <div class="field">
+      <label class="label" for="rot-n">
+        {t.number}
+      </label>
+      <input
+        class="box"
+        id="rot-n"
+        inputmode="numeric"
+        autocomplete="off"
+        maxlength="24"
+        value={t.start}
+        aria-describedby="rot-help"
+      />
+      <p class="help" id="rot-help" data-help>
+        {t.help}
+      </p>
+    </div>
+    <div class="row" role="group" aria-label={t.examples}>
+      {t.tries.map((e) => (
+        <button type="button" class="chip" data-try={e.value}>
+          {e.name}
+        </button>
+      ))}
+    </div>
+    <div class="field">
+      <span class="label">{t.search}</span>
+      <p class="help">{t.searchHelp}</p>
+      <div class="row">
+        <button type="button" class="chip is-main" data-run>
+          {t.run}
+        </button>
+        <button type="button" class="chip" data-from="105263157894736840">
+          {t.fromProgram}
+        </button>
+        <button type="button" class="chip" data-from="1">
+          {t.fromOne}
+        </button>
+      </div>
+      <p class="mono" role="status" data-status></p>
+    </div>
+  </div>
+  <div class="result" data-out set:html={rotationView(t.start, t)} />
+</div>
+
+<script>
+  import { matches, nextAnswer, unitOf } from "../../lib/demos/rotation";
+  import { rotationView } from "../../lib/demos/rotation-view";
+
+  for (const root of document.querySelectorAll<HTMLElement>("[data-rotation-demo]")) {
+    const t = JSON.parse(root.dataset.copy!);
+    const q = <T extends Element>(s: string) => root.querySelector<T>(s)!;
+    const input = q<HTMLInputElement>("#rot-n");
+    const help = q("[data-help]");
+    const run = q<HTMLButtonElement>("[data-run]");
+    const status = q("[data-status]");
+    const fill = (s: string, v: Record<string, string>) =>
+      s.replace(/\{(\w+)\}/g, (m, k: string) => v[k] ?? m);
+    const big = (n: bigint | number) => n.toLocaleString("en-GB");
+    let going = 0;
+
+    const valid = () => /^[1-9]\d{1,23}$/.test(input.value.trim());
+    const show = () => {
+      const ok = valid();
+      input.setAttribute("aria-invalid", String(!ok));
+      help.textContent = ok ? t.help : t.wrong;
+      help.classList.toggle("is-error", !ok);
+      q("[data-out]").classList.toggle("is-stale", !ok);
+      if (ok) q("[data-out]").innerHTML = rotationView(input.value.trim(), t);
+      return ok;
+    };
+    const stop = () => {
+      cancelAnimationFrame(going);
+      going = 0;
+      run.textContent = t.run;
+    };
+
+    const search = () => {
+      if (!/^\d{1,24}$/.test(input.value.trim())) return void show();
+      const from = BigInt(input.value.trim());
+      let s = from < 1n ? 1n : from;
+      let unit = unitOf(s);
+      const began = performance.now();
+      run.textContent = t.stop;
+      const step = () => {
+        const until = performance.now() + 12;
+        while (performance.now() < until) {
+          for (let i = 0; i < 2000; i++) {
+            if (matches(s, unit)) {
+              input.value = String(s);
+              show();
+              status.textContent = fill(t.found, { count: big(s - from + 1n) });
+              return stop();
+            }
+            s++;
+            if (s === unit * 10n) unit *= 10n;
+          }
+        }
+        // How long the rest would take at the speed measured so far.
+        const done = s - from;
+        const rate = Number(done) / ((performance.now() - began) / 1000);
+        const next = nextAnswer(s);
+        const years = next ? Number(next - s) / rate / 31557600 : 0;
+        const wait = years >= 2 ? fill(t.years, { years: big(Number(years.toPrecision(2))) }) : "";
+        status.textContent = `${fill(t.checked, { count: big(done), now: big(s) })} ${wait}`;
+        going = requestAnimationFrame(step);
+      };
+      going = requestAnimationFrame(step);
+    };
+
+    let timer = 0;
+    input.addEventListener("input", () => {
+      stop();
+      status.textContent = "";
+      clearTimeout(timer);
+      timer = window.setTimeout(show, 200);
+    });
+    run.addEventListener("click", () => {
+      if (going) return stop();
+      // Already standing on an answer: carry on from the next number.
+      if (valid() && matches(BigInt(input.value), unitOf(BigInt(input.value))))
+        input.value = String(BigInt(input.value) + 1n);
+      search();
+    });
+    root.addEventListener("click", (e) => {
+      const b = (e.target as Element).closest<HTMLElement>("[data-try], [data-from], [data-rotate]");
+      if (!b) return;
+      stop();
+      status.textContent = "";
+      if (b.dataset.from) {
+        input.value = b.dataset.from;
+        search();
+      } else {
+        input.value = b.dataset.try ?? b.dataset.rotate!;
+        show();
+        if (b.dataset.rotate) q<HTMLElement>("[data-rotate]")?.focus();
+      }
+    });
+    if (input.value !== input.defaultValue) show();
+  }
+</script>
+
+<style>
+  [data-status] {
+    min-block-size: 4.5em;
+  }
+
+  .result {
+    display: grid;
+    gap: var(--space-l);
+    align-content: start;
+  }
+
+  @media (width >= 40rem) {
+    .result {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: center;
+    }
+  }
+
+  .result :global(svg) {
+    inline-size: 100%;
+    max-inline-size: 22rem;
+    margin-inline: auto;
+  }
+
+  .result :global(svg text) {
+    fill: var(--text);
+    font-family: var(--font-mono);
+    font-size: 15px;
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+
+  .result :global(svg .last) {
+    fill: var(--on-accent);
+  }
+
+  .result :global(.last-disc) {
+    fill: var(--accent);
+  }
+
+  .result :global(.ring) {
+    fill: none;
+    stroke: var(--border);
+  }
+
+  .result :global(.move) {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1.5;
+  }
+
+  .result :global(.cut) {
+    stroke: var(--text-muted);
+  }
+
+  .result :global(dl) {
+    display: grid;
+    gap: var(--space-s);
+  }
+
+  .result :global(dd b) {
+    color: var(--accent);
+    font-weight: 400;
+  }
+
+  .result :global(.verdict) {
+    margin-block: var(--space-m);
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    line-height: 1.15;
+  }
+</style>

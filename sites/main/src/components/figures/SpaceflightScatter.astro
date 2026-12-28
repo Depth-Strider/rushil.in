@@ -1,0 +1,48 @@
+---
+/* The paper's two comparisons, in their original units. r is the same before and after normalising. */
+import Plot from "./Plot.astro";
+import data from "../../data/spaceflight-paper.json";
+import { copy } from "../../config";
+const t = copy.figures.spaceflight;
+type Row = [number, number, number];
+
+/** Least-squares line and Pearson's r. */
+function fit(rows: Row[]) {
+  const n = rows.length;
+  const mx = rows.reduce((s, r) => s + r[1], 0) / n;
+  const my = rows.reduce((s, r) => s + r[2], 0) / n;
+  const sxy = rows.reduce((s, r) => s + (r[1] - mx) * (r[2] - my), 0);
+  const sxx = rows.reduce((s, r) => s + (r[1] - mx) ** 2, 0);
+  const syy = rows.reduce((s, r) => s + (r[2] - my) ** 2, 0);
+  return { slope: sxy / sxx, intercept: my - (sxy / sxx) * mx, r: sxy / Math.sqrt(sxx * syy) };
+}
+const budget = data.budget as Row[];
+const papers = data.publications as Row[];
+const [a, b] = [fit(budget), fit(papers)];
+const deg = (v: number) => `${v < 0 ? "−" : "+"}${Math.abs(v)} °C`;
+const x = { min: -0.25, max: 1.25, ticks: [0, 0.5, 1], label: t.temperatureUnit };
+---
+
+<figure class="figure">
+  <div class="pair">
+    <Plot
+      title={`${t.budget}: r = ${a.r.toFixed(3)}`}
+      summary={t.weakSummary}
+      x={x}
+      y={{ min: 0, max: 40, ticks: [0, 10, 20, 30, 40], label: t.budgetUnit }}
+      points={budget.map(([y, c, v]) => ({ x: c, y: v, label: `${y}: ${deg(c)}, $${v.toFixed(1)}bn` }))}
+      fit={a}
+      colour="var(--slot-2)"
+    />
+    <Plot
+      title={`${t.papers}: r = ${b.r.toFixed(3)}`}
+      summary={t.strongSummary}
+      x={x}
+      y={{ min: 0, max: 140, ticks: [0, 35, 70, 105, 140], label: t.papersUnit }}
+      points={papers.map(([y, c, v]) => ({ x: c, y: v, label: `${y}: ${deg(c)}, ${v}` }))}
+      fit={b}
+      colour="var(--slot-5)"
+    />
+  </div>
+  <figcaption>{t.scatterCaption}</figcaption>
+</figure>

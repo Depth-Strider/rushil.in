@@ -1,0 +1,137 @@
+/* What every try-it demo shares: the panel, its columns, buttons, fields and small notes. */
+@layer components {
+  .demo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-xl);
+    padding: var(--space-m);
+    border: var(--rule);
+    border-radius: var(--radius-panel);
+    background: var(--surface);
+    box-shadow: var(--edge-light);
+  }
+
+  @media (width >= 48rem) {
+    .demo {
+      padding: var(--space-xl);
+    }
+  }
+
+  @media (width >= 64rem) {
+    .demo {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    }
+  }
+
+  .demo .wide {
+    grid-column: 1 / -1;
+  }
+
+  .demo .stack {
+    display: grid;
+    align-content: start;
+    gap: var(--space-m);
+    min-inline-size: 0;
+  }
+
+  .demo .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2xs);
+  }
+
+  .demo .field {
+    display: grid;
+    gap: var(--space-2xs);
+  }
+
+  .demo .label {
+    font-size: var(--step--2);
+  }
+
+  .demo .chip {
+    min-block-size: var(--target-min);
+    padding-inline: var(--space-s);
+    border: var(--hairline) solid var(--border-strong);
+    border-radius: var(--radius-pill);
+    font-size: var(--step--1);
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+
+  .demo .chip:hover,
+  .demo .chip[aria-pressed="true"],
+  .demo .chip.is-main {
+    background: var(--text);
+    color: var(--bg);
+  }
+
+  .demo .chip.is-main:hover {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  .demo .chip:active {
+    translate: 0 1px;
+  }
+
+  .demo .chip:disabled {
+    opacity: 0.4;
+    pointer-events: none;
+  }
+
+  .demo .box {
+    inline-size: 100%;
+    min-block-size: 3.5rem;
+    padding: var(--space-xs) var(--space-s);
+    border: var(--hairline) solid var(--border-strong);
+    border-radius: var(--radius-input);
+    background: var(--bg);
+    font-family: var(--font-mono);
+    font-size: var(--step-0);
+    line-height: var(--leading-snug);
+  }
+
+  .demo textarea.box {
+    min-block-size: 7rem;
+    resize: vertical;
+  }
+
+  .demo .box[aria-invalid="true"] {
+    border-color: var(--slot-1);
+  }
+
+  .demo .help {
+    font-size: var(--step--1);
+    color: var(--text-muted);
+  }
+
+  .demo .help.is-error {
+    color: var(--slot-1);
+  }
+
+  .demo .answer {
+    font-family: var(--font-display);
+    font-size: var(--step-4);
+    line-height: 1.05;
+    overflow-wrap: anywhere;
+  }
+
+  .demo .mono {
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    overflow-wrap: anywhere;
+  }
+
+  .demo .is-stale {
+    opacity: 0.35;
+  }
+
+  .demo input[type="range"] {
+    inline-size: 100%;
+    min-block-size: var(--target-min);
+    accent-color: var(--accent);
+  }
+}

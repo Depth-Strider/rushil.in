@@ -71,8 +71,8 @@ const isExternal = (href: string) => /^https?:\/\//.test(href);
       )}
     </header>
 
-    {Astro.slots.has("demo") && (
-      <div class="demo">
+    {"demo" in entry.data && entry.data.demo && (
+      <div class="demo-slot">
         <slot name="demo" />
       </div>
     )}
@@ -113,7 +113,7 @@ const isExternal = (href: string) => /^https?:\/\//.test(href);
 </BaseLayout>
 
 <style>
-  .demo {
+  .demo-slot {
     padding-block-end: var(--space-2xl);
   }
 
