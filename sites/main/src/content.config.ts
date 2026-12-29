@@ -53,15 +53,7 @@ const core = z.object({
 });
 
 const related = z
-  .array(
-    z.union([
-      reference("work"),
-      reference("notes"),
-      reference("etymology"),
-      reference("demos"),
-      reference("recordings"),
-    ]),
-  )
+  .array(z.union([reference("work"), reference("notes"), reference("demos"), reference("recordings")]))
   .default([]);
 
 /** A photo in public/files/. `focus` is the part to keep when it is cropped, as "x% y%". */
@@ -99,33 +91,24 @@ const notes = defineCollection({
   loader: source("notes"),
   schema: core.extend({
     related,
-    toc: z.boolean().default(false),
-  }),
-});
-
-const etymology = defineCollection({
-  loader: source("etymology"),
-  schema: core.extend({
-    related,
-    headword: z.string(),
-    language: z.string(),
-    pos: z.string(),
-    ipa: z.string().optional(),
-    stages: z
-      .array(
-        z.object({
-          language: z.string(),
-          lang: z.string().optional(), // BCP 47 code for screen readers, e.g. "la"
-          form: z.string(),
-          gloss: z.string().optional(),
-          date: z.string().optional(),
-        }),
-      )
-      .min(1),
-    cognates: z
-      .array(z.object({ language: z.string(), lang: z.string().optional(), form: z.string() }))
-      .default([]),
-    sources: z.array(z.string()).default([]),
+    // A word history: the forms of a word, oldest first, shown as a line above the text.
+    word: z
+      .object({
+        headword: z.string().min(1),
+        stages: z
+          .array(
+            z.object({
+              language: z.string().min(1),
+              lang: z.string().optional(), // language code for screen readers, e.g. "fr"
+              form: z.string().min(1),
+              script: z.string().optional(), // the form in its own alphabet
+              gloss: z.string().min(1),
+              date: z.string().optional(),
+            }),
+          )
+          .min(2),
+      })
+      .optional(),
   }),
 });
 
@@ -152,4 +135,4 @@ const recordings = defineCollection({
   }),
 });
 
-export const collections = { work, notes, etymology, demos, recordings };
+export const collections = { work, notes, demos, recordings };

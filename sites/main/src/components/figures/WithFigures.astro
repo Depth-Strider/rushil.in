@@ -4,11 +4,13 @@
     <div data-figure="spaceflight-timeline"></div>
   on its own line where the chart should go. To add a chart, import it and name it here.
 */
+import FusionReaction from "./FusionReaction.astro";
 import SpaceflightScatter from "./SpaceflightScatter.astro";
 import SpaceflightTimeline from "./SpaceflightTimeline.astro";
 
 const figures: Record<string, typeof SpaceflightTimeline> = {
   "spaceflight-timeline": SpaceflightTimeline,
+  "dt-fusion": FusionReaction,
   "spaceflight-scatter": SpaceflightScatter,
 };
 const html = await Astro.slots.render("default");

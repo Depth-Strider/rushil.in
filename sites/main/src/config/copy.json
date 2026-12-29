@@ -47,7 +47,7 @@
     "notes": {
       "title": "Notes",
       "kicker": "Index",
-      "lead": "Shorter writing: worked problems, word histories and things learned along the way.",
+      "lead": "Shorter writing: word histories, essays, a story and things learned along the way.",
       "empty": "The first notes are on their way."
     },
     "discipline": {
@@ -107,6 +107,9 @@
     "madeWith": "Made with",
     "empty": "Nothing here yet.",
     "links": "Links and files",
+    "word": {
+      "label": "History of the word"
+    },
     "reader": {
       "title": "Read the paper",
       "original": "Original colours",
@@ -337,6 +340,19 @@
     }
   },
   "figures": {
+    "fusion": {
+      "deuterium": "Deuterium",
+      "deuteriumNote": "²H",
+      "tritium": "Tritium",
+      "tritiumNote": "³H",
+      "helium": "Helium",
+      "heliumNote": "⁴He, 3.5 MeV",
+      "neutron": "Neutron",
+      "neutronNote": "14.1 MeV",
+      "proton": "Proton",
+      "summary": "Deuterium and tritium fuse into a helium nucleus, which carries 3.5 MeV of energy, and a free neutron, which carries 14.1 MeV.",
+      "caption": "The same five particles go in and come out. The products carry 17.6 MeV between them, most of it with the neutron."
+    },
     "spaceflight": {
       "year": "Year",
       "temperature": "Global temperature",

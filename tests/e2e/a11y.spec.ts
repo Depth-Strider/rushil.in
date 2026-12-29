@@ -15,20 +15,24 @@ const pages = [
   "/work/statistics-calculator/",
   "/work/book-recommender/",
   "/notes/",
+  "/notes/average/",
+  "/notes/weimar-republic/",
+  "/notes/the-cost-of-exploration/",
+  "/notes/deuterium-tritium-fusion/",
   "/linguistics/",
   "/about/",
   "/colophon/",
   "/404.html",
 ];
 
-for (const theme of ["dark", "light"]) {
-  test(`axe: no serious or critical issues (${theme})`, async ({ page }) => {
-    await page.addInitScript((t) => localStorage.setItem("theme", t), theme);
-    for (const path of pages) {
+test.describe.configure({ mode: "parallel" });
+
+for (const theme of ["dark", "light"])
+  for (const path of pages)
+    test(`axe: no serious or critical issues on ${path} (${theme})`, async ({ page }) => {
+      await page.addInitScript((t) => localStorage.setItem("theme", t), theme);
       await page.goto(path);
       const results = await new AxeBuilder({ page }).analyze();
       const bad = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
-      expect(bad.map((v) => `${path}: ${v.id} (${v.nodes.length})`)).toEqual([]);
-    }
-  });
-}
+      expect(bad.map((v) => `${v.id} (${v.nodes.length})`)).toEqual([]);
+    });

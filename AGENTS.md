@@ -14,7 +14,7 @@ design/                 Shared by both sites
 sites/main/             rushil.in (Astro, static output)
   src/config/           site.json, navigation.json, home.json, disciplines.json, about.json
   src/config/index.ts   Loads and validates the JSON files (bad value = build error naming file + field)
-  src/content/          One folder per collection: work, notes, etymology, demos, recordings
+  src/content/          One folder per collection: work, notes, demos, recordings
   src/content.config.ts Collection schemas (required fields)
   src/components/       OrbitalIndex, EntryList, SectionHead, DisciplineMarker, Breadcrumbs
   src/layouts/          BaseLayout > PageLayout / EntryLayout
