@@ -6,16 +6,19 @@
   1. Boot: hairlines draw across the screen, the counter runs to 100, the
      orbits are plotted one by one and a status log reports real numbers
      from the site (systems, moons).
-  2. Ignition: the orbits collapse into the brand dot and the name rises.
+  2. Ignition: the orbits collapse into the brand dot and the name rises,
+     letter by letter. It is the header's own wordmark, drawn large.
   3. Hand-off: the screen splits open like shutters while the name flies
      to the wordmark in the header ([data-intro-target]), so the intro becomes the page.
+     Same artwork at both ends: only its size and place change, never its shape.
 
   Skippable (button or Esc), never shown under reduced motion or without
   JavaScript, and it never traps anyone: a failsafe ends it after 8 s.
   Contract with the rest of the page: html[data-intro] is "playing", then
   "leaving", then "done"; the window event "intro:done" fires as it leaves.
 */
-import { home, pad, copy, fill } from "../config";
+import Wordmark from "../../../../design/components/Wordmark.astro";
+import { home, site, pad, copy, fill } from "../config";
 
 interface Props {
   systems: number;
@@ -23,6 +26,7 @@ interface Props {
 }
 const { systems, moons } = Astro.props;
 const { hero } = home;
+const { brand } = site;
 const rings = Array.from({ length: Math.max(1, systems) }, (_, i) => i);
 const log = copy.intro.status.map((line) => fill(line, { systems: pad(systems), moons: pad(moons) }));
 ---
@@ -101,15 +105,11 @@ const log = copy.intro.status.map((line) => fill(line, { systems: pad(systems), 
     </div>
   </div>
 
-  <p class="intro-name stop" aria-hidden="true" data-intro-name>
-    <span class="intro-name-inner" data-intro-name-inner>
-      {hero.name.split("").map((ch, i) => (
-        <span class="ch" style={`--c:${i}`}>
-          <span class="chi">{ch}</span>
-        </span>
-      ))}
-    </span>
-  </p>
+  <div class="intro-name" aria-hidden="true" data-intro-name>
+    <div class="intro-name-inner" data-intro-name-inner>
+      <Wordmark src={brand.wordmark} srcLight={brand.wordmarkLight || undefined} label={site.name} />
+    </div>
+  </div>
 
   <button class="intro-skip" type="button" data-intro-skip>
     {copy.intro.skip} <span aria-hidden="true">→</span>
@@ -388,64 +388,54 @@ const log = copy.intro.status.map((line) => fill(line, { systems: pad(systems), 
 
   /* ---- Name ------------------------------------------------------------------------ */
   .intro-name {
+    --wordmark-height: clamp(7rem, 24vw, 25.5rem);
+
     position: absolute;
     inset: 0;
     display: grid;
     place-items: center;
-    margin: 0;
     pointer-events: none;
-    font-family: var(--font-display);
-    font-size: clamp(5rem, 21vw, 22rem);
-    line-height: 0.9;
-    letter-spacing: var(--tracking-display);
   }
 
   .intro-name-inner {
-    display: inline-block;
+    overflow: clip;
+    line-height: 0;
     visibility: hidden;
     transform-origin: 0 0;
     will-change: transform;
   }
 
-  /* The full stop comes from .stop::after on the paragraph; keep it with the letters. */
-  .intro-name::after {
-    display: none;
-  }
-
-  .intro-name-inner::after {
-    content: ".";
-    color: var(--brand-dot);
-    display: inline-block;
-    scale: 0;
-    transition: scale 500ms cubic-bezier(0.34, 1.56, 0.64, 1) 450ms;
-  }
-
-  .ch {
-    display: inline-block;
-    overflow: clip;
-    overflow-clip-margin: 0.12em;
-    padding-block-end: 0.08em;
-    margin-block-end: -0.08em;
-    vertical-align: top;
-  }
-
-  .chi {
-    display: inline-block;
+  /* An SVG wordmark rises letter by letter (.mark-part, set by the script); an image, whole. */
+  .intro-name :global(.mark-part),
+  .intro-name :global(img) {
     translate: 0 112%;
     transition: translate 900ms var(--ease-out);
-    transition-delay: calc(var(--c) * 55ms);
+    transition-delay: calc(var(--c, 0) * 55ms);
+  }
+
+  .intro-name :global(circle) {
+    transform-box: fill-box;
+    transform-origin: center;
+    scale: 0;
+    transition: scale 500ms cubic-bezier(0.34, 1.56, 0.64, 1) 450ms;
   }
 
   .intro.is-ignited .intro-name-inner {
     visibility: visible;
   }
 
-  .intro.is-ignited .chi {
+  .intro.is-ignited .intro-name :global(.mark-part),
+  .intro.is-ignited .intro-name :global(img) {
     translate: 0 0;
   }
 
-  .intro.is-ignited .intro-name-inner::after {
+  .intro.is-ignited .intro-name :global(circle) {
     scale: 1;
+  }
+
+  /* Skipped before the name appeared: it is complete from the first frame of its flight. */
+  .intro.is-skipped .intro-name :global(*) {
+    transition: none;
   }
 
   .intro-name.is-flying .intro-name-inner {
@@ -504,6 +494,46 @@ const log = copy.intro.status.map((line) => fill(line, { systems: pad(systems), 
     let stage: "boot" | "ignited" | "leaving" = "boot";
     document.fonts?.ready.then(() => (fontsReady = true));
 
+    /*
+      Split the wordmark's outline into letters so they can rise one after another. A piece
+      that sits over the one before it (the bowl of the R, the dot of the i) joins that letter.
+    */
+    function splitLetters() {
+      for (const path of inner.querySelectorAll<SVGPathElement>("svg path")) {
+        const pieces = (path.getAttribute("d") ?? "").match(/M[^M]+/g) ?? [];
+        // A relative "m" cannot be cut loose from what precedes it: leave such a path whole.
+        const whole = pieces.length < 2 || /m/.test(path.getAttribute("d")!);
+        const letters: { el: SVGPathElement; left: number; right: number }[] = [];
+        for (const d of whole ? [] : pieces) {
+          const el = path.cloneNode() as SVGPathElement;
+          el.setAttribute("d", d);
+          path.before(el);
+          const { x, width } = el.getBBox();
+          const last = letters.at(-1);
+          const shared = last ? Math.min(last.right, x + width) - Math.max(last.left, x) : 0;
+          if (last && shared > width / 2) {
+            last.el.setAttribute("d", last.el.getAttribute("d")! + d);
+            el.remove();
+          } else {
+            letters.push({ el, left: x, right: x + width });
+          }
+        }
+        if (!whole) path.remove();
+        const parts = whole ? [path] : letters.map((l) => l.el);
+        parts.forEach((el, i) => {
+          el.classList.add("mark-part");
+          el.style.setProperty("--c", String(i));
+        });
+      }
+    }
+    splitLetters();
+
+    /* The drawing itself, not the link or box around it: the light/dark pair hides one image. */
+    const artwork = (scope: Element | null) =>
+      [...(scope?.querySelectorAll("svg, img") ?? [])]
+        .map((el) => el.getBoundingClientRect())
+        .find((box) => box.width > 0 && box.height > 0);
+
     const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
     function ignite() {
@@ -520,15 +550,14 @@ const log = copy.intro.status.map((line) => fill(line, { systems: pad(systems), 
       if (stage === "leaving") return;
       if (stage === "boot") {
         // Skipped during boot: show the name at once, then hand off.
-        screen!.classList.add("is-ignited");
+        screen!.classList.add("is-skipped", "is-ignited");
       }
       stage = "leaving";
 
       // Fly the name onto the wordmark in the header, if it is in view.
-      const target = document.querySelector("[data-intro-target]");
-      const from = inner.getBoundingClientRect();
-      const to = target?.getBoundingClientRect();
-      if (to && to.width > 0 && to.bottom > 0) {
+      const from = artwork(inner);
+      const to = artwork(document.querySelector("[data-intro-target]"));
+      if (from && to && to.bottom > 0) {
         const s = to.height / from.height;
         name.classList.add("is-flying");
         inner.style.transform = `translate(${to.left - from.left}px, ${to.top - from.top}px) scale(${s})`;
@@ -539,10 +568,13 @@ const log = copy.intro.status.map((line) => fill(line, { systems: pad(systems), 
 
       root.dataset.intro = "leaving";
       window.dispatchEvent(new Event("intro:done"));
-      window.setTimeout(() => {
+      // Swap in the header's own mark only once the flight has really landed; the timer is a backstop.
+      const finish = () => {
         root.dataset.intro = "done";
         screen!.remove();
-      }, 1200);
+      };
+      inner.addEventListener("transitionend", (e) => e.target === inner && finish());
+      window.setTimeout(finish, 2000);
     }
 
     function frame(now: number) {
