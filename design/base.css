@@ -236,6 +236,11 @@
     margin-top: var(--space-l);
   }
 
+  /* Written-out web addresses may break anywhere, so they fit a phone. */
+  .prose a {
+    overflow-wrap: anywhere;
+  }
+
   /* Tables in entries: ruled rows, numbers aligned, scroll sideways on small screens. */
   .prose table {
     display: block;
@@ -293,6 +298,11 @@
     max-width: 100%;
     max-height: min(85svh, 56rem);
     height: auto;
+  }
+
+  .prose .small {
+    inline-size: min(100%, 18rem);
+    margin-block: var(--space-m);
   }
 
   .prose figcaption {

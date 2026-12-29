@@ -1,6 +1,8 @@
 ---
 import { render } from "astro:content";
 import EntryLayout from "../../layouts/EntryLayout.astro";
+import WordHistory from "../../components/WordHistory.astro";
+import WithFigures from "../../components/figures/WithFigures.astro";
 import { getEntries } from "../../lib/entries";
 
 export async function getStaticPaths() {
@@ -16,5 +18,8 @@ const { Content } = await render(entry);
 ---
 
 <EntryLayout entry={entry} prev={prev} next={next} trail={[{ label: "Notes", href: "/notes/" }]}>
-  <Content />
+  {entry.data.word && <WordHistory word={entry.data.word} />}
+  <WithFigures>
+    <Content />
+  </WithFigures>
 </EntryLayout>

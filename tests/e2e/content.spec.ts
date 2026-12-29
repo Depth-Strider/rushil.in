@@ -186,3 +186,18 @@ test("C17: the paper reader jumps, zooms and follows the arrow keys", async ({ p
   await reader.locator("[data-reader-zoom]").click();
   await expect(reader.locator("[data-reader-zoom]")).toHaveAttribute("aria-pressed", "true");
 });
+
+test("C18: the notes are listed and open, with the word history and the fusion figure", async ({ page }) => {
+  await page.goto("/notes/");
+  for (const slug of ["average", "weimar-republic", "the-cost-of-exploration", "deuterium-tritium-fusion"])
+    await expect(page.locator(`main a[href='/notes/${slug}/']`)).toHaveCount(1);
+  await page.goto("/notes/average/");
+  const stages = page.locator(".word-history li");
+  await expect(stages).toHaveCount(8);
+  await expect(stages.first()).toContainText("to lose an eye");
+  await page.goto("/notes/deuterium-tritium-fusion/");
+  await expect(page.locator(".fusion [role='img']")).toBeVisible();
+  await page.goto("/notes/weimar-republic/");
+  for (const src of await page.locator(".prose img").evaluateAll((l) => l.map((i) => i.getAttribute("src")!)))
+    expect((await page.request.get(src)).status()).toBe(200);
+});

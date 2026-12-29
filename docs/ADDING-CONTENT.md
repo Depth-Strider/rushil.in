@@ -69,8 +69,8 @@ theme, with zoom, full screen and a download button. Needs `pdftoppm` (poppler) 
     `books`. They live in `src/components/demos/`; `Demo.astro` there says how to add one
   - `feature`, what the home page says when `home.json` shows the entry large: `question`, up to three
     `figures`, a `photo` and a `detail` photo. See `growing-beyond-earth.md`
-- **notes**: `toc`
-- **etymology** (page arrives in phase 2): `headword`, `language`, `pos`, `ipa`, `stages`, `cognates`, `sources`
+- **notes**: `word`, a word history shown as a line of its forms, oldest first: `headword` and `stages`, each with `language`,
+  `form`, `gloss`, and optionally `date`, `script` (the form in its own alphabet) and `lang`. Example: `notes/average.md`
 - **demos** (phase 3): `entry` (path to .py), `packages`, `expectedOutput`
 - **recordings** (phase 3): `audio: [{ src, type }]`, `composer`, `duration`, `instrument`, `recordedOn`
 

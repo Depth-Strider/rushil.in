@@ -1,0 +1,126 @@
+---
+/* A word's history as a line of its forms, oldest first. Data: `word` in a note's frontmatter. */
+import { copy } from "../config";
+
+interface Props {
+  word: {
+    headword: string;
+    stages: {
+      language: string;
+      form: string;
+      gloss: string;
+      lang?: string;
+      script?: string;
+      date?: string;
+    }[];
+  };
+}
+const { word } = Astro.props;
+---
+
+<ol class="word-history" role="list" aria-label={`${copy.entry.word.label} ${word.headword}`}>
+  {word.stages.map((s) => (
+    <li>
+      <p class="when">
+        <span>{s.language}</span>
+        {s.date && <span class="date">{s.date}</span>}
+      </p>
+      <p class="form">
+        <span lang={s.lang}>{s.form}</span>
+        {s.script && (
+          <span class="script" lang={s.lang?.split("-")[0]} dir="auto">
+            {s.script}
+          </span>
+        )}
+      </p>
+      <p class="gloss">{s.gloss}</p>
+    </li>
+  ))}
+</ol>
+
+<style>
+  .word-history {
+    display: grid;
+    inline-size: min(100vw - 2 * var(--page-margin), 60rem);
+    padding: 0;
+    margin-block-end: var(--space-xl);
+    list-style: none;
+  }
+
+  li {
+    position: relative;
+    display: grid;
+    gap: var(--space-3xs) var(--space-l);
+    padding: 0 0 var(--space-l) var(--space-l);
+  }
+
+  /* The line down the side, with a dot at each form. The last form is where the word is now. */
+  li::before {
+    content: "";
+    position: absolute;
+    inset: 0.7em auto -0.7em 0.25rem;
+    inline-size: 1px;
+    background: var(--border-strong);
+  }
+
+  li::after {
+    content: "";
+    position: absolute;
+    inset: 0.45em auto auto 0;
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    border: 1px solid var(--slot-1);
+    border-radius: 50%;
+    background: var(--bg);
+  }
+
+  li:last-child {
+    padding-block-end: 0;
+  }
+
+  li:last-child::before {
+    display: none;
+  }
+
+  li:last-child::after {
+    background: var(--slot-1);
+  }
+
+  .when {
+    display: flex;
+    gap: var(--space-xs);
+    font-size: var(--step--1);
+    color: var(--text-muted);
+  }
+
+  .date {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2xs) var(--space-s);
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+    line-height: 1.1;
+  }
+
+  .script {
+    font-size: 0.7em;
+    color: var(--text-muted);
+  }
+
+  .gloss {
+    max-inline-size: 26rem;
+  }
+
+  @media (width >= 48rem) {
+    li {
+      grid-template-columns: 9rem minmax(0, 1fr) minmax(0, 1fr);
+      align-items: baseline;
+    }
+  }
+</style>
