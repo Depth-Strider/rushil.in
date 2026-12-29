@@ -189,7 +189,13 @@ test("C17: the paper reader jumps, zooms and follows the arrow keys", async ({ p
 
 test("C18: the notes are listed and open, with the word history and the fusion figure", async ({ page }) => {
   await page.goto("/notes/");
-  for (const slug of ["average", "weimar-republic", "the-cost-of-exploration", "deuterium-tritium-fusion"])
+  for (const slug of [
+    "average",
+    "weimar-republic",
+    "the-cost-of-exploration",
+    "deuterium-tritium-fusion",
+    "local-ai",
+  ])
     await expect(page.locator(`main a[href='/notes/${slug}/']`)).toHaveCount(1);
   await page.goto("/notes/average/");
   const stages = page.locator(".word-history li");
