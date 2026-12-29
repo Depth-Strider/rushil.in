@@ -30,7 +30,7 @@ const year = new Date().getFullYear();
         <div class="contact">
           <p class="label">{copy.footer.writeToMe}</p>
           <div class="email-row">
-            <Email class="email" address={email} />
+            <Email class="email tap" address={email} />
             <button class="copy" type="button" data-copy-mail>
               <span data-copy-label data-copy={copy.footer.copy} data-copied={copy.footer.copied}>
                 {copy.footer.copy}
@@ -48,8 +48,10 @@ const year = new Date().getFullYear();
             {links.map((l, i) => (
               <li>
                 <span class="index">{pad(i + 1)}</span>
-                <a href={l.href}>{l.label}</a>
-                {l.external && <span aria-hidden="true"> ↗</span>}
+                <a class="tap" href={l.href}>
+                  {l.label}
+                  {l.external && <span aria-hidden="true">↗</span>}
+                </a>
               </li>
             ))}
           </ol>
@@ -61,7 +63,7 @@ const year = new Date().getFullYear();
             <ul role="list">
               {social.map((s) => (
                 <li>
-                  <a href={s.url} rel="me noopener">
+                  <a class="tap" href={s.url} rel="me noopener">
                     {s.label}
                   </a>
                 </li>
@@ -75,7 +77,9 @@ const year = new Date().getFullYear();
           <ul role="list">
             {extras.map((l) => (
               <li>
-                <a href={l.href}>{l.label}</a>
+                <a class="tap" href={l.href}>
+                  {l.label}
+                </a>
               </li>
             ))}
           </ul>
@@ -214,6 +218,10 @@ const year = new Date().getFullYear();
   .columns a {
     color: var(--text-muted);
     text-decoration: none;
+  }
+
+  .columns a > span {
+    margin-inline-start: 0.35em;
   }
 
   .columns a:hover {

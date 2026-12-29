@@ -93,7 +93,9 @@ const sectionCount = sections.length + 2;
           <div>
             <dt>{cv.labels.sheetSite}</dt>
             <dd>
-              <a href={site.url + "/"}>{home}</a>
+              <a class="tap-tight" href={site.url + "/"}>
+                {home}
+              </a>
             </dd>
           </div>
         </dl>
@@ -177,12 +179,12 @@ const sectionCount = sections.length + 2;
         <ul class="contact-list" role="list" data-reveal>
           {site.email && (
             <li>
-              <Email class="email" address={site.email} />
+              <Email class="email tap" address={site.email} />
             </li>
           )}
           {site.social.map((s) => (
             <li>
-              <a href={s.url} rel="me noopener">
+              <a class="tap" href={s.url} rel="me noopener">
                 {s.label}
               </a>
             </li>
@@ -273,7 +275,7 @@ const sectionCount = sections.length + 2;
   }
 
   h1 {
-    font-size: clamp(4.5rem, 2rem + 11vw, 13rem);
+    font-size: min(2rem + 11vw, 19vw, 13rem); /* 19vw: the longest name still fits at 320 px */
     line-height: 0.9;
     letter-spacing: var(--tracking-display);
     margin-inline-start: -0.05em;

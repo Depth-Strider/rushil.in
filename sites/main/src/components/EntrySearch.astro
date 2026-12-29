@@ -137,6 +137,7 @@ const tags = [...counts.entries()]
 <style>
   .search {
     display: grid;
+    grid-template-columns: minmax(0, 1fr); /* never wider than the page, even at 320 px */
     gap: var(--space-s);
     margin-block-end: var(--space-l);
   }

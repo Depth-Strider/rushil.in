@@ -3,7 +3,7 @@
 */
 import { test, expect } from "@playwright/test";
 
-const widths = [360, 390, 768, 1280, 1920];
+const widths = [320, 360, 390, 768, 1280, 1920];
 const pages = ["/", "/work/", "/notes/", "/linguistics/", "/about/", "/colophon/", "/404.html"];
 
 test.describe("R1: no horizontal page scroll", () => {
@@ -27,6 +27,40 @@ test("R6: home list rows are at least 44 px tall", async ({ page }) => {
       const box = await row.boundingBox();
       expect(box!.height).toBeGreaterThanOrEqual(44);
     }
+  }
+});
+
+test("R7: links and buttons are finger-sized on phones and tablets", async ({ browser }) => {
+  for (const width of [320, 390, 768]) {
+    const context = await browser.newContext({
+      viewport: { width, height: 900 },
+      hasTouch: true,
+      isMobile: true,
+      reducedMotion: "reduce",
+    });
+    const page = await context.newPage();
+    for (const path of [
+      ...pages,
+      "/notes/average/",
+      "/notes/deuterium-tritium-fusion/",
+      "/work/nth-prime/",
+    ]) {
+      await page.goto(path);
+      const small = await page.evaluate(() =>
+        [...document.querySelectorAll<HTMLElement>("a[href], button, input, select, summary")]
+          .filter((e) => {
+            const box = e.getBoundingClientRect();
+            if (box.width <= 1 || getComputedStyle(e).visibility === "hidden") return false;
+            if (e.closest("[aria-hidden=true], [inert]")) return false;
+            // Two exceptions: a list row is one big link, and a link inside a sentence stays in its line.
+            if (e.matches(".entry .title") || e.closest("p")) return false;
+            return box.height < 43.5;
+          })
+          .map((e) => `${e.textContent?.trim()} (${Math.round(e.getBoundingClientRect().height)} px)`),
+      );
+      expect(small, `${path} at ${width}px`).toEqual([]);
+    }
+    await context.close();
   }
 });
 
