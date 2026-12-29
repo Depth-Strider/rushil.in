@@ -44,6 +44,10 @@ My main model now is Meta's [Muse Glimmer 1.5](https://dev.to/paullovelace/meta-
 with 30 billion parameters. It is the first dense model I have used as my main one. Dense means there are no experts to
 choose from: every parameter works on every token.
 
+To fit it on my card I use a 2.5-bit quant. Quantising means storing each parameter with fewer bits, so the model gets
+smaller but loses a little precision. At 2.5 bits, 30 billion parameters take up roughly 9 GB instead of about 60 GB at
+the usual 16 bits. That leaves room in my 16 GB for the context.
+
 It is a great model for coding and for agents. I get 130 tokens a second on prose, over 500 on code, and a context of
 450,000 tokens.
 
