@@ -50,7 +50,6 @@ const navigationSchema = z.object({
 const homeSchema = z.object({
   hero: z.object({
     kicker: z.string(),
-    name: z.string(),
     tagline: z.string(),
     listLabel: z.string(),
   }),
