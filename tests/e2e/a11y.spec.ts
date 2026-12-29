@@ -16,6 +16,7 @@ const pages = [
   "/work/book-recommender/",
   "/notes/",
   "/notes/average/",
+  "/notes/local-ai/",
   "/notes/weimar-republic/",
   "/notes/the-cost-of-exploration/",
   "/notes/deuterium-tritium-fusion/",
