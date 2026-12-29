@@ -12,7 +12,7 @@ const d = disciplineById(id);
 
 {d &&
   (link ? (
-    <a class="marker" href={d.href} style={`--marker:${d.colour}`}>
+    <a class="marker tap-tight" href={d.href} style={`--marker:${d.colour}`}>
       {d.name}
     </a>
   ) : (

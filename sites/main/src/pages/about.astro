@@ -48,7 +48,15 @@ const portrait = about.portrait as { src: string; alt: string } | null;
           <li>
             <span class="when">{e.date}</span>
             <div>
-              <h3>{e.href ? <a href={e.href}>{e.title}</a> : e.title}</h3>
+              <h3>
+                {e.href ? (
+                  <a class="tap-tight" href={e.href}>
+                    {e.title}
+                  </a>
+                ) : (
+                  e.title
+                )}
+              </h3>
               <p>{e.text}</p>
             </div>
           </li>

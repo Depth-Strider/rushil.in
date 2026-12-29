@@ -1,7 +1,9 @@
 # Deploying
 
-Status: **not yet set up.** Deployment is phase 5 of the build. Nothing in this repository
-uploads to the server yet, and nothing will without your go-ahead.
+Status: **live** at https://rushil.in and https://profile.rushil.in since December 2026, through
+cPanel Git Version Control (Option A below). To publish a change, merge it into `main`, wait for
+the "Publish built site" action on GitHub to finish, then follow [Later updates](#later-updates)
+for `rushil-site` and `rushil-profile`. Nothing reaches the server until you press the buttons.
 
 ## Where the finished site is
 
@@ -84,13 +86,11 @@ Git Version Control > Manage > Pull or Deploy > **Update from Remote** > **Deplo
   today's date in File Manager.
 - To go back to the old site: upload `backup-before-new-site.zip` to `public_html` and **Extract** it.
 
-## Plan (from the specification)
+## Not set up: automatic uploads
 
-1. GitHub Actions builds both sites and runs the tests on every push (already live: `.github/workflows/ci.yml`).
-2. A deploy workflow uploads the build to `staging.rushil.in` with rsync over SSH, using a
-   dedicated deploy key stored as a GitHub encrypted secret.
-3. After the production checklist passes on staging, a "Promote to production" workflow uploads
-   the same build to `public_html/` (rushil.in) and `profile.rushil.in/`.
+Every push is already built and tested by GitHub Actions (`.github/workflows/ci.yml`). The
+specification also planned a staging copy and automatic uploads over SSH. Neither exists, and
+the site does not need them: Option A is the way it is deployed.
 
 ## Manual fallback
 
@@ -100,8 +100,3 @@ npm run build
 ```
 
 Keep the existing PDF at `profile.rushil.in/cv.pdf` so old links work.
-
-## To record before the first deploy
-
-- Host name, SSH port and user (stored as GitHub secrets, never in this file)
-- The host key fingerprint

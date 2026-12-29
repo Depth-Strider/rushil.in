@@ -15,7 +15,9 @@ const crumbs = [{ label: copy.breadcrumbHome, href: "/" }, ...trail];
         {i === crumbs.length - 1 ? (
           <span aria-current="page">{c.label}</span>
         ) : (
-          <a href={c.href}>{c.label}</a>
+          <a class="tap-tight" href={c.href}>
+            {c.label}
+          </a>
         )}
       </li>
     ))}

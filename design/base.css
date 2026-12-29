@@ -354,6 +354,37 @@
 }
 
 @layer utilities {
+  /*
+    Finger-sized links on phones, tablets and any touch screen. .tap makes the link itself
+    44 px tall. .tap-tight gives it the same area without moving anything around it: use it
+    only where no other link sits directly above or below. Links inside a sentence need neither.
+  */
+  @media (width < 64rem), (pointer: coarse) {
+    .tap,
+    .tap-tight {
+      display: inline-flex;
+      align-items: center;
+      min-block-size: var(--target-min);
+    }
+
+    .tap {
+      min-inline-size: var(--target-min);
+    }
+
+    .tap-tight {
+      margin-block: calc((1lh - var(--target-min)) / 2);
+    }
+
+    /* Source lists in entries: each link grows over the space its own row leaves for it. */
+    .prose li:has(> a) {
+      padding-block: calc((var(--target-min) - 1lh) / 2);
+    }
+
+    .prose li > a {
+      padding-block: calc((var(--target-min) - 1em) / 2);
+    }
+  }
+
   .visually-hidden {
     position: absolute !important;
     width: 1px;
