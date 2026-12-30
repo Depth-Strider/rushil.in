@@ -33,6 +33,15 @@ for (const theme of ["dark", "light"])
     test(`axe: no serious or critical issues on ${path} (${theme})`, async ({ page }) => {
       await page.addInitScript((t) => localStorage.setItem("theme", t), theme);
       await page.goto(path);
+      // Text that is still fading in or out has too little contrast for a moment, so scan the page at
+      // rest, after the home page's intro. Endless animations (orbits, grain) are left running.
+      await page.waitForFunction(
+        () =>
+          !["playing", "leaving"].includes(document.documentElement.dataset.intro ?? "") &&
+          document
+            .getAnimations()
+            .every((a) => a.playState !== "running" || a.effect?.getComputedTiming().endTime === Infinity),
+      );
       const results = await new AxeBuilder({ page }).analyze();
       const bad = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
       expect(bad.map((v) => `${v.id} (${v.nodes.length})`)).toEqual([]);
