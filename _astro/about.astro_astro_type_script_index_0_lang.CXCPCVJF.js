@@ -1,0 +1,1 @@
+import{f as e,i as t,n,r}from"./transition.DLRD2tuZ.js";var i=document.documentElement,a=e(`centre`),o=document.querySelector(`main h1`);a&&o?t(a.colour,a.label,r(o),1100,()=>delete i.dataset.orbitEntering,!1):(delete i.dataset.orbitArrive,delete i.dataset.orbitEntering),window.addEventListener(`pageshow`,e=>{e.persisted&&n()});

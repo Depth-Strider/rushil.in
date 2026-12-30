@@ -1,0 +1,14 @@
+# cPanel "Git Version Control" deploy file for rushil.in (branch site-main).
+#
+# Assumes the cPanel repository was created at:  repositories/rushil-site
+# "Deploy HEAD Commit" copies the built site from there into public_html/.
+# It only adds and overwrites files; nothing already in public_html is deleted.
+# See docs/DEPLOY.md for the click-by-click setup.
+---
+deployment:
+  tasks:
+    - export SOURCE=$HOME/repositories/rushil-site/
+    - export DEPLOYPATH=$HOME/public_html/
+    # --chmod gives every folder 755 and every file 644, which the web server needs to read
+    # them (a checkout can arrive as 700 or 775, and the host then answers 403 Forbidden).
+    - /usr/bin/rsync -a --chmod=D755,F644 --exclude=.git --exclude=.cpanel.yml $SOURCE $DEPLOYPATH
