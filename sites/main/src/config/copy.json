@@ -81,6 +81,10 @@
           "body": "Pages are Astro components and Markdown files. Styles are plain CSS with custom properties, cascade layers and container queries; there is no CSS framework."
         },
         {
+          "heading": "Built with Claude",
+          "body": "The code that runs this site was written by Claude, an AI model made by Anthropic. I set the brief, chose the direction, gave feedback on each version and published it. Claude also helped write and edit some of the text, including the history of the word “average”."
+        },
+        {
           "heading": "Type",
           "body": "Display type is Instrument Serif, text is Inter, and code and numbers are JetBrains Mono. All three are open-source (SIL Open Font License) and served from this site, so no font requests go to anyone else."
         },
